@@ -83,26 +83,18 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <script>
-      window.tailwind = window.tailwind || {};
-      window.tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"],
-              display: ["Space Grotesk", "Manrope", "sans-serif"],
-            },
-            boxShadow: {
-              glow: "0 0 0 1px rgba(148, 163, 184, 0.12), 0 24px 80px rgba(0, 0, 0, 0.45)",
-            },
-          },
-        },
-      };
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+        --font-display: "Space Grotesk", "Manrope", sans-serif;
+        --shadow-glow: 0 0 0 1px rgba(148, 163, 184, 0.12),
+          0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+    </style>
     <script
       defer
-      src="https://use.fontawesome.com/releases/v6.3.0/js/all.js"
+      src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/js/all.min.js"
       crossorigin="anonymous"
     ></script>
     <style>
@@ -456,8 +448,8 @@
                   <div class="rounded-xl border border-white/10 bg-white/5 p-3">
                     <p class="text-sm font-semibold text-cyan-100">AI Image Detector</p>
                     <p class="mt-1 text-sm leading-6 text-slate-300">
-                      Detects AI-generated images using gradient field PCA and
-                      frequency analysis. Everything runs in the browser.
+                      Browser-first image forensics: Gradient Field PCA, 2D FFT,
+                      ELA, EXIF/C2PA metadata, and optional low-cost AI Vision.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                       <a class="action-button" href="/ai-image-detector/"
@@ -566,26 +558,26 @@
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Supports PDF and DOCX ingestion with extraction tailored to
-                    candidate summaries.
+                    Supports PDF, DOCX, and Markdown ingestion with ATS checks,
+                    career toolkit, and Demo Mode.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Produces ranking rationale, fit indicators, and quick
-                    interview checkpoints.
+                    Produces ranking rationale, side-by-side matrix comparisons,
+                    and interview checkpoints.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Works with provider APIs like Gemini, OpenAI, or DeepSeek
-                    through user-managed keys.
+                    Supports Gemini, OpenAI, Claude, Amazon Bedrock, DeepSeek,
+                    and local OpenAI-compatible endpoints.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Designed for privacy-aware teams that need faster triage
-                    without losing review quality.
+                    Privacy-first with memory-only API keys by default and
+                    one-click local data clearing.
                   </div>
                 </div>
                 <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -593,7 +585,7 @@
                     <a href="/curriculum-tools/" title="Open Curriculum Tools">
                       <img
                         src="assets/img/curriculum-tools.png"
-                        alt="Provider setup screen — connect Gemini, OpenAI, or DeepSeek before using the tools"
+                        alt="Provider setup screen: connect Gemini, OpenAI, Claude, Bedrock, DeepSeek, or local endpoints"
                         class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
                       />
                     </a>
@@ -605,7 +597,7 @@
                     <a href="/curriculum-tools/" title="Open Curriculum Tools">
                       <img
                         src="assets/img/curriculum-tools-candidate.png"
-                        alt="Candidate CV Reviewer — AI analysis of fit, strengths, and interview questions"
+                        alt="Candidate CV Reviewer: AI analysis of fit, strengths, and career toolkit"
                         class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
                       />
                     </a>
@@ -617,19 +609,19 @@
                     <a href="/curriculum-tools/" title="Open Curriculum Tools">
                       <img
                         src="assets/img/curriculum-tools-hr.png"
-                        alt="HR CV Ranking & Matrix — batch comparison of multiple candidates with ROI analytics"
+                        alt="HR CV Ranking & Matrix: batch comparison of multiple candidates with fit analytics"
                         class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
                       />
                     </a>
                     <figcaption class="text-center text-xs text-slate-400">
-                      HR CV Ranking & Matrix
+                      HR CV Ranking &amp; Matrix
                     </figcaption>
                   </figure>
                   <figure class="flex flex-col gap-1">
                     <a href="/curriculum-tools/" title="Open Curriculum Tools">
                       <img
                         src="assets/img/curriculum-tools-quality.png"
-                        alt="Quality Evaluation Harness — score drift and ranking stability monitoring across prompt and model changes"
+                        alt="Quality Evaluation Harness: score drift and ranking stability monitoring across prompt and model changes"
                         class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
                       />
                     </a>
@@ -702,9 +694,10 @@
                   >
                 </div>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-cyan-50/85">
-                  Privacy-first browser tool that detects AI-generated images
-                  using gradient field PCA and frequency domain analysis — no
-                  uploads, no backend, no AI model required.
+                  Privacy-first browser image forensics combining local Gradient
+                  Field PCA, 2D FFT spectral slope, Error Level Analysis, binary
+                  EXIF/C2PA metadata inspection, and an optional BYOK multimodal
+                  AI Vision second opinion.
                 </p>
                 <div
                   class="mt-3 grid gap-2 text-sm leading-6 text-cyan-100/90 sm:grid-cols-2"
@@ -712,26 +705,26 @@
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Gradient field PCA (Sobel + eigendecomposition) for
-                    anisotropy, coherence, and energy metrics.
+                    Gradient Field PCA, 2D FFT power spectrum, checkerboard
+                    detector, ELA difference map, and noise SNR.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    2D FFT spectral analysis to identify diffusion model
-                    artefacts and compression patterns.
+                    Client-side binary parser for EXIF camera tags, C2PA Content
+                    Credentials, and AI generator signatures.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Viridis-palette gradient heatmap for visual inspection of
-                    suspicious regions.
+                    Interactive 40-image Forensic Laboratory (Real vs AI pairs),
+                    clipboard paste, and JSON/Markdown reports.
                   </div>
                   <div
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
-                    Verdicts: REAL, AI-GENERATED, SUSPICIOUS, POSSIBLE AI,
-                    with per-metric breakdown.
+                    Optional BYOK AI Vision second opinion (Gemini, OpenAI,
+                    Claude, or local endpoints) with memory-only keys.
                   </div>
                 </div>
                 <figure class="mt-4 flex flex-col gap-1">
