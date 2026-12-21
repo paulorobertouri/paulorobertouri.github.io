@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-static-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Validate site structure and published apps
+        run: node ./scripts/validate-site.mjs
+
+      - name: Validate HTML
+        run: |
+          npx --yes html-validate \
+            --rule "void-style:off" \
+            --rule "doctype-style:off" \
+            --rule "long-title:off" \
+            --rule "no-raw-characters:off" \
+            index.html
+
+      - name: Validate links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          fail: true
+          args: --verbose --no-progress --accept 200,206,429,999 --exclude "^https://www\\.linkedin\\.com/" index.html
