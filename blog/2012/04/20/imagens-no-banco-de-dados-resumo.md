@@ -1,9 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Nestes três anos, trabalhei várias formas de utilizar imagens armazenadas em banco de dados com C# e SQL Server, eu espero que tenham gostado:</p>
-<p><a title="Link permanente para Imagens no banco de dados 1 – ASP.NET Web Forms" href="https://sqlfromhell.wordpress.com/2011/04/27/imagens-no-banco-de-dados-asp-net-web-forms/">Imagens no banco de dados 1 – ASP.NET Web Forms</a></p>
-<p><a title="Link permanente para Imagens no banco de dados 2 – ASP.NET MVC" href="https://sqlfromhell.wordpress.com/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/">Imagens no banco de dados 2 – ASP.NET MVC</a></p>
-<p><a title="Link permanente para Imagens no banco de dados 3 – Windows Forms" href="https://sqlfromhell.wordpress.com/2011/04/28/imagens-no-banco-de-dados-windows-forms/">Imagens no banco de dados 3 – Windows Forms</a></p>
-<p><a title="Link permanente para Imagens no banco de dados 4.1 – Relatórios em RDLC" href="https://sqlfromhell.wordpress.com/2011/05/02/imagens-no-banco-de-dados-4-1-%e2%80%93-relatorios-em-rdlc/">Imagens no banco de dados 4.1 – Relatórios em RDLC</a></p>
-<p><a title="Link permanente para Imagens no banco de dados 4.2 – Relatórios em RDLC" href="https://sqlfromhell.wordpress.com/2011/05/02/imagens-no-banco-de-dados-relatorios-em-rdlc-2/">Imagens no banco de dados 4.2 – Relatórios em RDLC</a></p>
-<p><a title="Link permanente para Imagens no banco de dados 5 – Importando arquivos por T-SQL" href="https://sqlfromhell.wordpress.com/2011/05/10/importando-arquivos-por-t-sql/">Imagens no banco de dados 5 – Importando arquivos por T-SQL</a></p>

@@ -1,5 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Ei pessoal, navegando esta semana por alguns blogs, me deparei com um widgets bem interessante… Ele é basicamente um calendário, mas o que torna ele interessante é que ele é feito por pessoas, literalmente! Como você pode conferir abaixo:</p>
-<p><a href="http://www.humancalendar.com" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://i0.wp.com/api.humancalendar.com/3x3/275/30/ms.jpg" alt="" width="275" height="275" /></a></p>
-<p>Existe um calendário completo no site: <a href="http://www.humancalendar.com/" target="_blank" rel="noopener noreferrer"><strong>http://www.humancalendar.com/</strong></a> e muitas opções de widgets para quem quer algo mais discreto ou não. Vale a pena conferir, mesmo que não seja para colocar no seu blog.</p>

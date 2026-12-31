@@ -1,7 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Uma feature do SQL Server que tive que aprender “na marra” para trabalhar em alguns projetos de SOA, mas que me permitiu construir soluções incríveis é o Service Broker, que no início pode parecer uma tentativa de reinventar a roda para quem já trabalha com SOA em plataformas de desenvolvimento (.NET, Java), mas para a vida do DBA é uma solução muito prática, flexível e estável, que pode até surpreender muitos desenvolvedores.</p>
-<p>No blog, trabalhei esta feature em três situações:</p>
-<p><a title="Link permanente para Introdução ao Service Broker – Parte 1 – Monólogo" href="http://www.sqlfromhell.com/introducao-ao-service-broker-parte-1-monologo/">Introdução ao Service Broker – Parte 1 – Monólogo</a></p>
-<p><a title="Link permanente para Introdução ao Service Broker – Parte 2 – Diálogo e Permissões" href="http://www.sqlfromhell.com/introducao-ao-service-broker-parte-2-dialogo-e-permissoes/">Introdução ao Service Broker – Parte 2 – Diálogo e Permissões</a></p>
-<p><a title="Link permanente para Introdução ao Service Broker – Processos assíncronos" href="http://www.sqlfromhell.com/introducao-ao-service-broker-processos-assincronos/">Introdução ao Service Broker – Processos assíncronos</a></p>

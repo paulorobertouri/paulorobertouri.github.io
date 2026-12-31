@@ -1,6 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Mais um motivo para tirar sua certificação Microsoft!</p>
-<p>A promoção é “a mesma de sempre”, só que com alguns upgrades, confira:</p>
-<p><a href="http://www.prometric.com/microsoft/certpacks" target="_blank" rel="noopener noreferrer"><img loading="lazy" data-attachment-id="2426" data-permalink="https://sqlfromhell.wordpress.com/2010/08/23/microsoft-exam-pack-com-free-second-shot/ss2011/" data-orig-file="/blog/archive-media/01938b37023f2c9e8f25.jpg" data-orig-size="627,193" data-image-title="ss2011" data-image-description data-image-caption data-large-file="/blog/archive-media/01938b37023f2c9e8f25.jpg" src="/blog/archive-media/5ec54ee29d5bf2b0f989.jpg" alt="" width="627" height="193" srcset="/blog/archive-media/01938b37023f2c9e8f25.jpg 627w, /blog/archive-media/01938b37023f2c9e8f25.jpg 150w, /blog/archive-media/01938b37023f2c9e8f25.jpg 300w" sizes="auto, (max-width: 627px) 100vw, 627px" /></a></p>
-<p><a href="http://www.prometric.com/microsoft/certpacks" target="_blank" rel="noopener noreferrer">http://www.prometric.com/microsoft/certpacks</a></p>

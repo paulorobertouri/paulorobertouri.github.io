@@ -1,6 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Mais uma vez o Zavaschi aceitando novos desafios, depois de um ano e meio respirando PowerPivot, realizando palestras por todo lado, TechEd, TechDays, SQL Server Day, SQL Server Saturday Night e WebCasts diversos, além de trabalhar nos projetos mais tensos da TechResult! Agora o nosso “PowerPivot Hero” (<a href="http://wp.me/pv9ju-ts" target="_blank" rel="noopener noreferrer">http://wp.me/pv9ju-ts</a>) esta a caminho de sua nova casa, a Microsoft!</p>
-<blockquote><p>Então Zavaschi, boa sorte em sua nova jornada! E não se esqueça de chamar o pessoal para os Happy Hours de vez enquanto (por sua conta, é claro)!</p></blockquote>
-<p>Para quem não conhece o Zavaschi, é possível encontra-lo (24h por dia, 365 dias por ano) no Twitter <a href="http://twitter.com/zavaschi" target="_blank" rel="noopener noreferrer">@zavaschi</a>, algumas vezes no blog <a href="http://www.zavaschi.com" target="_blank" rel="noopener noreferrer">www.zavaschi.com</a> ou falando sobre PowerPivot pelo Brasil!</p>
-<p>Feliz Natal!!!</p>

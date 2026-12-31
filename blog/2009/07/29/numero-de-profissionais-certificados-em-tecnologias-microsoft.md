@@ -1,7 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Por curiosidade, estive navegando em busca de uma lista atualizada que detalhe quantos profissionais certificados em tecnologias Microsoft existem no mundo. Depois de encontrar, fiquei meio triste ao saber que sou por enquanto um de 419 profissionais que possuem a certificação “MCTS: SQL Server 2008, Business Intelligence Development and Maintenance”, até nesta certificação que acabou de aparecer já existe muita gente certificada…</p>
-<p>Pensando bem, é bom saber que existem 2.412.679 MCPs em diversas tecnologias e muitos mais se especializando atualmente, isso quer dizer, muita gente fazendo trabalhos de qualidade e não gambiarras, também 15.250 MCTs dando treinamentos oficiais com material de qualidade elaborado pela própria Microsoft.</p>
-<p>Para ver a lista atualizada:<strong><br />
-</strong><a href="https://www.microsoft.com/learning/en/us/certification/cert-overview.aspx#tab5"><strong>https://www.microsoft.com/learning/en/us/certification/cert-overview.aspx#tab5</strong></a></p>
-<p>Ainda estou acreditando que MCA em Banco de Dados e MCM em SQL Server não têm corpo físico, pensam por meio de queries T-SQL e MDX, se comunicam por meio de Service Broker e fazem parte do grande Datacenter celeste…rsss</p>

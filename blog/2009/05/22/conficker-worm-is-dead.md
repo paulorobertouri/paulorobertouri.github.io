@@ -1,5 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>Para todos que sofreram com este maldito vírus, abaixo a cena final da batalha:</p>
-<p><img loading="lazy" data-attachment-id="220" data-permalink="https://sqlfromhell.wordpress.com/2009/05/22/conficker-worm-is-dead/conficker-worm/" data-orig-file="/blog/archive-media/fa9337fe2dc7579ccc55.jpg" data-orig-size="624,430" data-image-title="conficker.worm" data-image-description data-image-caption data-large-file="/blog/archive-media/fa9337fe2dc7579ccc55.jpg" title="conficker.worm" src="/blog/archive-media/556bc6b88ee5c244c5e9.jpg" alt="conficker.worm" width="624" height="430" srcset="/blog/archive-media/fa9337fe2dc7579ccc55.jpg 624w, /blog/archive-media/fa9337fe2dc7579ccc55.jpg 150w, /blog/archive-media/fa9337fe2dc7579ccc55.jpg 300w" sizes="auto, (max-width: 624px) 100vw, 624px" /></p>
-<p>Agradecimento a equipe de Infra-estrutura da TechResult.</p>

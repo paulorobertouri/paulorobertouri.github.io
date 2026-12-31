@@ -1,5 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<p>E ai pessoas, esta semana eu escrevi meu primeiro artigo para o portal <a href="http://www.linhadecodigo.com" target="_blank" rel="noopener noreferrer"><strong>LinhaDeCodigo.com</strong></a>, se trata de um resumo de tudo o que considero necessário quando se pensa em começar a trabalhar com o CLR no SQL Server. Então para quem ainda não conheceu este recurso ou não sabe por onde começar, não perca a oportunidade de conferir o artigo pelo link:</p>
-<p><a href="http://www.linhadecodigo.com/artigo/2956/Trabalhando-com-SQL-CLR-Inicio.aspx" target="_blank" rel="noopener noreferrer"><strong>http://www.linhadecodigo.com/artigo/2956/Trabalhando-com-SQL-CLR-Inicio.aspx</strong></a></p>
-<p>Se tudo der certo, estarei escrevendo mais artigos sobre este assunto em breve, aguardem!</p>

@@ -1,7 +1,0 @@
-> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
-
-<div>
-<p>O WordCamp Curitiba é uma conferência sobre WordPress – um software de gerenciamento de conteúdo na web, e é organizada pela Comunidade WordPress-BR onde desenvolvedores, designers, blogueiros e usuários casuais poderão assistir palestras e apresentações, trocar idéias e se conhecer num ambiente informal. O evento acontecerá nos dias 22 e 23 de Outubro de 2010 na FESP/PR, e contará com uma grade de atividades que contempla os mais variados níveis de usuários.</p>
-</div>
-<div><a href="http://curitiba.wordcamp.com.br/" target="_blank" rel="noopener noreferrer"><img loading="lazy" data-attachment-id="2563" data-permalink="https://sqlfromhell.wordpress.com/2010/10/21/wordcamp-curitiba/wordcamp-banner-300/" data-orig-file="/blog/archive-media/fa2c5f78fc9104b5bfc3.gif" data-orig-size="300,300" data-image-title="wordcamp-banner-300" data-image-description data-image-caption data-large-file="/blog/archive-media/fa2c5f78fc9104b5bfc3.gif" src="/blog/archive-media/099dd62743c36e8a0f5b.gif" alt="" width="300" height="300" srcset="/blog/archive-media/fa2c5f78fc9104b5bfc3.gif 300w, /blog/archive-media/fa2c5f78fc9104b5bfc3.gif 150w" sizes="auto, (max-width: 300px) 100vw, 300px" /></a></div>
-<div><a href="http://curitiba.wordcamp.com.br" target="_blank" rel="noopener noreferrer">http://curitiba.wordcamp.com.br</a></div>
