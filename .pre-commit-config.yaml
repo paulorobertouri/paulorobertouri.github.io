@@ -12,3 +12,11 @@ repos:
     hooks:
       - id: prettier
         files: \.(js|jsx|ts|tsx|json|css|html|md)$
+  - repo: local
+    hooks:
+      - id: no-em-dash
+        name: reject em dash characters
+        entry: node scripts/check-no-em-dash.mjs
+        language: system
+        pass_filenames: true
+        exclude: ^(blog/|curriculum-tools/|ai-image-detector/|assets/|node_modules/)
