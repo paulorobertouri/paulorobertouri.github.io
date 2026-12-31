@@ -1,3 +1,5 @@
+@import './tokens.css';
+
 .tag-btn,
 .project-tag {
   cursor: pointer;
