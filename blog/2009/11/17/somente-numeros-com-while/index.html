@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>FUNÇÕES: Somente Números (com WHILE) | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2009: FUNÇÕES: Somente Números (com WHILE)"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2009/11/17/somente-numeros-com-while/"><meta property="og:type" content="article"><meta property="og:title" content="FUNÇÕES: Somente Números (com WHILE)"><meta property="og:description" content="Arquivo histórico de 2009: FUNÇÕES: Somente Números (com WHILE)"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2009/11/17/somente-numeros-com-while/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="FUNÇÕES: Somente Números (com WHILE)"><meta name="twitter:description" content="Arquivo histórico de 2009: FUNÇÕES: Somente Números (com WHILE)"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="FUNÇÕES: Somente Números (com WHILE) Markdown" href="https://paulorobertouri.github.io/blog/2009/11/17/somente-numeros-com-while.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"FUNÇÕES: Somente Números (com WHILE)","headline":"FUNÇÕES: Somente Números (com WHILE)","description":"Arquivo histórico de 2009: FUNÇÕES: Somente Números (com WHILE)","url":"https://paulorobertouri.github.io/blog/2009/11/17/somente-numeros-com-while/","inLanguage":"pt-BR","datePublished":"2009-11-18T01:25:40.000Z","dateModified":"2011-04-02T22:19:01.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2009</p><h1>FUNÇÕES: Somente Números (com WHILE)</h1><div class="article-meta"><time datetime="2009-11-18T01:25:40.000Z">Publicado em 17/11/2009</time><span>Funções SQL</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<div>
+<p><strong>[2011-04-02] Código completo:</strong></p>
+<pre class="brush: sql; notranslate">
+DECLARE @TEXTO VARCHAR(8000)
+SET @TEXTO = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+<p>DECLARE
+@RESULTADO VARCHAR (8000),
+@LETRA CHAR(1),
+@NUMERO INT,
+@CONT INT,
+@ZERO INT,
+@NOVE INT</p>
+<p>SELECT
+@RESULTADO = ‘’,
+@CONT = 0,
+@ZERO = UNICODE(0),
+@NOVE = UNICODE(9),
+@NUMERO = LEN(@TEXTO)</p>
+<p>WHILE @CONT &lt; @NUMERO
+BEGIN
+SET @CONT = @CONT + 1
+SET @LETRA = SUBSTRING(@TEXTO, @CONT, 1)</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>IF UNICODE(@LETRA) BETWEEN @ZERO AND @NOVE</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	SET @RESULTADO = @RESULTADO + @LETRA</span></span>
+<span class="line"><span>END</span></span></code></pre>
+<p>END</p>
+<p>SELECT @RESULTADO
+</pre></p>
+<p><strong>[2011-04-02] Código completo v2:</strong></p>
+<pre class="brush: sql; notranslate">
+DECLARE @TEXTO VARCHAR(8000)
+SET @TEXTO = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+<p>DECLARE
+@RESULTADO VARCHAR (8000),
+@LETRA CHAR(1),
+@NUMERO INT,
+@CONT INT</p>
+<p>SELECT
+@RESULTADO = ‘’,
+@CONT = 0,
+@NUMERO = LEN(@TEXTO)</p>
+<p>WHILE @CONT &lt; @NUMERO
+BEGIN
+SET @CONT = @CONT + 1
+SET @LETRA = SUBSTRING(@TEXTO, @CONT, 1)</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>IF @LETRA LIKE '[0-9]'</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	SET @RESULTADO = @RESULTADO + @LETRA</span></span>
+<span class="line"><span>END</span></span></code></pre>
+<p>END</p>
+<p>SELECT @RESULTADO
+</pre></p>
+</div>
+<div><strong>[Post-Original] Explicação:</strong></div>
+<div>Boa noite pessoal!</div>
+<div>Para filtrar um texto, deixando somente os valores numéricos, pensei em realizar de duas formas, a primeira com WHILE e outra com CTE, mas como CTE se torna um pouco complexo para alguns, vou começar com WHILE:</div>
+<div>Primeiro tenho meu texto, no caso estou utilizando a variável @PALAVRAS com um texto que encontrei na internet.</div>
+<pre class="brush: sql; notranslate">
+DECLARE @PALAVRA VARCHAR(8000)
+SET @PALAVRA = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+</pre>
+<div>Tendo o texto, vou definir quais as variáveis que vou utilizar, assim tenho uma variável onde salvarei o resultado (@RESULTADO) da operação, uma variável para armazenar uma a uma as ‘letras’ (@LETRA) da operação, uma variável para saber quantas ‘letras’ tenho no texto (@NUMERO) e outra para controle dos ‘loops’ da operação (@CONT).</div>
+<pre class="brush: sql; notranslate">
+DECLARE
+@RESULTADO VARCHAR (8000),
+@LETRA CHAR(1),
+@NUMERO INT,
+@CONT INT,
+@ZERO INT,
+@NOVE INT
+</pre>
+<div>Esqueci de dizem que é @ZERO e @NOVE, bem… elas irão armazenar os valores que identifica range inicial e final dos valores numéricos, no caso 0 (zero) e o 9 (nove) respectivamente.  A função UNICODE retorna o ‘valor decimal’ de um determinado caractere.</div>
+<div>Uma observação importante é o valor inicial de @RESULTADO, pois como o valor inicial das variáveis é NULL, NULL somado a qualquer outros valor, nas configurações padrões do T-SQL, tem como resultado NULL, então precisamos estipular o valor inicial dele, assim como das outras variáveis.</div>
+<pre class="brush: sql; notranslate">
+SELECT
+@RESULTADO = '',
+@CONT = 0,
+@ZERO = UNICODE(0),
+@NOVE = UNICODE(9),
+@NUMERO = LEN(@PALAVRA)
+</pre>
+<div>Vamos agora ao laço de repetição, que percorrerá uma a uma as letras.</div>
+<pre class="brush: sql; notranslate">
+WHILE @CONT &lt; @NUMERO
+BEGIN
+SET @CONT = @CONT + 1
+SET @LETRA = SUBSTRING(@PALAVRA, @CONT, 1)
+</pre>
+<div>Agora temos a validação, onde verifico se a variável @LETRA esta em 0 (zero) e 9 (nove). Utilizando novamente a função UNICODE, que retorna o ‘valor decimal’ de um caractere.</div>
+<pre class="brush: sql; notranslate">
+IF UNICODE(@LETRA) BETWEEN @ZERO AND @NOVE
+BEGIN
+SET @RESULTADO = @RESULTADO + @LETRA
+END
+END
+</pre>
+<p>Agora temos a primeira solução. No próximo artigo estarei detalhando a forma de realizar esta operação com CTE.</p>
+<p><strong>Artigos relacionados:</strong></p>
+<p>FUNÇÕES: Somente Números (com CTE):<br />
+<a href="https://sqlfromhell.wordpress.com/2009/11/18/somente-numeros-com-cte/" target="_blank" rel="noopener noreferrer">https://sqlfromhell.wordpress.com/2009/11/18/somente-numeros-com-cte/</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2009/11/17/somente-numeros-com-while/">https://sqlfromhell.wordpress.com/2009/11/17/somente-numeros-com-while/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

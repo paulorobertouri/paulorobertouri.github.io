@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Utilizando SQL no Google Fusion Tables | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2010: Utilizando SQL no Google Fusion Tables"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2010/05/23/utilizando-sql-no-google-fusion-tables/"><meta property="og:type" content="article"><meta property="og:title" content="Utilizando SQL no Google Fusion Tables"><meta property="og:description" content="Arquivo histórico de 2010: Utilizando SQL no Google Fusion Tables"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2010/05/23/utilizando-sql-no-google-fusion-tables/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Utilizando SQL no Google Fusion Tables"><meta name="twitter:description" content="Arquivo histórico de 2010: Utilizando SQL no Google Fusion Tables"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Utilizando SQL no Google Fusion Tables Markdown" href="https://paulorobertouri.github.io/blog/2010/05/23/utilizando-sql-no-google-fusion-tables.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Utilizando SQL no Google Fusion Tables","headline":"Utilizando SQL no Google Fusion Tables","description":"Arquivo histórico de 2010: Utilizando SQL no Google Fusion Tables","url":"https://paulorobertouri.github.io/blog/2010/05/23/utilizando-sql-no-google-fusion-tables/","inLanguage":"pt-BR","datePublished":"2010-05-24T00:51:31.000Z","dateModified":"2010-05-24T01:31:49.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2010</p><h1>Utilizando SQL no Google Fusion Tables</h1><div class="article-meta"><time datetime="2010-05-24T00:51:31.000Z">Publicado em 23/05/2010</time><span>.NET Framework / Google Fusion Tables</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Um dos princípios do caos quando se pensa em trabalhar com banco de dados é a possibilidade de utilizar URL + SQL para retornar resultados (basicamente… <a href="http://en.wikipedia.org/wiki/SQL_Injection" target="_blank" rel="noopener noreferrer">SQL Injection</a>). Bem, o Google teve a ousadia ignorar o que diz respeito a este principio, deixando de lado arquiteturas de gente grande, (como o <a href="http://www.odata.org/" target="_blank" rel="noopener noreferrer">Open Data Protocol</a>) criando a API do Fusion Tables baseada em GET/POST de queries.</p>
+<p>Para inicio de conversa, vamos ao método de autenticação, existem três formas de autenticação, sendo a mais simples baseada em POST “email+senha+serviço” resultando em um token (infelizmente não é a mais segura).</p>
+<p><strong>Exemplo (método de autenticação com o google em C#):</strong></p>
+<div><code>static string GetToken(string email, string password)<br />
+{<br />
+  string token;<br />
+  //<br />
+  var user = HttpUtility.UrlEncode(email);<br />
+  var pass = HttpUtility.UrlEncode(password);<br />
+  //<br />
+  var url = "https://www.google.com/accounts/ClientLogin";<br />
+  //<br />
+  var reqClient = (HttpWebRequest)WebRequest.Create(url);<br />
+  reqClient.Method = "POST";<br />
+  reqClient.ContentType = "application/x-www-form-urlencoded";<br />
+  //<br />
+  var sb = new StringBuilder();<br />
+  sb.Append("accountType=GOOGLE");<br />
+  sb.Append(string.Format("&amp;Email={0}", user));<br />
+  sb.Append(string.Format("&amp;Passwd={0}", pass));<br />
+  sb.Append("&amp;service=fusiontables");<br />
+  sb.Append("&amp;source=fusiontables.ApiExample");<br />
+  sb.Append("&amp;logintoken=");<br />
+  sb.Append("&amp;logincaptcha=");<br />
+  //<br />
+  var data = Encoding.ASCII.GetBytes(sb.ToString());<br />
+  reqClient.ContentLength = data.Length;<br />
+  //<br />
+  using (var post = reqClient.GetRequestStream())<br />
+    post.Write(data, 0, data.Length);<br />
+</code><code>  //<br />
+  using (var res = (HttpWebResponse)reqClient.GetResponse())<br />
+  using (var stIn = new StreamReader(res.GetResponseStream()))<br />
+  {<br />
+    var s = stIn.ReadToEnd();<br />
+    //<br />
+    var parts = s.Split('=');<br />
+    token = parts[3];<br />
+  }<br />
+  //<br />
+  return token;<br />
+}</code></div>
+<p>Para retornar consultas SQL, será necessário utilizar o token da autenticação no cabeçalho de uma chamada web semelhante a:</p>
+<p><strong><a href="http://tables.googlelabs.com/api/query?sql=SELECT&amp;#8230" rel="nofollow">http://tables.googlelabs.com/api/query?sql=SELECT&amp;#8230</a>;</strong></p>
+<p>Mas não se preocupe, o SQL Injection que vimos acima é possível realizar em POST.</p>
+<p><strong>Exemplo (método para executar SQL no google fusion tables em C#):</strong></p>
+<div><code>static string Execute(string email, string password, string query)<br />
+{<br />
+  string result;<br />
+  //<br />
+  var sql = string.Format("sql={0}", HttpUtility.UrlEncode(query));<br />
+  //<br />
+  var url_fusion_tables = @"http://tables.googlelabs.com/api/query";<br />
+  //<br />
+  var reqClient = (HttpWebRequest)WebRequest.Create(url_fusion_tables);<br />
+  reqClient.Method = "POST";<br />
+  reqClient.ContentType = "application/x-www-form-urlencoded";<br />
+  //<br />
+  var token = string.Format("Authorization: GoogleLogin auth={0}"<br />
+  , GetToken(email, password));<br />
+  //<br />
+  reqClient.Headers.Add(token);<br />
+  //<br />
+  var data = Encoding.ASCII.GetBytes(sql);<br />
+  reqClient.ContentLength = data.Length;<br />
+  //<br />
+  using (var post = reqClient.GetRequestStream())<br />
+    post.Write(data, 0, data.Length);<br />
+  //<br />
+  using (var res = (HttpWebResponse)reqClient.GetResponse())<br />
+  using (var stIn = new StreamReader(res.GetResponseStream()))<br />
+    result = stIn.ReadToEnd();<br />
+  //<br />
+  return result;<br />
+}</code></div>
+<p>Métodos criados, vamos à execução.</p>
+<p><strong>Exemplo:</strong></p>
+<div><code>static void Main() {<br />
+  var email = "mail@@gmail.com";<br />
+  var password = "XXX";<br />
+  //<br />
+  var query = "SELECT ROWID, LastName, FirstName FROM 20108 LIMIT 10";<br />
+  //<br />
+  Console.Write(Execute(email, password, query));<br />
+  Console.ReadKey();<br />
+}</code></div>
+<p>E por fim o resultado da query em formato CSV:</p>
+<p><img loading="lazy" title="clip_image002" src="/blog/archive-media/7527163f1faeac68c9b3.jpg" alt="clip_image002" width="299" height="165" /></p>
+<p>O nome da tabela pode ser conseguido a partir da url quando navegamos por uma tabela no Google Fusion Tables, como no exemplo abaixo 20108.</p>
+<p><img loading="lazy" title="clip_image004" src="/blog/archive-media/93d51436019225f38626.jpg" alt="clip_image004" width="300" height="263" /></p>
+<p>Espero que tenham gostado, mas antes de utilizar o Google Fusion Tables em qualquer projeto não esqueça conhecer um pouco mais sobre suas limitações.</p>
+<p><strong>Maiores informações:<br />
+</strong><a href="http://code.google.com/intl/pt-BR/apis/fusiontables/" target="_blank" rel="noopener noreferrer">http://code.google.com/intl/pt-BR/apis/fusiontables/</a></p>
+<p><strong>Artigo Relacionado:</strong><br />
+<a href="https://sqlfromhell.wordpress.com/2009/06/14/google-fusion-tables/" target="_blank" rel="noopener noreferrer">https://sqlfromhell.wordpress.com/2009/06/14/google-fusion-tables/</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2010/05/23/utilizando-sql-no-google-fusion-tables/">https://sqlfromhell.wordpress.com/2010/05/23/utilizando-sql-no-google-fusion-tables/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

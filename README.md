@@ -15,6 +15,7 @@ make check   # Validate site files, local asset links, sitemap, and published ap
 
 - [`/curriculum-tools/`](https://paulorobertouri.github.io/curriculum-tools/): built and published from [paulorobertouri/curriculum-tools](https://github.com/paulorobertouri/curriculum-tools) via `make publish` or its `Deploy GitHub Pages` workflow.
 - [`/ai-image-detector/`](https://paulorobertouri.github.io/ai-image-detector/): built and published from [paulorobertouri/ai-image-detector](https://github.com/paulorobertouri/ai-image-detector) via `make publish` or its `Deploy GitHub Pages` workflow.
+- [`/blog/`](https://paulorobertouri.github.io/blog/): generated from the private `paulorobertouri/sqlfromhell` source repository and published by its Pages bundle workflow.
 
 ## GitHub Actions
 
@@ -28,5 +29,6 @@ make check   # Validate site files, local asset links, sitemap, and published ap
 - `assets/`: Images, icons, and `profile.js`
 - `curriculum-tools/`: Published Curriculum Tools SPA bundle
 - `ai-image-detector/`: Published AI Image Detector SPA bundle
+- `blog/`: Published five-language engineering publication and complete historical WordPress content
 - `scripts/validate-site.mjs`: Local and CI static site validation script
 - `AGENTS.md`: Site-specific workflow and publication rules

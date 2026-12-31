@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SQL From Hell</title>
+    <link>https://paulorobertouri.github.io/blog/es/</link>
+    <description>Engineering field notes on data, software, AI, cloud, and architecture.</description>
+    <language>es</language>
+    <item>
+      <title>Por qué la ingeniería necesita notas de campo, no solo documentación</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/notas-de-campo-de-ingenieria/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/notas-de-campo-de-ingenieria/</guid>
+      <description>Un modelo práctico para conservar decisiones, evidencias, errores y comandos que hicieron reproducible un resultado técnico.</description>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

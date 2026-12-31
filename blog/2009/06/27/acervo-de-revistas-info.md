@@ -1,0 +1,6 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Para quem gosta da Revista INFO (<a title="Info Exame" rel="noopener noreferrer" href="http://info.abril.com.br/" target="_blank">Info Exame</a> da <a title="Editora Abril" rel="noopener noreferrer" href="http://www.abril.com.br/" target="_blank">Editora Abril</a>), agora existe no site da revista o acervo de alguns anos (2003-2009) para leitura digital, conforme informou Cleibson Almeida no post <a href="http://cleibsonalmeida.blog.br/website/index.php?option=com_content&amp;task=view&amp;id=144&amp;Itemid=1">http://cleibsonalmeida.blog.br/website/index.php?option=com_content&amp;task=view&amp;id=144&amp;Itemid=1</a></p>
+<p>Link para o acervo: <a href="http://info.abril.com.br/arquivo/"><strong>http://info.abril.com.br/arquivo/</strong></a></p>
+<p>Blog do Cleibson Almeida: <a href="http://www.cleibsonalmeida.blog.br/website/">http://www.cleibsonalmeida.blog.br/website/</a></p>
+<p>Em fim, se não gosta da revista, este link é um bom banco de informações históricas sobre o que ocorreu na área de TI nestes últimos anos, assim como materiais para pesquisa.</p>

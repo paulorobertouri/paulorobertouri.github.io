@@ -1,0 +1,17 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p><strong>Microsoft Innovation Center Curitiba oferece capacitação gratuita em tecnologia para estudantes de Curitiba e Região</strong></p>
+<p><em>O Microsoft Innovation Center de Curitiba, em parceria com o <strong>Centro Tecnológico da Universidade Positivo</strong>, e patrocínio das empresas <strong>TechResult</strong> e <strong>Cinq Technologies</strong>, abriu no dia 01 de abril inscrições para a oitava edição do programa Students to Business. O objetivo do programa é auxiliar jovens interessados em seguir carreira na área de tecnologia e conquistar boas oportunidades no mercado. Os inscritos <strong>poderão receber de 4 a 84 horas de treinamento gratuito</strong> em três etapas de aulas. </em></p>
+<p><em>O Students to Business faz parte das iniciativas de Cidadania Corporativa da Microsoft no país. Os participantes recebem licenças para download gratuito dos softwares utilizados nos treinamentos para dar continuidade prática do conteúdo aprendido, utilizando o computador pessoal. A iniciativa também conta com o apoio da <strong>TechResult </strong>e <strong>Cinq</strong> que <strong>oferecem oportunidades de emprego ou estágio ao final da capacitação</strong>. </em></p>
+<p><em>O Students to Business abrangerá <strong>Curitiba e região</strong>, e tem como meta capacitar os alunos participantes no uso da tecnologia Microsoft, na área de desenvolvimento de sistemas. As inscrições são feitas pelo site: </em><em><a href="http://www.programaS2B.com.br"><strong>www.programaS2B.com.br</strong></a> </em></p>
+<p><em><strong>As aulas serão realizadas no Centro Tecnológico da Universidade Positivo, aos sábados, durante o período de maio a julho de 2010.</strong></em></p>
+<p><strong><em>Aproveite essa oportunidade! Inscreva-se já!</em></strong></p>
+<p><img src="/blog/archive-media/695bf04914be2254c588.jpg" /></p>
+<h3>Agenda</h3>
+<p><strong>Inscrições :</strong> <strong>01 a 19 de abril de 2010</strong> pelo site <a href="http://www.programaS2B.com.br" target="_blank" rel="noopener noreferrer"><strong>www.programaS2B.com.br</strong></a>     <br /><strong>Foco:</strong> Desenvolvimento de Sistemas     <br /><strong>Aulas:</strong> Maio a Julho de 2010</p>
+<h3>Sobre o MIC Curitiba</h3>
+<p><em>O MIC Curitiba foi criado em 2001 a partir de uma iniciativa da Microsoft em associação com parceiros locais. O programa Microsoft Innovation Center visa criar um elo de integração entre as instituições de ensino superior, o mercado público e privado e a indústria nacional de tecnologia.</em></p>
+<p><em>Essa integração resulta em um centro de pesquisa aplicada, desenvolvimento tecnológico e capacitação profissional com o objetivo de estimular a indústria nacional de tecnologia da informação, aumentar o uso de novas tecnologias no país e elevar a competitividade desse segmento no cenário internacional.</em></p>
+<p><em>Atualmente, o MIC Curitiba é resultado de uma parceria entre a Microsoft, o Centro Tecnológico da Universidade Positivo e a TechResult.</em></p>
+<h3>Artigos relacionados:</h3>
+<p> <strong>Materiais do Student 2 Business (2008-2009):</strong>   <br /><a href="https://sqlfromhell.wordpress.com/2009/05/12/materiais-do-student-2-business-2008-2009">https://sqlfromhell.wordpress.com/2009/05/12/materiais-do-student-2-business-2008-2009</a></p>

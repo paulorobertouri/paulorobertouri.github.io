@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Transformando colunas em linhas com UNPIVOT | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2013: Transformando colunas em linhas com UNPIVOT"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2013/08/15/transformando-colunas-em-linhas-com-unpivot/"><meta property="og:type" content="article"><meta property="og:title" content="Transformando colunas em linhas com UNPIVOT"><meta property="og:description" content="Arquivo histórico de 2013: Transformando colunas em linhas com UNPIVOT"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2013/08/15/transformando-colunas-em-linhas-com-unpivot/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Transformando colunas em linhas com UNPIVOT"><meta name="twitter:description" content="Arquivo histórico de 2013: Transformando colunas em linhas com UNPIVOT"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Transformando colunas em linhas com UNPIVOT Markdown" href="https://paulorobertouri.github.io/blog/2013/08/15/transformando-colunas-em-linhas-com-unpivot.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Transformando colunas em linhas com UNPIVOT","headline":"Transformando colunas em linhas com UNPIVOT","description":"Arquivo histórico de 2013: Transformando colunas em linhas com UNPIVOT","url":"https://paulorobertouri.github.io/blog/2013/08/15/transformando-colunas-em-linhas-com-unpivot/","inLanguage":"pt-BR","datePublished":"2013-08-15T17:00:40.000Z","dateModified":"2013-08-15T17:48:35.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2013</p><h1>Transformando colunas em linhas com UNPIVOT</h1><div class="article-meta"><time datetime="2013-08-15T17:00:40.000Z">Publicado em 15/08/2013</time><span>Introdução / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Olá pessoas,</p>
+<p>O UNPIVOT é um pouco menos conhecido que o PIVOT, por razões óbvias, dentre elas, “é fácil transformar colunas em linhas”. Mas isso não limita o fato de quem já está acostumado com PIVOT, também utilize o UNPIVOT como recurso, principalmente por apresentarem sintaxes bem semelhantes.</p>
+<p>UNPIVOT não utiliza funções de agregação como o PIVOT, mas é necessária capacidade abstrair duas colunas, sendo a primeira, a coluna que apresentará o nome da coluna que virou linha, e a segunda, a coluna que apresentará o valor da coluna que virou linha.</p>
+<p>Para o primeiro exemplo, temos uma tabela com as colunas INVESTIMENTOS e DESPESAS, e transformo ‘investimentos’ e ‘despesas’ em valores da coluna TIPO, e os valores destas colunas coloco na coluna VALOR:</p>
+<pre class="brush: sql; notranslate">DECLARE @CONTAS TABLE (
+	[BANCO] VARCHAR(100), 
+	[ANO] SMALLINT,
+	[INVESTIMENTOS] MONEY, 
+	[DESPESAS] MONEY
+)
+<p>INSERT INTO @CONTAS VALUES
+(‘BANCO ALVORADA S/A’, 2010, 9613906084.01, 8102644.84),
+(‘BANCO ALVORADA S/A’, 2011, 174343.35, 7935411.15),
+(‘BANCO ARBI S/A’, 2010, 8202652.29, 114215.13),
+(‘BANCO ARBI S/A’, 2011, 8407843.72, 81746.25)</p>
+<p>SELECT [BANCO], [ANO], [TIPO], [VALOR]
+FROM @CONTAS C
+UNPIVOT (
+[VALOR] FOR [TIPO] IN (
+[INVESTIMENTOS],
+[DESPESAS]
+)
+) AS U
+ORDER BY [BANCO], [ANO], [TIPO]</pre></p>
+<p><img title="Transformando colunas em linhas com UNPIVOT" alt="Transformando colunas em linhas com UNPIVOT" src="/blog/archive-media/04c0bbbdd8dd4aa2b121.png" /></p>
+<p>Para o segundo exemplo, temos uma tabela com as colunas 2010 e 2011, e transformo ‘2010’ e ‘2011’ em valores da coluna ANO, e os valores destas colunas coloco na coluna VALOR:</p>
+<pre class="brush: sql; notranslate">DECLARE @CONTAS TABLE (
+	[BANCO] VARCHAR(100), 
+	[TIPO] VARCHAR(100),
+	[2010] MONEY, 
+	[2011] MONEY
+)
+<p>INSERT INTO @CONTAS VALUES
+(‘BANCO ALVORADA S/A’, ‘INVESTIMENTOS’, 9613906084.01, 174343.35),
+(‘BANCO ALVORADA S/A’, ‘DESPESAS’, 8102644.84, 7935411.15),
+(‘BANCO ARBI S/A’, ‘INVESTIMENTOS’, 8202652.29, 8407843.72),
+(‘BANCO ARBI S/A’, ‘DESPESAS’, 114215.13, 81746.25)</p>
+<p>SELECT [BANCO], [ANO], [TIPO], [VALOR]
+FROM @CONTAS C
+UNPIVOT (
+[VALOR] FOR [ANO] IN (
+[2010],
+[2011]
+)
+) AS U
+ORDER BY [BANCO], [ANO], [TIPO]</pre></p>
+<p><img title="Transformando colunas em linhas com UNPIVOT" alt="Transformando colunas em linhas com UNPIVOT" src="/blog/archive-media/e4d5e52bdd919f5da5d9.png" /></p>
+<p>Para este terceiro exemplo, temos colunas juntos os nomes são formados tanto pelo tipo da conta e o ano, o que requer algumas transformações nos valores da coluna CONTA, para identificarmos o ano e o tipo da conta.</p>
+<pre class="brush: sql; notranslate">DECLARE @CONTAS TABLE (
+	[BANCO] VARCHAR(100), 
+	[INVESTIMENTOS_2010] MONEY, 
+	[INVESTIMENTOS_2011] MONEY, 
+	[DESPESAS_2010] MONEY, 
+	[DESPESAS_2011] MONEY
+)
+<p>INSERT INTO @CONTAS VALUES
+(‘BANCO ALVORADA S/A’, 9613906084.01, 8102644.84,
+174343.35, 7935411.15),
+(‘BANCO ARBI S/A’,8202652.29, 114215.13,
+8407843.72, 81746.25)</p>
+<p>SELECT [BANCO],
+[ANO] = RIGHT([CONTA], CHARINDEX(‘<em>’, REVERSE([CONTA])) - 1),
+[TIPO] = LEFT([CONTA], CHARINDEX(‘</em>’, [CONTA]) - 1),
+[VALOR]
+FROM @CONTAS C
+UNPIVOT (
+[VALOR] FOR [CONTA] IN (
+[INVESTIMENTOS_2010],
+[INVESTIMENTOS_2011],
+[DESPESAS_2010],
+[DESPESAS_2011]
+)
+) AS U
+ORDER BY [BANCO], [ANO], [TIPO]</pre></p>
+<p><img title="Transformando colunas em linhas com UNPIVOT" alt="Transformando colunas em linhas com UNPIVOT" src="/blog/archive-media/1aaeafb11bb97ab9ebd6.png" /></p>
+<p>Agora, neste quarto exemplo, temos a transformação de diversas colunas em registros, o que requer unicamente que estas colunas sejam do mesmo tipo, no caso VARCHAR(100), para não dar o erro:</p>
+<p><span><em>The type of column “xxxxx” conflicts with the type of other columns specified in the UNPIVOT list.<br />
+</em></span></p>
+<pre class="brush: sql; notranslate">DECLARE @CONTAS TABLE (
+	[BANCO] VARCHAR(100), 
+	[ANO] SMALLINT,
+	[INVESTIMENTOS] MONEY, 
+	[DESPESAS] MONEY
+)
+<p>INSERT INTO @CONTAS VALUES
+(‘BANCO ALVORADA S/A’, 2010, 9613906084.01, 8102644.84),
+(‘BANCO ALVORADA S/A’, 2011, 174343.35, 7935411.15),
+(‘BANCO ARBI S/A’, 2010, 8202652.29, 114215.13),
+(‘BANCO ARBI S/A’, 2011, 8407843.72, 81746.25)</p>
+<p>SELECT [COLUNA], [VALOR]
+FROM (
+SELECT
+[BANCO],
+[ANO] = CAST([ANO] AS VARCHAR(100)),
+[INVESTIMENTOS] = CAST([INVESTIMENTOS] AS VARCHAR(100)),
+[DESPESAS] = CAST([DESPESAS] AS VARCHAR(100))
+FROM @CONTAS
+) C
+UNPIVOT (
+[VALOR] FOR [COLUNA] IN (
+[INVESTIMENTOS],
+[DESPESAS],
+[BANCO],
+[ANO]
+)
+) AS U</pre></p>
+<p><img title="Transformando colunas em linhas com UNPIVOT" alt="Transformando colunas em linhas com UNPIVOT" src="/blog/archive-media/044dce774c99f2a490e6.png" /></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2013/08/15/transformando-colunas-em-linhas-com-unpivot/">https://sqlfromhell.wordpress.com/2013/08/15/transformando-colunas-em-linhas-com-unpivot/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

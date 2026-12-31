@@ -1,0 +1,4 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Até no chocolate, SQL faz toda a diferença:</p>
+<p><img loading="lazy" data-attachment-id="529" data-permalink="https://sqlfromhell.wordpress.com/2009/07/13/milk-chocolate-sql/addedsql/" data-orig-file="/blog/archive-media/750962826ee146e8f502.jpg" data-orig-size="489,361" data-image-title="addedsql" data-image-description data-image-caption data-large-file="/blog/archive-media/750962826ee146e8f502.jpg" title="addedsql" src="/blog/archive-media/49d92b5fd6334c007d2d.jpg" alt="addedsql" width="489" height="361" srcset="/blog/archive-media/750962826ee146e8f502.jpg 489w, /blog/archive-media/750962826ee146e8f502.jpg 150w, /blog/archive-media/750962826ee146e8f502.jpg 300w" sizes="auto, (max-width: 489px) 100vw, 489px" /></p>

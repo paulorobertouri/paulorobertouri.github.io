@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>(DRAFT) Realizando “UNPIVOT” de texto concatenado: | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2009: (DRAFT) Realizando “UNPIVOT” de texto concatenado:"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2009/09/24/unpivot/"><meta property="og:type" content="article"><meta property="og:title" content="(DRAFT) Realizando “UNPIVOT” de texto concatenado:"><meta property="og:description" content="Arquivo histórico de 2009: (DRAFT) Realizando “UNPIVOT” de texto concatenado:"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2009/09/24/unpivot/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="(DRAFT) Realizando “UNPIVOT” de texto concatenado:"><meta name="twitter:description" content="Arquivo histórico de 2009: (DRAFT) Realizando “UNPIVOT” de texto concatenado:"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="(DRAFT) Realizando “UNPIVOT” de texto concatenado: Markdown" href="https://paulorobertouri.github.io/blog/2009/09/24/unpivot.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"(DRAFT) Realizando “UNPIVOT” de texto concatenado:","headline":"(DRAFT) Realizando “UNPIVOT” de texto concatenado:","description":"Arquivo histórico de 2009: (DRAFT) Realizando “UNPIVOT” de texto concatenado:","url":"https://paulorobertouri.github.io/blog/2009/09/24/unpivot/","inLanguage":"pt-BR","datePublished":"2009-09-24T03:17:15.000Z","dateModified":"2010-05-02T15:23:03.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2009</p><h1>(DRAFT) Realizando “UNPIVOT” de texto concatenado:</h1><div class="article-meta"><time datetime="2009-09-24T03:17:15.000Z">Publicado em 24/09/2009</time><span>Trabalhando com CTE</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Criando a tabela para a demonstração:</p>
+<div><code>CREATE TABLE TAB (CentroDeCusto VARCHAR(100), Pedido VARCHAR(4))<br />
+GO<br />
+INSERT INTO TAB<br />
+VALUES ('0012/0258/0255','0222')<br />
+GO<br />
+INSERT INTO TAB<br />
+VALUES ('0032/6369/5255/8541','0223')<br />
+GO<br />
+</code></div>
+<p>Para SQL Server 2005 e 2008, criando uma função de split:</p>
+<div><code>CREATE FUNCTION SPLIT (@Texto VARCHAR(100), @Delimitador CHAR)<br />
+RETURNS @Resultado TABLE<br />
+(<br />
+Final VARCHAR(100) NOT NULL<br />
+)<br />
+AS<br />
+BEGIN<br />
+;WITH _SPLIT(ID, _INDEX, _LENGTH) AS<br />
+(<br />
+SELECT<br />
+1,<br />
+1,<br />
+CHARINDEX(@Delimitador, @Texto + @Delimitador)<br />
+UNION ALL<br />
+SELECT<br />
+ID + 1,<br />
+_LENGTH + 1,<br />
+CHARINDEX(@Delimitador, @Texto + @Delimitador, _LENGTH + 1)<br />
+FROM _SPLIT<br />
+WHERE CHARINDEX(@Delimitador, @Texto + @Delimitador, _LENGTH + 1) &lt;&gt; 0<br />
+)<br />
+, _SPLIT2 (Id, Valores) AS<br />
+(<br />
+SELECT<br />
+ID,<br />
+SUBSTRING(@Texto, _INDEX, _LENGTH - _INDEX)<br />
+FROM _SPLIT<br />
+)<br />
+INSERT INTO @Resultado<br />
+SELECT Valores FROM _SPLIT2<br />
+RETURN<br />
+END;<br />
+GO<br />
+</code></div>
+<p>Para SQL Server 2005 e 2008, executando utilizando CROSS APPLY:</p>
+<div><code>SELECT TAB2.Final AS CentroDeCusto, TAB.Pedido<br />
+FROM TAB<br />
+CROSS APPLY (SELECT Final FROM SPLIT(CentroDeCusto, '/')) AS TAB2<br />
+</code></div>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2009/09/24/unpivot/">https://sqlfromhell.wordpress.com/2009/09/24/unpivot/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

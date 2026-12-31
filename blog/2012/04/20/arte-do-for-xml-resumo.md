@@ -1,0 +1,7 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>A categoria de artigos que mais me deu trabalho, pois o WordPress apagou várias vezes os exemplos dos XML na hora de publicar, mas um dos assuntos que mais gosto de tratar no SQL Server.</p>
+<p><a title="Link permanente para Gerando XML no SQL Server – Arte do FOR XML AUTO" href="http://www.sqlfromhell.com/gerando-xml-no-sql-server-arte-do-for-xml-auto/">Gerando XML no SQL Server – Arte do FOR XML AUTO</a></p>
+<p><a title="Link permanente para Gerando XML no SQL Server – Arte do FOR XML EXPLICIT" href="http://www.sqlfromhell.com/gerando-xml-no-sql-server-arte-do-for-xml-explicit/">Gerando XML no SQL Server – Arte do FOR XML EXPLICIT</a></p>
+<p><a title="Link permanente para Gerando XML no SQL Server – Arte do FOR XML RAW" href="http://www.sqlfromhell.com/gerando-xml-no-sql-server-arte-do-for-xml-raw/">Gerando XML no SQL Server – Arte do FOR XML RAW</a></p>
+<p><a title="Link permanente para Gerando XML no SQL Server – Arte do FOR XML PATH" href="http://www.sqlfromhell.com/gerando-xml-no-sql-server-arte-do-for-xml-path/">Gerando XML no SQL Server – Arte do FOR XML PATH</a></p>

@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Gerando backups do SQL Server por .NET | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Gerando backups do SQL Server por .NET"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/01/09/gerando-backups-do-sql-server-por-net/"><meta property="og:type" content="article"><meta property="og:title" content="Gerando backups do SQL Server por .NET"><meta property="og:description" content="Arquivo histórico de 2012: Gerando backups do SQL Server por .NET"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/01/09/gerando-backups-do-sql-server-por-net/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Gerando backups do SQL Server por .NET"><meta name="twitter:description" content="Arquivo histórico de 2012: Gerando backups do SQL Server por .NET"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Gerando backups do SQL Server por .NET Markdown" href="https://paulorobertouri.github.io/blog/2012/01/09/gerando-backups-do-sql-server-por-net.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Gerando backups do SQL Server por .NET","headline":"Gerando backups do SQL Server por .NET","description":"Arquivo histórico de 2012: Gerando backups do SQL Server por .NET","url":"https://paulorobertouri.github.io/blog/2012/01/09/gerando-backups-do-sql-server-por-net/","inLanguage":"pt-BR","datePublished":"2012-01-09T21:11:47.000Z","dateModified":"2012-03-23T15:45:35.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Gerando backups do SQL Server por .NET</h1><div class="article-meta"><time datetime="2012-01-09T21:11:47.000Z">Publicado em 09/01/2012</time><span>SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>No artigo da semana passada, tivemos uma breve <a title="Gerenciando o SQL Server por meio de aplicações .NET – Primeiros passos" href="https://sqlfromhell.wordpress.com/2012/01/05/gerenciando-o-sql-server-por-meio-de-aplicacoes-net-primeiros-passos/" target="_blank" rel="noopener noreferrer">introdução à biblioteca SMO</a>, que pode ser tanto utilizada pelo .NET quanto pelo PowerShell para criar aplicações ou scripts para gerenciar o SQL Server.</p>
+<p>Nesta semana, demonstrarei como utilizar as classes Smo.Backup e Smo.BackupDeviceItem, de um outro assembly do SMO, o SmoExtended, que poderá ser encontrado no caminho:</p>
+<p><em>C:\Program Files\Microsoft SQL Server\100\SDK\Assemblies\Microsoft.SqlServer.SmoExtended.dll<br />
+</em></p>
+<p>As classes Smo.Backup e Smo.BackupDeviceItem são responsáveis respectivamente por gerar backup e determinar onde este será salvo.</p>
+<p>Para demonstrar a utilização destas classes, adequei o <a title="Gerenciando o SQL Server por meio de aplicações .NET – Primeiros passos" href="https://sqlfromhell.wordpress.com/2012/01/05/gerenciando-o-sql-server-por-meio-de-aplicacoes-net-primeiros-passos/" target="_blank" rel="noopener noreferrer">exemplo da semana passada</a>, que relacionava os bancos de dados de uma determinada instancia do SQL Server, para também possibilitar identificar a data de ultimo backup de um determinado banco de dados e realizar o backup do mesmo:</p>
+<p><img src="/blog/archive-media/32bac632cda188fd7255.png" alt="" /></p>
+<p>Ajuste realizado:</p>
+<pre class="brush: csharp; notranslate">// Gerando a classe Smo.Backup
+var backup = new Backup { Database = database.Name };
+<p>// Definindo com o Smo.BackupDeviceItem onde será salvo o backup
+var path = string.Format(@“C:\Temp{0}_{1:yyyy-MM-dd HH_mm_ss}.bak”, database.Name, DateTime.Now);</p>
+<p>backup.Devices.AddDevice(path, DeviceType.File);</p>
+<p>// Executando o backup
+backup.SqlBackup(server);</pre></p>
+<p>Código completo:</p>
+<pre class="brush: csharp; notranslate">using System;
+using System.Linq;
+using System.Security;
+using Microsoft.SqlServer.Management.Smo;
+using Microsoft.SqlServer.Management.Common;
+<p>namespace DemoSmo
+{
+class Program
+{
+static void Main()
+{
+Console.WriteLine(“Servidor:”);
+var serverInstance = Console.ReadLine();
+Console.WriteLine();</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        Console.WriteLine("Usuário:");</span></span>
+<span class="line"><span>        var user = Console.ReadLine();</span></span>
+<span class="line"><span>        Console.WriteLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        ServerConnection conn;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (!string.IsNullOrEmpty(user))</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            Console.WriteLine("Senha:");</span></span>
+<span class="line"><span>            var pass = ReadPassword();</span></span>
+<span class="line"><span>            Console.WriteLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Criando um objeto de conexão com SQL Authentication</span></span>
+<span class="line"><span>            conn = new ServerConnection(serverInstance, user, pass);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        else</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            // Criando um objeto de conexão com Windows Authentication</span></span>
+<span class="line"><span>            conn = new ServerConnection(serverInstance);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Criando um objeto que abstrai a instância do SQL Server</span></span>
+<span class="line"><span>        var server = new Server(conn);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine("Carregando lista de bancos de dados ...");</span></span>
+<span class="line"><span>        Console.WriteLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        try</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            // Recuperando a lista de banco de dados</span></span>
+<span class="line"><span>            var lst = server.Databases.Cast&amp;lt;Database&amp;gt;().OrderBy(db =&amp;gt; db.ID).ToArray();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Escrevendo a relação de banco de dados encontrados</span></span>
+<span class="line"><span>            foreach (var db in lst) Console.WriteLine("{0}. {1}", db.ID, db.Name);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Recuperando o banco de dados por meio do número informado pelo usuário</span></span>
+<span class="line"><span>            Console.WriteLine();</span></span>
+<span class="line"><span>            Console.WriteLine("Digite o número do banco de dados:");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            var key = Console.ReadLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            int id;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (!int.TryParse(key, out id)) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            var database = lst.FirstOrDefault(db =&amp;gt; db.ID == id);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (database == null) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            Console.WriteLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Recuperando informações do último backup do banco de dados</span></span>
+<span class="line"><span>            if (database.LastBackupDate == DateTime.MinValue)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                Console.WriteLine("Nenhum backup encontrado.");</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            else</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                Console.WriteLine("Último backup: {0:yyyy-MM-dd HH:mm:ss}", database.LastBackupDate);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            Console.WriteLine();</span></span>
+<span class="line"><span>            Console.WriteLine("Aperte ENTER para gerar um backup, ou qualquer outra tecla para sair.");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (Console.ReadKey().Key != ConsoleKey.Enter) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Gerando a classe Smo.Backup</span></span>
+<span class="line"><span>            var backup = new Backup { Database = database.Name };</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Definindo com o Smo.BackupDeviceItem onde será salvo o backup</span></span>
+<span class="line"><span>            var path = string.Format(@"C:\Temp\{0}_{1:yyyy-MM-dd HH_mm_ss}.bak", database.Name, DateTime.Now);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            backup.Devices.AddDevice(path, DeviceType.File);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            // Executando o backup</span></span>
+<span class="line"><span>            backup.SqlBackup(server);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            Console.WriteLine();</span></span>
+<span class="line"><span>            Console.WriteLine("Backup concluído ...");</span></span>
+<span class="line"><span>            Console.ReadKey();</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        catch (Exception ex)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            Console.WriteLine(ex.Message);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    // Método para evitar que a senha digitada apareça na tela da aplicação</span></span>
+<span class="line"><span>    private static SecureString ReadPassword()</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var pass = new SecureString();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        while (true)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var key = Console.ReadKey(true);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (key.Key == ConsoleKey.Enter) break;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            pass.AppendChar(key.KeyChar);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            Console.Write("*");</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return pass;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/01/09/gerando-backups-do-sql-server-por-net/">https://sqlfromhell.wordpress.com/2012/01/09/gerando-backups-do-sql-server-por-net/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

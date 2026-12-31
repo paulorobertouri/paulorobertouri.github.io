@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia/"><meta property="og:type" content="article"><meta property="og:title" content="Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação"><meta property="og:description" content="Arquivo histórico de 2011: Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação"><meta name="twitter:description" content="Arquivo histórico de 2011: Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação Markdown" href="https://paulorobertouri.github.io/blog/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação","headline":"Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação","description":"Arquivo histórico de 2011: Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação","url":"https://paulorobertouri.github.io/blog/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia/","inLanguage":"pt-BR","datePublished":"2011-07-14T12:57:14.000Z","dateModified":"2011-10-13T18:37:23.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Problema com o SQL Server 2012 “Denali” CTP 3 – Serviço não inicia após a instalação</h1><div class="article-meta"><time datetime="2011-07-14T12:57:14.000Z">Publicado em 14/07/2011</time><span>SQL Server 2011 / SQL Server 2012 / SQL Server Denali / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Azarado que sou, instalei o <a title="SQL Server Code Name &quot;Denali&quot; CTP3" href="http://www.microsoft.com/betaexperience/pd/SQLDCTP3CTA/enus/default.aspx" target="_blank" rel="noopener noreferrer">SQL Server Denali CTP 3</a> ontem por duas vezes, mas o serviço do SQL Server não quis iniciar. Assim corri para o Event Viewer (Windows Logs\Application) e identifiquei as seguintes mensagens de erro na inicialização do SQL Server:</p>
+<p><img src="/blog/archive-media/f87110baf5388a1a34bf.png" alt="" /></p>
+<p><span><em>FileMgr::StartLogFiles: Operating system error 2(The system cannot find the file specified.) occurred while creating or opening file ‘e:\sql11_main_t.obj.x86fre\sql\mkmastr\databases\objfre\i386\modellog.ldf’. Diagnose and correct the operating system error, and retry the operation.<br />
+</em></span></p>
+<p><span><em>FCB::Open failed: Could not open file e:\sql11_main_t.obj.x86fre\sql\mkmastr\databases\objfre\i386\model.mdf for file number 1. OS error: 3(The system cannot find the path specified.).<br />
+</em></span></p>
+<p><span><em>FileMgr::StartLogFiles: Operating system error 2(The system cannot find the file specified.) occurred while creating or opening file ‘e:\sql11_main_t.obj.x86fre\sql\mkmastr\databases\objfre\i386\MSDBLog.ldf’. Diagnose and correct the operating system error, and retry the operation.<br />
+</em></span></p>
+<p><span><em>FCB::Open failed: Could not open file e:\sql11_main_t.obj.x86fre\sql\mkmastr\databases\objfre\i386\MSDBData.mdf for file number 1. OS error: 3(The system cannot find the path specified.).<br />
+</em></span></p>
+<p>Bom, já tinha visto algo parecido com este problema uma vez quando moveram os bancos de dados de sistema (msdb, model e tempdb) para outro disco, então resolvi tentar solucionar este problema da mesma forma.</p>
+<p>Identifico onde foram parar os bancos de dados de sistema:</p>
+<p><img src="/blog/archive-media/8fca683cd36f1241cf08.png" alt="" /></p>
+<p><em>(Este é um print screen após ter sido ajustado, pois o tempdb ainda não tinha sido criado pelo SQL Server quando tive o problema).</em></p>
+<p>No meu caso, eles estavam na pasta:</p>
+<p><em>C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA</em></p>
+<p>Abri o prompt de comando (CMD) como administrador e iniciei manualmente o serviço do SQL Server com “/f /T3608”, para ser possível ajustar os bancos de dados de sistema:</p>
+<p><em>NET START MSSQL$ NomeDaInstancia /f /T3608</em></p>
+<p>Agora, iniciar o prompt do SQL Server:</p>
+<p><em>SQLCMD -S NomeDoComputado\NomeDaInstancia -E</em></p>
+<p>Seguido dos comandos para ajustar os bancos de dados de sistema para pasta correta:</p>
+<pre class="brush: sql; notranslate">
+ALTER DATABASE model MODIFY FILE (NAME = modeldev, FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\model.mdf')
+<p>ALTER DATABASE model MODIFY FILE (NAME = modellog, FILENAME = ‘C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\modellog.ldf’)</p>
+<p>ALTER DATABASE msdb MODIFY FILE (NAME = msdbdata, FILENAME = ‘C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\msdbdata.mdf’)</p>
+<p>ALTER DATABASE msdb MODIFY FILE (NAME = msdblog, FILENAME = ‘C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\msdblog.ldf’)</p>
+<p>ALTER DATABASE tempdb MODIFY FILE (NAME = tempdev, FILENAME = ‘C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\tempdb.mdf’)</p>
+<p>ALTER DATABASE tempdb MODIFY FILE (NAME = templog, FILENAME = ‘C:\Program Files\Microsoft SQL Server\MSSQL11.DENALI\MSSQL\DATA\templog.ldf’)</p>
+<p>GO
+</pre></p>
+<p>Saí do SQLCMD (pelo comando EXIT), e parei o SQL Server:</p>
+<p><em>NET STOP MSSQL$ NomeDaInstancia</em></p>
+<p>Iniciei o serviço do SQL Server pelo Configuration Manager, e até ai, tudo ocorreu como esperado:</p>
+<p><img src="/blog/archive-media/56d21586ddd451dae27e.png" alt="" /></p>
+<p>Ao tentar logar com no SQL Server Management Studio tive a seguinte mensagem:</p>
+<p><img src="/blog/archive-media/65856bcbae846187ef5d.png" alt="" /></p>
+<p><span><em>Login failed for user ‘NomeDoComputador\NomeDoUsuario’. (Microsoft SQL Server, Error: 18456)<br />
+</em></span></p>
+<p>E a mesma resposta pelo SQLCMD:</p>
+<p><img src="/blog/archive-media/65f2be25c1df02b6928a.png" alt="" /></p>
+<p>Bom, então vou ter parar o SQL Server de novo, iniciar naquele modo emergencial e criar meu usuário como sysadmin:</p>
+<p><em>NET STOP MSSQL$ NomeDaInstancia</em></p>
+<p><em>NET START MSSQL$ NomeDaInstancia /f /T3608</em></p>
+<p>Iniciar o prompt do SQL Server:</p>
+<p><em>SQLCMD -S NomeDoComputado\NomeDaInstancia -E</em></p>
+<p>Executar os seguintes comandos SQL:</p>
+<pre class="brush: sql; notranslate">
+CREATE LOGIN [NomeDoComputado\NomeDoUsuário] FROM WINDOWS;
+<p>GO</p>
+<p>sp_addsrvrolemember ‘NomeDoComputado\NomeDoUsuário’, ‘sysadmin’</p>
+<p>GO
+</pre></p>
+<p>E parar o serviço do SQL Server:</p>
+<p><em>NET STOP MSSQL$NomeDaInstancia</em></p>
+<p><img src="/blog/archive-media/9044b362badaa8f2dca5.png" alt="" /></p>
+<p>Novamente inicio o SQL Server pelo Configuration Manager, e feito isso, consegui me logar com o Management Studio sem maiores problemas:</p>
+<p><img src="/blog/archive-media/a783cc1e7bc9ad3e7aa9.png" alt="" /></p>
+<p>Visto que se trata de uma versão de Preview, é até comum que ocorra problemas, mas fico no aguardo de uma solução.</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia/">https://sqlfromhell.wordpress.com/2011/07/14/problemas-com-a-instalacao-do-denali-ctp-3-servico-nao-inicia/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

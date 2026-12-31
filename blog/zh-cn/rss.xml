@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SQL From Hell</title>
+    <link>https://paulorobertouri.github.io/blog/zh-cn/</link>
+    <description>Engineering field notes on data, software, AI, cloud, and architecture.</description>
+    <language>zh-cn</language>
+    <item>
+      <title>为什么工程需要现场笔记，而不仅是文档</title>
+      <link>https://paulorobertouri.github.io/blog/zh-cn/articles/gongcheng-xianchang-biji/</link>
+      <guid>https://paulorobertouri.github.io/blog/zh-cn/articles/gongcheng-xianchang-biji/</guid>
+      <description>一种实用的发布模型，用于保留决策、证据、失败过程以及使技术结果可复现的命令。</description>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

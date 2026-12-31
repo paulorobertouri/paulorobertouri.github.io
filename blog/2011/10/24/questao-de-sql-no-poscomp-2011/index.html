@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Questão de SQL no POSCOMP 2011 | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Questão de SQL no POSCOMP 2011"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/10/24/questao-de-sql-no-poscomp-2011/"><meta property="og:type" content="article"><meta property="og:title" content="Questão de SQL no POSCOMP 2011"><meta property="og:description" content="Arquivo histórico de 2011: Questão de SQL no POSCOMP 2011"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/10/24/questao-de-sql-no-poscomp-2011/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Questão de SQL no POSCOMP 2011"><meta name="twitter:description" content="Arquivo histórico de 2011: Questão de SQL no POSCOMP 2011"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Questão de SQL no POSCOMP 2011 Markdown" href="https://paulorobertouri.github.io/blog/2011/10/24/questao-de-sql-no-poscomp-2011.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Questão de SQL no POSCOMP 2011","headline":"Questão de SQL no POSCOMP 2011","description":"Arquivo histórico de 2011: Questão de SQL no POSCOMP 2011","url":"https://paulorobertouri.github.io/blog/2011/10/24/questao-de-sql-no-poscomp-2011/","inLanguage":"pt-BR","datePublished":"2011-10-24T21:49:04.000Z","dateModified":"2011-10-24T22:13:53.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Questão de SQL no POSCOMP 2011</h1><div class="article-meta"><time datetime="2011-10-24T21:49:04.000Z">Publicado em 24/10/2011</time><span>Exames e Certificações / Introdução / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p><a href="http://twitter.com/VitorBitner" target="_blank" rel="noopener noreferrer"></a>E ai pessoas!</p>
+<p>Estes dias, meu amigo Vitor Augusto (@VitorBitner) que realizou a pouco tempo o teste do POSCOMP, me encaminhou uma das questões que caíram no teste relacionadas á linguagem SQL, bem divertida por sinal.</p>
+<p>Abaixo a questão:</p>
+<p>51. Considere a relação a seguir, definida na linguagem SQL padrão.</p>
+<p>CREATE TABLE EMPREGADO (<br />
+CODIGO NUMBER(4) PRIMARY KEY,<br />
+NOME VARCHAR2(10),<br />
+SALARIO NUMBER(7,2)<br />
+)</p>
+<p>Considere também as consultas (C1, C2, C3 e C4) a seguir, expressas na linguagem SQL.</p>
+<p>C1:</p>
+<p>select NOME from EMPREGADO<br />
+where CODIGO in (<br />
+(select CODIGO from EMPREGADO)<br />
+minus<br />
+(select E1.CODIGO from EMPREGADO E1, EMPREGADO E2<br />
+where E1.SALARIO &lt; E2.SALARIO)<br />
+)</p>
+<p>Obs: o operador minus realiza a operação de subtração entre relações.</p>
+<p>C2:</p>
+<p>select NOME from EMPREGADO<br />
+where SALARIO = (select max(SALARIO) from EMPREGADO)</p>
+<p>C3:</p>
+<p>select NOME from EMPREGADO<br />
+where SALARIO &gt;= all (select SALARIO from EMPREGADO)</p>
+<p>C4:</p>
+<p>select NOME from EMPREGADO<br />
+where CODIGO in (<br />
+select E1.CODIGO<br />
+from EMPREGADO E1, EMPREGADO E2<br />
+where E1.SALARIO &gt; E2.SALARIO<br />
+)</p>
+<p>Com relação às consultas, assinale a alternativa correta.</p>
+<p>a) Apenas as consultas C2 e C3 são equivalentes.<br />
+b) Todas as consultas são equivalentes.<br />
+c) Apenas as consultas C1 e C3 são equivalentes.<br />
+d) Apenas as consultas C1 e C4 são equivalentes.<br />
+e) Apenas as consultas C1, C2 e C3 são equivalentes.</p>
+<p>Visto que não se trata de T-SQL, e não possuímos dados para testes, vamos adequar o código simular o cenário no SQL Server:</p>
+<pre class="brush: sql; notranslate">
+CREATE TABLE EMPREGADO (
+	CODIGO INT,
+	NOME VARCHAR(10),
+	SALARIO DECIMAL(7,2),
+	CONSTRAINT PK$EMPREGADO PRIMARY KEY (CODIGO)
+)
+GO
+<p>INSERT INTO EMPREGADO
+VALUES
+(1, ‘José’, 100.00),
+(2, ‘Agnaldo’, 120.00),
+(3, ‘Mariana’, 120.00),
+(4, ‘Luiz’, 150.00),
+(5, ‘Flávia’, 150.00),
+(6, ‘Otavio’, 150.00),
+(7, ‘Lucia’, 150.00)
+GO</p>
+<p>–C1</p>
+<p>SELECT NOME FROM EMPREGADO WHERE CODIGO in (
+(SELECT CODIGO FROM EMPREGADO)
+EXCEPT
+(SELECT E1.CODIGO FROM EMPREGADO E1, EMPREGADO E2 WHERE E1.SALARIO &lt; E2.SALARIO)
+)</p>
+<p>–C2 | Resultado igual a C1</p>
+<p>SELECT NOME FROM EMPREGADO WHERE SALARIO = (
+SELECT MAX(SALARIO) FROM EMPREGADO
+)</p>
+<p>–C3 | Resultado igual a C1, C2</p>
+<p>SELECT NOME FROM EMPREGADO WHERE SALARIO &gt;= ALL (
+SELECT SALARIO FROM EMPREGADO
+)</p>
+<p>–C4 | Resultado diferente</p>
+<p>SELECT NOME FROM EMPREGADO
+WHERE CODIGO IN (
+SELECT E1.CODIGO
+FROM EMPREGADO E1, EMPREGADO E2
+WHERE E1.SALARIO &gt; E2.SALARIO
+)
+</pre></p>
+<p>Agora que sabemos quais as respostas corretas (C1, C2, C3), vamos pensar um pouco sobre estas consultas na vida real:</p>
+<p>A primeira consulta é muito complexa para obter um resultado simples, além de ser difícil ser otimizada (sim, este JOIN de uma tabela com ela mesma e o EXCEPT assustam).</p>
+<p>A terceira consulta não é complexa, mas pode assustar pessoas que não conhecem SQL (ALL e subquery), por outro lado, também não oferece muitas alternativas para ser otimizada.</p>
+<p>A segunda é simples e exige pouco esforço para ser otimizada (índice sobre a coluna salário e um include da coluna nome já resolve), logo poderíamos dizer que é a alternativa mais adequada para obter este tipo de resultado.</p>
+<p>Fiquem a vontade de comentar ou enviar outras questões!</p>
+<p><strong>Referências:</strong></p>
+<p>Prova do POSCOMP 2011:<br />
+<a href="http://www.cops.uel.br/concursos/112_poscomp_2011/11201.PDF" target="_blank" rel="noopener noreferrer">http://www.cops.uel.br/concursos/112_poscomp_2011/11201.PDF</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/10/24/questao-de-sql-no-poscomp-2011/">https://sqlfromhell.wordpress.com/2011/10/24/questao-de-sql-no-poscomp-2011/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

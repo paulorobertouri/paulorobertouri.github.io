@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Criando Constraints e Índices no SQL Server com .NET | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com .NET"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/"><meta property="og:type" content="article"><meta property="og:title" content="Criando Constraints e Índices no SQL Server com .NET"><meta property="og:description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com .NET"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Criando Constraints e Índices no SQL Server com .NET"><meta name="twitter:description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com .NET"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Criando Constraints e Índices no SQL Server com .NET Markdown" href="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Criando Constraints e Índices no SQL Server com .NET","headline":"Criando Constraints e Índices no SQL Server com .NET","description":"Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com .NET","url":"https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/","inLanguage":"pt-BR","datePublished":"2012-02-15T18:13:59.000Z","dateModified":"2012-03-23T15:45:01.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Criando Constraints e Índices no SQL Server com .NET</h1><div class="article-meta"><time datetime="2012-02-15T18:13:59.000Z">Publicado em 15/02/2012</time><span>.NET Framework / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>No artigo da semana passada vimos <a title="Criando e manipulando Tabelas e Colunas no SQL Server com .NET" href="https://sqlfromhell.wordpress.com/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/" target="_blank" rel="noopener noreferrer">como criar colunas e tabelas com .NET</a> e<a title="Criando e manipulando Tabelas e Colunas no SQL Server com PowerShell" href="https://sqlfromhell.wordpress.com/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-powershell/" target="_blank" rel="noopener noreferrer"> com PowerShell</a>, nesta semana veremos como é possível também criar Constraints (Foreign Key, Default, Unique Key, Primary Key) e Índices com SMO.</p>
+<p>Inicialmente, criaremos duas tabelas bem simples:</p>
+<pre class="brush: csharp; notranslate">const string serverName = @".\SQLEXPRESS";
+<p>var server = new Server(serverName);</p>
+<p>var database = new Database(server, “Estoque”);
+database.Create();</p>
+<p>// CREATE DATABASE [Estoque] …
+var table = new Table(database, “Produto”, “dbo”);
+table.Columns.Add(new Column(table, “Id”, DataType.Int) { Nullable = false, Identity = true });
+table.Columns.Add(new Column(table, “Nome”, DataType.VarChar(250)) { Nullable = false });
+table.Columns.Add(new Column(table, “Quantidade”, DataType.Int) { Nullable = false });
+table.Columns.Add(new Column(table, “Valor”, DataType.Money) { Nullable = false });
+table.Columns.Add(new Column(table, “Peso”, DataType.Decimal(2, 5)) { Nullable = false });
+table.Columns.Add(new Column(table, “CategoriaId”, DataType.Int) { Nullable = false });
+table.Columns.Add(new Column(table, “DataCadastro”, DataType.DateTime) { Nullable = false });
+table.Create();</p>
+<p>// CREATE TABLE [dbo].[Categoria] …
+var table2 = new Table(database, “Categoria”, “dbo”);
+table2.Columns.Add(new Column(table2, “Id”, DataType.Int) { Nullable = false, Identity = true });
+table2.Columns.Add(new Column(table2, “Nome”, DataType.VarChar(250)) { Nullable = false });
+table2.Create();</pre></p>
+<p>E em seguida, criamos as Primary Keys destas tabelas, por meio de um objeto Index, especificado como DriPrimaryKey:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD CONSTRAINT [PK_Produto] PRIMARY KEY ([Id])
+var pk = new Index(table, "PK_Produto") { IndexKeyType = IndexKeyType.DriPrimaryKey };
+pk.IndexedColumns.Add(new IndexedColumn(pk, "Id"));
+pk.Create();
+<p>// ALTER TABLE [dbo].[Categoria]
+//   ADD CONSTRAINT [PK_Categoriao] PRIMARY KEY (Id)
+var pk2 = new Index(table2, “PK_Categoria”) { IndexKeyType = IndexKeyType.DriPrimaryKey };
+pk2.IndexedColumns.Add(new IndexedColumn(pk2, “Id”));
+pk2.Create();</pre></p>
+<p>No caso das Unique Keys, é possível utilizar também de um objeto Index, agora como DriUniqueKey:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD CONSTRAINT [UK_Produto_Nome] UNIQUE ([Nome])
+var uk = new Index(table, "UK_Produto_Nome") { IndexKeyType = IndexKeyType.DriUniqueKey };
+uk.IndexedColumns.Add(new IndexedColumn(uk, "Nome"));
+uk.Create();</pre>
+<p>Para a criação de índices, criamos um objeto Index sem especificar a propriedade IndexKeyType, e definimos quais as colunas que o compõe, assim como as colunas inclusas (IsIncluded):</p>
+<pre class="brush: csharp; notranslate">// CREATE INDEX [IX_Produto_NmQtVl]
+//   ON [dbo].[Produto] ([Nome], [Quantidade], [Valor])
+//   INCLUDE ([Peso])
+var ix = new Index(table, "IX_Produto_NmQtV");
+ix.IndexedColumns.Add(new IndexedColumn(ix, "Nome"));
+ix.IndexedColumns.Add(new IndexedColumn(ix, "Quantidade"));
+ix.IndexedColumns.Add(new IndexedColumn(ix, "Valor"));
+ix.IndexedColumns.Add(new IndexedColumn(ix, "Peso") { IsIncluded = true });
+ix.Create();</pre>
+<p>As Default Contraints são um pouco mais chatas de serem criadas, pois requerem a utilização de uma coluna (objeto Column) e a utilização do método AddDefaultConstraint para serem adicionadas:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD CONSTRAINT [DF_Produto_DataCadastro] DEFAULT (GETDATE()) FOR [DataCadastro]
+var col = table.Columns["DataCadastro"];
+var def = col.AddDefaultConstraint("DF_Produto_DataCadastro");
+def.Text = "(GETDATE())";
+def.Create();</pre>
+<p>As Foreign Keys, somente requerem a especificação da tabela a ser referenciada e das colunas que a referenciam.</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD CONSTRAINT [PK_Categoriao] FOREIGN KEY ([CategoriaId])
+//   REFERENCE [dbo].[Categoria] ([Id])
+var fk = new ForeignKey(table, "FK_Produto_Categoria")
+                {
+                    ReferencedTableSchema = table2.Schema,
+                    ReferencedTable = table2.Name
+                };
+fk.Columns.Add(new ForeignKeyColumn(fk, "CategoriaId", "Id"));
+fk.Create();</pre>
+<p>Desta forma temos o código complemento desta demonstração:</p>
+<pre class="brush: csharp; notranslate">using Microsoft.SqlServer.Management.Smo;
+<p>namespace DemoSmo
+{
+static class DemoCreate2
+{
+static void Run()
+{
+const string serverName = @“.\SQLEXPRESS”;</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        var server = new Server(serverName);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var database = new Database(server, "Estoque");</span></span>
+<span class="line"><span>        database.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // CREATE DATABASE [Estoque] ...</span></span>
+<span class="line"><span>        var table = new Table(database, "Produto", "dbo");</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Id", DataType.Int) { Nullable = false, Identity = true });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Nome", DataType.VarChar(250)) { Nullable = false });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Quantidade", DataType.Int) { Nullable = false });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Valor", DataType.Money) { Nullable = false });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Peso", DataType.Decimal(2, 5)) { Nullable = false });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "CategoriaId", DataType.Int) { Nullable = false });</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "DataCadastro", DataType.DateTime) { Nullable = false });</span></span>
+<span class="line"><span>        table.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // CREATE TABLE [dbo].[Categoria] ...</span></span>
+<span class="line"><span>        var table2 = new Table(database, "Categoria", "dbo");</span></span>
+<span class="line"><span>        table2.Columns.Add(new Column(table2, "Id", DataType.Int) { Nullable = false, Identity = true });</span></span>
+<span class="line"><span>        table2.Columns.Add(new Column(table2, "Nome", DataType.VarChar(250)) { Nullable = false });</span></span>
+<span class="line"><span>        table2.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [PK_Produto] PRIMARY KEY ([Id])</span></span>
+<span class="line"><span>        var pk = new Index(table, "PK_Produto") { IndexKeyType = IndexKeyType.DriPrimaryKey };</span></span>
+<span class="line"><span>        pk.IndexedColumns.Add(new IndexedColumn(pk, "Id"));</span></span>
+<span class="line"><span>        pk.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Categoria]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [PK_Categoriao] PRIMARY KEY (Id)</span></span>
+<span class="line"><span>        var pk2 = new Index(table2, "PK_Categoria") { IndexKeyType = IndexKeyType.DriPrimaryKey };</span></span>
+<span class="line"><span>        pk2.IndexedColumns.Add(new IndexedColumn(pk2, "Id"));</span></span>
+<span class="line"><span>        pk2.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [UK_Produto_Nome] UNIQUE ([Nome])</span></span>
+<span class="line"><span>        var uk = new Index(table, "UK_Produto_Nome") { IndexKeyType = IndexKeyType.DriUniqueKey };</span></span>
+<span class="line"><span>        uk.IndexedColumns.Add(new IndexedColumn(uk, "Nome"));</span></span>
+<span class="line"><span>        uk.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // CREATE INDEX [IX_Produto_NmQtVl]</span></span>
+<span class="line"><span>        //   ON [dbo].[Produto] ([Nome], [Quantidade], [Valor])</span></span>
+<span class="line"><span>        //   INCLUDE ([Peso])</span></span>
+<span class="line"><span>        var ix = new Index(table, "IX_Produto_NmQtV");</span></span>
+<span class="line"><span>        ix.IndexedColumns.Add(new IndexedColumn(ix, "Nome"));</span></span>
+<span class="line"><span>        ix.IndexedColumns.Add(new IndexedColumn(ix, "Quantidade"));</span></span>
+<span class="line"><span>        ix.IndexedColumns.Add(new IndexedColumn(ix, "Valor"));</span></span>
+<span class="line"><span>        ix.IndexedColumns.Add(new IndexedColumn(ix, "Peso") { IsIncluded = true });</span></span>
+<span class="line"><span>        ix.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [DF_Produto_DataCadastro] DEFAULT (GETDATE()) FOR [DataCadastro]</span></span>
+<span class="line"><span>        var col = table.Columns["DataCadastro"];</span></span>
+<span class="line"><span>        var def = col.AddDefaultConstraint("DF_Produto_DataCadastro");</span></span>
+<span class="line"><span>        def.Text = "(GETDATE())";</span></span>
+<span class="line"><span>        def.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [PK_Categoriao] FOREIGN KEY ([CategoriaId])</span></span>
+<span class="line"><span>        //   REFERENCE [dbo].[Categoria] ([Id])</span></span>
+<span class="line"><span>        var fk = new ForeignKey(table, "FK_Produto_Categoria")</span></span>
+<span class="line"><span>                     {</span></span>
+<span class="line"><span>                         ReferencedTableSchema = table2.Schema,</span></span>
+<span class="line"><span>                         ReferencedTable = table2.Name</span></span>
+<span class="line"><span>                     };</span></span>
+<span class="line"><span>        fk.Columns.Add(new ForeignKeyColumn(fk, "CategoriaId", "Id"));</span></span>
+<span class="line"><span>        fk.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // DROP TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        table.Drop();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // DROP TABLE [dbo].[Categoria]</span></span>
+<span class="line"><span>        table2.Drop();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // DROP DATABASE [dbo].[Estoque]</span></span>
+<span class="line"><span>        database.Drop();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/">https://sqlfromhell.wordpress.com/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

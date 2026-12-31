@@ -1,0 +1,7 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Neste domingo, recebi um ótimo artigo do <strong><a href="http://www.marcioalthmann.net/" target="_blank" rel="noopener noreferrer">Márcio Fábio Althmann</a></strong> (MCP, Líder do grupo de usuários .NET <a href="http://sharpcode.com.br" target="_blank" rel="noopener noreferrer"><strong>SharpCode</strong></a>, e um dos ganhadores do Win The 7). Este artigo retrata claramente a opinião de um profissional da área de desenvolvimento consciente do problema da produtividade, alertando da necessidade da “produtividade com qualidade”, enfatizando que “temos que pensar antes de fazer algo, e não sair fazendo de qualquer forma só para entregar mais rápido”.</p>
+<p>Link para o artigo:<br />
+<a title="http://bit.ly/bfbhW9" href="http://bit.ly/bfbhW9" target="_blank" rel="noopener noreferrer"><strong>http://bit.ly/bfbhW9</strong></a></p>
+<p>Site do Márcio Fábio Althmann:<br />
+<a title="http://www.marcioalthmann.net/" href="http://www.marcioalthmann.net/" target="_blank" rel="noopener noreferrer"><strong>http://www.marcioalthmann.net/</strong></a></p>

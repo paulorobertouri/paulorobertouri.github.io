@@ -1,0 +1,6 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>E ai pessoas, ainda superando os impactos do apagão que ocorreu esta semana, segue uma arte bem criativa do Vitor Augusto!</p>
+<p><img loading="lazy" data-attachment-id="1127" data-permalink="https://sqlfromhell.wordpress.com/?attachment_id=1127" data-orig-file="/blog/archive-media/73224328ba16d3eb83c0.jpg" data-orig-size="479,385" data-image-title="augustto" data-image-description data-image-caption data-large-file="/blog/archive-media/73224328ba16d3eb83c0.jpg" title="augustto" src="/blog/archive-media/64409fb2311d8d1f2e0a.jpg" alt="augustto" width="479" height="385" srcset="/blog/archive-media/73224328ba16d3eb83c0.jpg 479w, /blog/archive-media/73224328ba16d3eb83c0.jpg 150w, /blog/archive-media/73224328ba16d3eb83c0.jpg 300w" sizes="auto, (max-width: 479px) 100vw, 479px" /></p>
+<p>Obrigado Vitor pelo e-mail, fazia tempo que não recebia algo diferente para postar no blog!</p>
+<p>Detalhe…  eu só fiquei um segundo sem energia, logo no dia que resolvi não usar meu o notebook…</p>

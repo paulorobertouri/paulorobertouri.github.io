@@ -1,0 +1,5 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Quem gosta de redes neurais, lógica fuzzy e probabilidade ou quer conhecer um pouco, o Cleibson postou alguns links para livros muito bons sobre assunto. Mesmo que já existam milhares de implementações em ferramentas de Business Intelligence e algorítmos perdidos pela internet, vale a pena conhecer um pouco sobre o assunto (pelo menos para saber quando e como utilizar).</p>
+<p>Segue o link do post:<br />
+<a href="http://cleibsonalmeida.blog.br/website/index.php?option=com_content&amp;task=view&amp;id=150&amp;Itemid=9" target="_blank" rel="noopener noreferrer"><strong>http://cleibsonalmeida.blog.br/website/index.php?option=com_content&amp;task=view&amp;id=150&amp;Itemid=9</strong></a></p>

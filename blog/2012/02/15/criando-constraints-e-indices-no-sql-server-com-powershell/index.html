@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Criando Constraints e Índices no SQL Server com PowerShell | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com PowerShell"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell/"><meta property="og:type" content="article"><meta property="og:title" content="Criando Constraints e Índices no SQL Server com PowerShell"><meta property="og:description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com PowerShell"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Criando Constraints e Índices no SQL Server com PowerShell"><meta name="twitter:description" content="Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com PowerShell"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Criando Constraints e Índices no SQL Server com PowerShell Markdown" href="https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Criando Constraints e Índices no SQL Server com PowerShell","headline":"Criando Constraints e Índices no SQL Server com PowerShell","description":"Arquivo histórico de 2012: Criando Constraints e Índices no SQL Server com PowerShell","url":"https://paulorobertouri.github.io/blog/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell/","inLanguage":"pt-BR","datePublished":"2012-02-15T18:37:01.000Z","dateModified":"2012-02-15T18:38:10.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Criando Constraints e Índices no SQL Server com PowerShell</h1><div class="article-meta"><time datetime="2012-02-15T18:37:01.000Z">Publicado em 15/02/2012</time><span>PowerShell / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Para continuar com o prometido no primeiro artigo desta série de artigos sobre SMO, teremos a versão em PowerShell do <a title="Criando Constraints e Índices no SQL Server com .NET" href="https://sqlfromhell.wordpress.com/2012/02/15/criando-constraints-e-indices-no-sql-server-com-net/" target="_blank" rel="noopener noreferrer">artigo desta semana</a>, que ao meu ver não ficou tão simples quanto o mesmo código escrito em .NET, mas permite ver como PowerShell pode ser mais simples que .NET em alguns momentos, e em outros nem tanto.</p>
+<pre class="brush: powershell; notranslate"># Referências
+[void][system.reflection.assembly]::loadfrom("C:\Program Files\Microsoft SQL Server\100\SDK\Assemblies\Microsoft.SqlServer.Smo.dll")
+<h1 id="objetos">Objetos</h1>
+<p>$server = new-object Microsoft.SqlServer.Management.Smo.Server(“.\SQLEXPRESS”)</p>
+<h1 id="create-database-estoque">CREATE DATABASE [Estoque]</h1>
+<p>$database = new-object Microsoft.SqlServer.Management.Smo.Database($server, “Estoque”)</p>
+<p>$database.Create()</p>
+<h1 id="tipos-a-serem-utilizados">Tipos a serem utilizados</h1>
+<p>$constraint_pk = [Microsoft.SqlServer.Management.Smo.IndexKeyType]::DriPrimaryKey
+$constraint_uk = [Microsoft.SqlServer.Management.Smo.IndexKeyType]::DriUniqueKey
+$type_int = [Microsoft.SqlServer.Management.Smo.DataType]::Int
+$type_money =[Microsoft.SqlServer.Management.Smo.DataType]::Money
+$type_varchar250 = [Microsoft.SqlServer.Management.Smo.DataType]::VarChar(250)
+$type_decimal5_2 = [Microsoft.SqlServer.Management.Smo.DataType]::Decimal(2, 5)
+$type_datetime = [Microsoft.SqlServer.Management.Smo.DataType]::DateTime</p>
+<h1 id="create-table-dboproduto-">CREATE TABLE [dbo].[Produto] …</h1>
+<p>$table = new-object Microsoft.SqlServer.Management.Smo.Table($database, “Produto”, “dbo”)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Id”, $type_int)
+$col.Nullable = $FALSE
+$col.Identity = $TRUE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Nome”, $type_varchar250)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Quantidade”, $type_int)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Valor”, $type_money)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Peso”, $type_decimal5_2)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “Frete”, $type_money)
+$col.Nullable = $TRUE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “CategoriaId”, $type_int)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table, “DataCadastro”, $type_datetime)
+$col.Nullable = $FALSE
+$table.Columns.Add($col)</p>
+<p>$table.Create()</p>
+<h1 id="create-table-dbocategoria-">CREATE TABLE [dbo].[Categoria] …</h1>
+<p>$table2 = new-object Microsoft.SqlServer.Management.Smo.Table($database, “Categoria”, “dbo”)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table2, “Id”, $type_int)
+$col.Nullable = $FALSE
+$col.Identity = $TRUE
+$table2.Columns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.Column($table2, “Nome”, $type_varchar250)
+$col.Nullable = $FALSE
+$table2.Columns.Add($col)</p>
+<p>$table2.Create()</p>
+<h1 id="alter-table-dboproduto">ALTER TABLE [dbo].[Produto]</h1>
+<h1 id="add-constraint-pk_produto-primary-key-id">ADD CONSTRAINT [PK_Produto] PRIMARY KEY ([Id])</h1>
+<p>$pk = new-object Microsoft.SqlServer.Management.Smo.Index($table, “PK_Produto”)
+$pk.IndexKeyType = $constraint_pk</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($pk, “Id”)
+$pk.IndexedColumns.Add($col)</p>
+<p>$pk.Create()</p>
+<h1 id="alter-table-dbocategoria">ALTER TABLE [dbo].[Categoria]</h1>
+<h1 id="add-constraint-pk_categoriao-primary-key-id">ADD CONSTRAINT [PK_Categoriao] PRIMARY KEY (Id)</h1>
+<p>$pk2 = new-object Microsoft.SqlServer.Management.Smo.Index($table2, “IndexedColumn”)
+$pk2.IndexKeyType = $constraint_pk</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($pk2, “Id”)
+$pk2.IndexedColumns.Add($col)</p>
+<p>$pk2.Create()</p>
+<h1 id="alter-table-dboproduto-1">ALTER TABLE [dbo].[Produto]</h1>
+<h1 id="add-constraint-uk_produto_nome-unique-nome">ADD CONSTRAINT [UK_Produto_Nome] UNIQUE ([Nome])</h1>
+<p>$uk = new-object Microsoft.SqlServer.Management.Smo.Index($table, “UK_Produto_Nome”)
+$uk.IndexKeyType = $constraint_uk</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($uk, “Nome”)
+$uk.IndexedColumns.Add($col)</p>
+<p>$uk.Create()</p>
+<h1 id="create-index-ix_produto_nmqtvl">CREATE INDEX [IX_Produto_NmQtVl]</h1>
+<h1 id="on-dboproduto-nome-quantidade-valor">ON [dbo].[Produto] ([Nome], [Quantidade], [Valor])</h1>
+<h1 id="include-peso">INCLUDE ([Peso])</h1>
+<p>$ix = new-object Microsoft.SqlServer.Management.Smo.Index($table, “IX_Produto_NmQtV”)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($ix, “Nome”)
+$ix.IndexedColumns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($ix, “Quantidade”)
+$ix.IndexedColumns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($ix, “Valor”)
+$ix.IndexedColumns.Add($col)</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.IndexedColumn($ix, “Peso”)
+$col.IsIncluded = $TRUE
+$ix.IndexedColumns.Add($col)</p>
+<p>$ix.Create()</p>
+<h1 id="alter-table-dboproduto-2">ALTER TABLE [dbo].[Produto]</h1>
+<h1 id="add-constraint-df_produto_datacadastro-default-getdate-for-datacadastro">ADD CONSTRAINT [DF_Produto_DataCadastro] DEFAULT (GETDATE()) FOR [DataCadastro]</h1>
+<p>$col = $table.Columns[“DataCadastro”]
+$def = $col.AddDefaultConstraint(“DF_Produto_DataCadastro”)
+$def.Text = “(GETDATE())”
+$def.Create()</p>
+<h1 id="alter-table-dboproduto-3">ALTER TABLE [dbo].[Produto]</h1>
+<h1 id="add-constraint-pk_categoriao-foreign-key-categoriaid">ADD CONSTRAINT [PK_Categoriao] FOREIGN KEY ([CategoriaId])</h1>
+<h1 id="reference-dbocategoria-id">REFERENCE [dbo].[Categoria] ([Id])</h1>
+<p>$fk = new-object Microsoft.SqlServer.Management.Smo.ForeignKey($table, “FK_Produto_Categoria”)
+$fk.ReferencedTableSchema = $table2.Schema
+$fk.ReferencedTable = $table2.Name</p>
+<p>$col = new-object Microsoft.SqlServer.Management.Smo.ForeignKeyColumn($fk, “CategoriaId”, “Id”)
+$fk.Columns.Add($col)</p>
+<p>$fk.Create()</p>
+<h1 id="drop-table-dboproduto">DROP TABLE [dbo].[Produto]</h1>
+<p>$table.Drop()</p>
+<h1 id="drop-table-dbocategoria">DROP TABLE [dbo].[Categoria]</h1>
+<p>$table2.Drop()</p>
+<h1 id="drop-database-dboestoque">DROP DATABASE [dbo].[Estoque]</h1>
+<p>$database.Drop()</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell/">https://sqlfromhell.wordpress.com/2012/02/15/criando-constraints-e-indices-no-sql-server-com-powershell/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

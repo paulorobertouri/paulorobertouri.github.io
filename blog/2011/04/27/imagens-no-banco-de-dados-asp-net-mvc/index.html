@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Imagens no banco de dados 2 – ASP.NET MVC | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Imagens no banco de dados 2 – ASP.NET MVC"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/"><meta property="og:type" content="article"><meta property="og:title" content="Imagens no banco de dados 2 – ASP.NET MVC"><meta property="og:description" content="Arquivo histórico de 2011: Imagens no banco de dados 2 – ASP.NET MVC"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Imagens no banco de dados 2 – ASP.NET MVC"><meta name="twitter:description" content="Arquivo histórico de 2011: Imagens no banco de dados 2 – ASP.NET MVC"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Imagens no banco de dados 2 – ASP.NET MVC Markdown" href="https://paulorobertouri.github.io/blog/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Imagens no banco de dados 2 – ASP.NET MVC","headline":"Imagens no banco de dados 2 – ASP.NET MVC","description":"Arquivo histórico de 2011: Imagens no banco de dados 2 – ASP.NET MVC","url":"https://paulorobertouri.github.io/blog/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/","inLanguage":"pt-BR","datePublished":"2011-04-28T02:24:26.000Z","dateModified":"2011-05-09T13:19:37.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Imagens no banco de dados 2 – ASP.NET MVC</h1><div class="article-meta"><time datetime="2011-04-28T02:24:26.000Z">Publicado em 27/04/2011</time><span>ADO.NET / ASP.NET / Trabalhando com arquivos e imagens</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Quem aderiu ao ASP.NET MVC também pode salvar imagens ou arquivos no banco de dados? Mas é claro e para provar isso, vamos ao exemplo.</p>
+<p>Após criar a tabela no banco de dados (<a title="Imagens no banco de dados 1 – ASP.NET Web Forms" href="https://sqlfromhell.wordpress.com/2011/04/27/imagens-no-banco-de-dados-asp-net-web-forms/" target="_blank" rel="noopener noreferrer">conforme o artigo anterior</a>), o primeiro passo será definir a tecnologia de acesso aos dados. No caso utilizaremos LINQ to SQL:</p>
+<p><img src="/blog/archive-media/c8da979fc0dc7b0de8f7.png" alt="" /></p>
+<p>Para a interface, a nossa <strong>Index.cshml</strong> necessitará somente do seguinte código:</p>
+<pre class="brush: xml; notranslate">
+@using (Html.BeginForm(null, null, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    &lt;div&gt;
+        &lt;input id="file" name="file" type="file" /&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+        &lt;button type="submit"&gt;
+            Enviar&lt;/button&gt;
+    &lt;/div&gt;
+}
+</pre>
+<p><em>No caso, estou utilizando Razor, mas é fácil adequar para ASPX.</em></p>
+<p>E na Controller, teremos os métodos <strong>Index</strong> para salvar o arquivo no banco de dados e o método <strong>Viewer</strong> para recuperar o arquivo do banco de dados:</p>
+<pre class="brush: csharp; notranslate">
+using System.IO;
+using System.Linq;
+using System.Web.Mvc;
+<p>namespace DemoApp.AspMvc.Controllers
+{
+public class HomeController : Controller
+{
+//
+// GET: /Home/</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>    public ActionResult Index()</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        return View();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //</span></span>
+<span class="line"><span>    // POST: /Home/</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    [HttpPost]</span></span>
+<span class="line"><span>    public ActionResult Index(FormCollection form)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        if (Request.Files.Count != 1) return View();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var post = Request.Files[0];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (post == null) return View();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var obj = new Models.Arquivo();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var file = new FileInfo(post.FileName);</span></span>
+<span class="line"><span>        obj.Nome = file.Name;</span></span>
+<span class="line"><span>        obj.Extensao = file.Extension;</span></span>
+<span class="line"><span>        obj.Tipo = post.ContentType;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        using (var reader = new BinaryReader(post.InputStream))</span></span>
+<span class="line"><span>            obj.Bytes = reader.ReadBytes(post.ContentLength);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        using (var context = new Models.DemoAppDataContext())</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            context.Arquivos.InsertOnSubmit(obj);</span></span>
+<span class="line"><span>            context.SubmitChanges();</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return RedirectToAction("Viewer", new { id = obj.ArquivoId });</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //</span></span>
+<span class="line"><span>    // GET: /Home/Viewer/id</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public ActionResult Viewer(int id)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        ActionResult result;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        using (var context = new Models.DemoAppDataContext())</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var obj = context.Arquivos.FirstOrDefault(a =&amp;gt; a.ArquivoId == id);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            result = obj == null</span></span>
+<span class="line"><span>                ? (ActionResult)View("Error")</span></span>
+<span class="line"><span>                : new FileContentResult(obj.Bytes.ToArray(), obj.Tipo);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return result;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<p>Por fim, a página de upload:</p>
+<p><img src="/blog/archive-media/95d222dd8d7fa871d698.png" alt="" /></p>
+<p>E a página de visualização do arquivo:</p>
+<p><img src="/blog/archive-media/a0fa4014182434be0101.png" alt="" /></p>
+<p>E ai Paulo, já acabou esta série de artigos? Não, ainda teremos outros exemplos, aguardem!</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/">https://sqlfromhell.wordpress.com/2011/04/27/imagens-no-banco-de-dados-asp-net-mvc/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

@@ -1,0 +1,6 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Para que os leitores do blog também possam conhecer um pouco do outro lado da moeda, trabalharei alguns posts sobre o Apache Cassandra, que vende a ideia do NoSQL como uma tecnologia ótima para soluções de armazenamento de dados simples (key/value) e espalhados por vários servidores (cluster), com uma interação bem crua (get/set) simplesmente para manipular e consultar dados, lembrando também que um de seus principais clientes são o Facebook e o Twitter.</p>
+<p><strong>Mais informações:</strong><br />
+<a href="http://cassandra.apache.org" target="_blank" rel="noopener noreferrer">http://cassandra.apache.org</a></p>
+<p>Antes de utilizar o Apache Cassandra em produção, procure conhecer suas limitações (<a href="http://wiki.apache.org/cassandra/CassandraLimitations" target="_blank" rel="noopener noreferrer">http://wiki.apache.org/cassandra/CassandraLimitations</a>) e conversar bem com os profissionais de TI que têm familiaridade com esta tecnologia.</p>

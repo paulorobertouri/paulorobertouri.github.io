@@ -1,0 +1,33 @@
+# SQL From Hell: Current Content Index
+
+Practical engineering field notes on data, software, AI, cloud, security, and architecture.
+
+## Why engineering needs field notes, not only documentation
+A practical publishing model for preserving decisions, evidence, failures, and the commands that made a technical result reproducible.
+URL: https://paulorobertouri.github.io/blog/en/articles/engineering-field-notes/
+Language: en
+Category: Editorial
+
+## 为什么工程需要现场笔记，而不仅是文档
+一种实用的发布模型，用于保留决策、证据、失败过程以及使技术结果可复现的命令。
+URL: https://paulorobertouri.github.io/blog/zh-cn/articles/gongcheng-xianchang-biji/
+Language: zh-CN
+Category: Editorial
+
+## Por que engenharia precisa de notas de campo, não apenas de documentação
+Um modelo prático para preservar decisões, evidências, falhas e os comandos que tornaram um resultado técnico reproduzível.
+URL: https://paulorobertouri.github.io/blog/pt-br/articles/notas-de-campo-de-engenharia/
+Language: pt-BR
+Category: Editorial
+
+## Por qué la ingeniería necesita notas de campo, no solo documentación
+Un modelo práctico para conservar decisiones, evidencias, errores y comandos que hicieron reproducible un resultado técnico.
+URL: https://paulorobertouri.github.io/blog/es/articles/notas-de-campo-de-ingenieria/
+Language: es
+Category: Editorial
+
+## Pourquoi l’ingénierie a besoin de notes de terrain, pas seulement de documentation
+Un modèle pratique pour conserver les décisions, les preuves, les échecs et les commandes qui rendent un résultat technique reproductible.
+URL: https://paulorobertouri.github.io/blog/fr/articles/notes-de-terrain-ingenierie/
+Language: fr
+Category: Editorial

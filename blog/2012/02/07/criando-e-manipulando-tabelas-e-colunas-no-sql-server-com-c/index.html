@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Criando e manipulando Tabelas e Colunas no SQL Server com .NET | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Criando e manipulando Tabelas e Colunas no SQL Server com .NET"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/"><meta property="og:type" content="article"><meta property="og:title" content="Criando e manipulando Tabelas e Colunas no SQL Server com .NET"><meta property="og:description" content="Arquivo histórico de 2012: Criando e manipulando Tabelas e Colunas no SQL Server com .NET"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Criando e manipulando Tabelas e Colunas no SQL Server com .NET"><meta name="twitter:description" content="Arquivo histórico de 2012: Criando e manipulando Tabelas e Colunas no SQL Server com .NET"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Criando e manipulando Tabelas e Colunas no SQL Server com .NET Markdown" href="https://paulorobertouri.github.io/blog/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Criando e manipulando Tabelas e Colunas no SQL Server com .NET","headline":"Criando e manipulando Tabelas e Colunas no SQL Server com .NET","description":"Arquivo histórico de 2012: Criando e manipulando Tabelas e Colunas no SQL Server com .NET","url":"https://paulorobertouri.github.io/blog/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/","inLanguage":"pt-BR","datePublished":"2012-02-07T16:51:01.000Z","dateModified":"2012-03-23T15:45:09.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Criando e manipulando Tabelas e Colunas no SQL Server com .NET</h1><div class="article-meta"><time datetime="2012-02-07T16:51:01.000Z">Publicado em 07/02/2012</time><span>.NET Framework / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Mesmo se tratando de algo simples para ser feito com T-SQL, as bibliotecas do SMO permitem ao DBA/desenvolvedor uma forma transparente de criar e manipular objetos do SQL Server sem necessidade de uma linha de T-SQL.</p>
+<p>Para um primeiro exemplo, vamos criar um banco de dados:</p>
+<pre class="brush: csharp; notranslate">const string serverName = @".\SQLEXPRESS";
+<p>var server = new Server(serverName);</p>
+<p>// CREATE DATABASE [Estoque]
+var database = new Database(server, “Estoque”);
+database.Create();</pre></p>
+<p>Neste banco de dados, vamos criar uma tabela e suas colunas:</p>
+<pre class="brush: csharp; notranslate">// CREATE TABLE [dbo].[Produto]
+var table = new Table(database, "Produto", "dbo");
+<p>//   [Id] [int] IDENTITY(1,1) NOT NULL
+table.Columns.Add(new Column(table, “Id”, DataType.Int) { Nullable = false, Identity = true });</p>
+<p>//   [Nome] <a href="250">varchar</a> NOT NULL
+table.Columns.Add(new Column(table, “Nome”, DataType.VarChar(250)) { Nullable = false });</p>
+<p>//   [Quantidade] [int] NOT NULL
+table.Columns.Add(new Column(table, “Quantidade”, DataType.Int) { Nullable = false });</p>
+<p>//   [Valor] [money] NOT NULL
+table.Columns.Add(new Column(table, “Valor”, DataType.Money) { Nullable = false });</p>
+<p>//   [Peso] [decimal](5, 2) NOT NULL
+table.Columns.Add(new Column(table, “Peso”, DataType.Decimal(2, 5)) { Nullable = false });</p>
+<p>//   [Frete] [money] NULL
+table.Columns.Add(new Column(table, “Frete”, DataType.Money) { Nullable = true });</p>
+<p>table.Create();</pre></p>
+<p>Nesta tabela, podemos remover colunas de forma bem simples:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   DROP COLUMN [Frete]
+table.Columns["Frete"].Drop();</pre>
+<p>Assim como adicionar uma Primary Key para a tabela:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD CONSTRAINT [PK_Produto] PRIMARY KEY ([Id])
+var pk = new Index(table, "PK_Produto") { IndexKeyType = IndexKeyType.DriPrimaryKey };
+pk.IndexedColumns.Add(new IndexedColumn(pk, "Id"));
+pk.Create();</pre>
+<p>Ao se tratar de adicionar colunas em uma tabela, de duas formas isso poderá ser feito, sendo a primeira por meio o objeto Table e o método Alter:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD [CategoriaId] [int] NOT NULL
+table.Columns.Add(new Column(table, "CategoriaId", DataType.Int) { Nullable = false });
+table.Alter();</pre>
+<p>E a segunda forma, pelo objeto Column e o método Create:</p>
+<pre class="brush: csharp; notranslate">// ALTER TABLE [dbo].[Produto]
+//   ADD [DataCadastro] [datetime] NOT NULL
+var col = new Column(table, "DataCadastro", DataType.DateTime) { Nullable = false };
+col.Create();</pre>
+<p>Para apagar uma tabela ou até mesmo o banco de dados inteiro, podemos utilizar o método Drop do respectivo objeto a ser apagado:</p>
+<pre class="brush: csharp; notranslate">// DROP TABLE [dbo].[Produto]
+table.Drop();
+<p>// DROP DATABASE [dbo].[Estoque]
+database.Drop();</pre></p>
+<p>Na próxima semana, veremos também como é possível criar Foreign Keys, Unique Keys, Default Constraints e Indexes com SMO.</p>
+<p><strong>Código completo:</strong></p>
+<pre class="brush: csharp; notranslate">using Microsoft.SqlServer.Management.Smo;
+<p>namespace DemoSmo
+{
+static class DemoCreate1
+{
+static void Main()
+{
+const string serverName = @“.\SQLEXPRESS”;</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        var server = new Server(serverName);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // CREATE DATABASE [Estoque]</span></span>
+<span class="line"><span>        var database = new Database(server, "Estoque");</span></span>
+<span class="line"><span>        database.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // CREATE TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        var table = new Table(database, "Produto", "dbo");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Id] [int] IDENTITY(1,1) NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Id", DataType.Int) { Nullable = false, Identity = true });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Nome] [varchar](250) NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Nome", DataType.VarChar(250)) { Nullable = false });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Quantidade] [int] NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Quantidade", DataType.Int) { Nullable = false });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Valor] [money] NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Valor", DataType.Money) { Nullable = false });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Peso] [decimal](5, 2) NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Peso", DataType.Decimal(2, 5)) { Nullable = false });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //   [Frete] [money] NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "Frete", DataType.Money) { Nullable = true });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        table.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   DROP COLUMN [Frete]</span></span>
+<span class="line"><span>        table.Columns["Frete"].Drop();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD CONSTRAINT [PK_Produto] PRIMARY KEY ([Id])</span></span>
+<span class="line"><span>        var pk = new Index(table, "PK_Produto") { IndexKeyType = IndexKeyType.DriPrimaryKey };</span></span>
+<span class="line"><span>        pk.IndexedColumns.Add(new IndexedColumn(pk, "Id"));</span></span>
+<span class="line"><span>        pk.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Criando colunas em tabelas já existentes:</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //// Forma #1</span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD [CategoriaId] [int] NOT NULL</span></span>
+<span class="line"><span>        table.Columns.Add(new Column(table, "CategoriaId", DataType.Int) { Nullable = false });</span></span>
+<span class="line"><span>        table.Alter();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //// Forma #2</span></span>
+<span class="line"><span>        // ALTER TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        //   ADD [DataCadastro] [datetime] NOT NULL</span></span>
+<span class="line"><span>        var col = new Column(table, "DataCadastro", DataType.DateTime) { Nullable = false };</span></span>
+<span class="line"><span>        col.Create();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // DROP TABLE [dbo].[Produto]</span></span>
+<span class="line"><span>        table.Drop();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // DROP DATABASE [dbo].[Estoque]</span></span>
+<span class="line"><span>        database.Drop();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/">https://sqlfromhell.wordpress.com/2012/02/07/criando-e-manipulando-tabelas-e-colunas-no-sql-server-com-c/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

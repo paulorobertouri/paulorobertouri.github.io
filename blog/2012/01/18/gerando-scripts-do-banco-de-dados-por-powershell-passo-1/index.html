@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Gerando scripts do banco de dados por PowerShell – Passo 1 | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Gerando scripts do banco de dados por PowerShell – Passo 1"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1/"><meta property="og:type" content="article"><meta property="og:title" content="Gerando scripts do banco de dados por PowerShell – Passo 1"><meta property="og:description" content="Arquivo histórico de 2012: Gerando scripts do banco de dados por PowerShell – Passo 1"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Gerando scripts do banco de dados por PowerShell – Passo 1"><meta name="twitter:description" content="Arquivo histórico de 2012: Gerando scripts do banco de dados por PowerShell – Passo 1"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Gerando scripts do banco de dados por PowerShell – Passo 1 Markdown" href="https://paulorobertouri.github.io/blog/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Gerando scripts do banco de dados por PowerShell – Passo 1","headline":"Gerando scripts do banco de dados por PowerShell – Passo 1","description":"Arquivo histórico de 2012: Gerando scripts do banco de dados por PowerShell – Passo 1","url":"https://paulorobertouri.github.io/blog/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1/","inLanguage":"pt-BR","datePublished":"2012-01-18T10:25:39.000Z","dateModified":"2012-01-18T10:28:08.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Gerando scripts do banco de dados por PowerShell – Passo 1</h1><div class="article-meta"><time datetime="2012-01-18T10:25:39.000Z">Publicado em 18/01/2012</time><span>PowerShell / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Tento já explicado como utilizar o SMO para <a title="Gerando scripts do banco de dados por .NET – Passo 1" href="https://sqlfromhell.wordpress.com/2012/01/17/gerando-scripts-do-banco-de-dados-por-net-passo-1/" target="_blank" rel="noopener noreferrer">gerar o scripts do SQL Server por .NET</a>, agora teremos a alternativa com PowerShell:</p>
+<pre class="brush: powershell; notranslate"># Referências
+[void][system.reflection.assembly]::loadfrom("C:\Program Files\Microsoft SQL Server\100\SDK\Assemblies\Microsoft.SqlServer.Smo.dll")
+<h1 id="objetos">Objetos</h1>
+<p>$srv = new-object Microsoft.SqlServer.Management.Smo.Server(“.\SQLEXPRESS”)</p>
+<p>$db = $srv.Databases[“DemoAspNet”]</p>
+<h1 id="1-gerando-o-script-do-banco-de-dados">1. Gerando o Script do banco de dados</h1>
+<p>$db.Script() | Out-File “C:\Temp\DemoAspNet.sql”</p>
+<h1 id="2-gerando-o-script-das-tabelas-do-banco-de-dados">2. Gerando o Script das tabelas do banco de dados</h1>
+<p>$db.Tables | % { $_.Script() } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="3-script-com-o-go-entre-as-linhas-forma-1">3. Script com o GO entre as linhas (Forma 1)</h1>
+<p>$go = “<code>nGO</code>n”
+$db.Tables | % { $<em>.Script() | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="4-script-com-o-go-entre-as-linhas-forma-2">4. Script com o GO entre as linhas (Forma 2)</h1>
+<p>$go = “
+GO
+“
+$db.Tables | % { $<em>.Script() | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="5-gerando-o-drop-das-tabelas">5. Gerando o DROP das tabelas</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.ScriptDrops = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+$db.Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableDrop.sql”</p>
+<h1 id="6-gerando-o-script-das-tabelas-com-as-primary-keys">6. Gerando o script das tabelas com as Primary Keys</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.DriPrimaryKey = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+$db.Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableKey.sql”</p>
+<h1 id="7-gerando-o-script-das-tabelas-com-as-keys-e-constraints-sem-collation">7. Gerando o script das tabelas com as Keys e Constraints, sem Collation</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.DriAll = $TRUE
+$options.NoCollation = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+$db.Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableAll.sql”</pre></p>
+<p>Forma resumida para este script se executado dentro do próprio contexto do SQL Server (Jobs, PowerShell do SQL Server ou sqlps.exe):</p>
+<pre class="brush: powershell; notranslate"># Sem referências
+<h1 id="objetos-1">Objetos</h1>
+<p>sl SQLSERVER:\SQL\LOCALHOST\SQLEXPRESS\Databases\DemoAspNet</p>
+<p>$db = get-item .</p>
+<h1 id="1-gerando-o-script-do-banco-de-dados-1">1. Gerando o Script do banco de dados</h1>
+<p>$db.Script() | Out-File “C:\Temp\DemoAspNet.sql”</p>
+<h1 id="2-gerando-o-script-das-tabelas-do-banco-de-dados-1">2. Gerando o Script das tabelas do banco de dados</h1>
+<p>dir Tables | % { $_.Script() } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="3-script-com-o-go-entre-as-linhas-forma-1-1">3. Script com o GO entre as linhas (Forma 1)</h1>
+<p>$go = “<code>nGO</code>n”
+dir Tables | % { $<em>.Script() | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="4-script-com-o-go-entre-as-linhas-forma-2-1">4. Script com o GO entre as linhas (Forma 2)</h1>
+<p>$go = “
+GO
+“
+$db.Tables | % { $<em>.Script() | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_Tables.sql”</p>
+<h1 id="5-gerando-o-drop-das-tabelas-1">5. Gerando o DROP das tabelas</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.ScriptDrops = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+dir Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableDrop.sql”</p>
+<h1 id="6-gerando-o-script-das-tabelas-com-as-primary-keys-1">6. Gerando o script das tabelas com as Primary Keys</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.DriPrimaryKey = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+dir Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableKey.sql”</p>
+<h1 id="7-gerando-o-script-das-tabelas-com-as-keys-e-constraints-sem-collation-1">7. Gerando o script das tabelas com as Keys e Constraints, sem Collation</h1>
+<p>$options = new-object Microsoft.SqlServer.Management.Smo.ScriptingOptions
+$options.DriAll = $TRUE
+$options.NoCollation = $TRUE</p>
+<p>$go = “<code>nGO</code>n”
+dir Tables | % { $<em>.Script($options) | % { $</em> + $go} } | Out-File “C:\Temp\DemoAspNet_TableAll.sql”</pre></p>
+<p><strong>Artigo relacionado:</strong></p>
+<p><a title="PowerShell no SQL Server – Step 1" href="https://sqlfromhell.wordpress.com/2011/01/13/powershell-sql-server/" rel="noopener noreferrer" target="_blank">PowerShell no SQL Server – Step 1</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1/">https://sqlfromhell.wordpress.com/2012/01/18/gerando-scripts-do-banco-de-dados-por-powershell-passo-1/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

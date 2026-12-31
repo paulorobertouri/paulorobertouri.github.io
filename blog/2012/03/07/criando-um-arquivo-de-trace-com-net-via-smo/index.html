@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Criando um arquivo de trace com .NET via SMO | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Criando um arquivo de trace com .NET via SMO"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo/"><meta property="og:type" content="article"><meta property="og:title" content="Criando um arquivo de trace com .NET via SMO"><meta property="og:description" content="Arquivo histórico de 2012: Criando um arquivo de trace com .NET via SMO"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Criando um arquivo de trace com .NET via SMO"><meta name="twitter:description" content="Arquivo histórico de 2012: Criando um arquivo de trace com .NET via SMO"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Criando um arquivo de trace com .NET via SMO Markdown" href="https://paulorobertouri.github.io/blog/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Criando um arquivo de trace com .NET via SMO","headline":"Criando um arquivo de trace com .NET via SMO","description":"Arquivo histórico de 2012: Criando um arquivo de trace com .NET via SMO","url":"https://paulorobertouri.github.io/blog/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo/","inLanguage":"pt-BR","datePublished":"2012-03-07T18:33:22.000Z","dateModified":"2012-03-23T15:44:46.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Criando um arquivo de trace com .NET via SMO</h1><div class="article-meta"><time datetime="2012-03-07T18:33:22.000Z">Publicado em 07/03/2012</time><span>.NET Framework / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Uma prática rápida para otimizar um ou vários bancos de dados é a criação de um arquivo de Trace por meio do SQL Server Profiler e utilizar este arquivo como carga para o Database Engine Tuning Advisor (DTA). O DTA, por sua vez, gerará uma relação de índices e estatísticas para os bancos de dados baseado no arquivo utilizado como carga.</p>
+<p>Para a criação deste arquivo de trace, se utiliza normalmente o SQL Server Profiler com o template Tuning. Mas também podemos utilizar as bibliotecas do SMO para gerar este arquivo trace, como veremos a seguir.</p>
+<p>Em relação a utilização do SMO, da mesma forma que utilizamos um objeto TraceServer como para capturar as consultas executadas no SQL Server, este objeto também será utilizado neste exemplo para o mesmo fim, só que em conjunto de um objeto TraceFile que escreverá a captura em um arquivo trace.</p>
+<p>Então vamos ao código:</p>
+<pre class="brush: csharp; notranslate">
+using System;
+using System.Threading;
+using Microsoft.SqlServer.Management.Common;
+using Microsoft.SqlServer.Management.Trace;
+<p>namespace DemoSmo
+{
+static class DemoTrace2
+{
+// Caminho do template de Tuning
+private const string TuningFile =
+@“C:\Program Files (x86)\Microsoft SQL Server\100\Tools\Profiler\Templates\Microsoft SQL Server\100\Tuning.tdf”;</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>    /// &amp;lt;summary&amp;gt;</span></span>
+<span class="line"><span>    /// Ref.: http://technet.microsoft.com/en-US/library/ms345134.aspx</span></span>
+<span class="line"><span>    /// &amp;lt;/summary&amp;gt;</span></span>
+<span class="line"><span>    public static void Run()</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        // Caminho onde será salvo o arquivo de trace</span></span>
+<span class="line"><span>        var file = string.Format(@"C:\Temp\Trace{0:yyyy-MM-dd HH-mm}.trc", DateTime.Now);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var conn = new SqlConnectionInfo { ServerName = @"DALILAH" };</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Criando o objeto TraceServer</span></span>
+<span class="line"><span>        var traceReader = new TraceServer();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Iniciando a leitura do trace a partir do template Tuning do SQL Server Profiler</span></span>
+<span class="line"><span>        traceReader.InitializeAsReader(conn, TuningFile);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Criando o objeto TraceFile</span></span>
+<span class="line"><span>        var traceFile = new TraceFile();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Iniciando a escrita da captura no arquivo de trace</span></span>
+<span class="line"><span>        traceFile.InitializeAsWriter(traceReader, file);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Executando a escrita dos traces</span></span>
+<span class="line"><span>        var ts = new Thread(() =&amp;gt; { while (traceFile.Write()) { } });</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        ts.Start();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Esperar 30 segundos</span></span>
+<span class="line"><span>        Thread.Sleep(30000);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Terminando a escrita do trace</span></span>
+<span class="line"><span>        traceFile.Close();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Terminando a captura do trace</span></span>
+<span class="line"><span>        traceReader.Close();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<p>E o nosso resultado:</p>
+<p><img src="/blog/archive-media/0531dc7555da0b958605.png" alt="Arquivo de trace gerado com .NET via SMO" /></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo/">https://sqlfromhell.wordpress.com/2012/03/07/criando-um-arquivo-de-trace-com-net-via-smo/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

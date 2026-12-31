@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2010: SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by/"><meta property="og:type" content="article"><meta property="og:title" content="SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY"><meta property="og:description" content="Arquivo histórico de 2010: SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY"><meta name="twitter:description" content="Arquivo histórico de 2010: SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY Markdown" href="https://paulorobertouri.github.io/blog/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY","headline":"SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY","description":"Arquivo histórico de 2010: SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY","url":"https://paulorobertouri.github.io/blog/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by/","inLanguage":"pt-BR","datePublished":"2010-11-11T00:32:25.000Z","dateModified":"2011-10-13T18:39:49.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2010</p><h1>SQL Server 2012 “Denali” CTP 1 - Novidades do ORDER BY</h1><div class="article-meta"><time datetime="2010-11-11T00:32:25.000Z">Publicado em 10/11/2010</time><span>SQL Server 2011 / SQL Server 2012 / SQL Server Denali</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Com o lançamento do Denali, finalmente irá acabar a era das paginações baseadas em sub consultas no SQL Server, surgindo algo semelhante ao LIMIT OFFSET que temos no MySQL e PostGreSQL, conforme demonstrado abaixo:</p>
+<pre class="brush: sql; notranslate">
+-- Primeira página
+SELECT FirstName, LastName, ContactID
+FROM Person.Contact
+ORDER BY ContactID
+	OFFSET 0 ROWS
+	FETCH NEXT 10 ROWS ONLY
+<p>– Próxima página
+SELECT FirstName, LastName, ContactID
+FROM Person.Contact
+ORDER BY ContactID
+OFFSET 10 ROWS
+FETCH NEXT 10 ROWS ONLY
+</pre></p>
+<p>Mas como eram feitas as paginações antes do Denali?</p>
+<p>Com ROW_NUMBER:</p>
+<pre class="brush: sql; notranslate">
+-- Primeira página
+SELECT FirstName, LastName, ContactID
+FROM (
+	SELECT
+		 ROW_NUMBER() OVER (ORDER BY ContactID)
+			AS Registro
+		,FirstName
+		,LastName
+		,ContactID
+	FROM Person.Contact
+) AS Contact
+WHERE Registro BETWEEN 1 AND 10
+<p>– Próxima página
+SELECT FirstName, LastName, ContactID
+FROM (
+SELECT
+ROW_NUMBER() OVER (ORDER BY ContactID)
+AS Registro
+,FirstName
+,LastName
+,ContactID
+FROM Person.Contact
+) AS Contact
+WHERE Registro BETWEEN 11 AND 20
+</pre></p>
+<p>Com TOP:</p>
+<pre class="brush: sql; notranslate">
+-- Próxima página
+SELECT FirstName, LastName, ContactID
+FROM (
+	SELECT TOP 10 FirstName, LastName, ContactID
+	FROM (
+		SELECT TOP 20
+			 FirstName
+			,LastName
+			,ContactID
+		FROM Person.Contact
+		ORDER BY ContactID
+	) AS Contact
+	ORDER BY ContactID DESC
+) AS Contact
+ORDER BY ContactID
+</pre>
+<p>Com tabela temporária:</p>
+<pre class="brush: sql; notranslate">
+-- Próxima página
+CREATE TABLE #TMP (
+	 Registro INT IDENTITY(1, 1) PRIMARY KEY
+	,FirstName NVARCHAR(100) NOT NULL
+	,LastName NVARCHAR(100) NOT NULL
+	,ContactID INT NOT NULL
+)
+<p>INSERT INTO #TMP
+SELECT TOP 20
+FirstName
+,LastName
+,ContactID
+FROM Person.Contact
+ORDER BY ContactID</p>
+<p>SELECT FirstName, LastName, ContactID
+FROM #TMP
+WHERE Registro BETWEEN 11 AND 20</p>
+<p>DROP TABLE #TMP
+</pre></p>
+<p>Se alguém tiver alguma contribuição de outra forma de paginação das antigas versões do SQL Server, pode enviar, que ela poderá ser colocada no blog!</p>
+<p>Hoje, comecei a acreditar no poder do MS Connect:<br />
+<a target="_blank" href="https://connect.microsoft.com/SQLServer/feedback/details/124495/implement-limit-keyword" rel="noopener noreferrer">https://connect.microsoft.com/SQLServer/feedback/details/124495/implement-limit-keyword</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by/">https://sqlfromhell.wordpress.com/2010/11/10/sql-server-2011-ctp-1-novidades-do-order-by/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

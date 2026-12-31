@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Query 4 Fun – SQL Calendar!!! | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2010: Query 4 Fun – SQL Calendar!!!"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2010/09/08/sql-calendar/"><meta property="og:type" content="article"><meta property="og:title" content="Query 4 Fun – SQL Calendar!!!"><meta property="og:description" content="Arquivo histórico de 2010: Query 4 Fun – SQL Calendar!!!"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2010/09/08/sql-calendar/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Query 4 Fun – SQL Calendar!!!"><meta name="twitter:description" content="Arquivo histórico de 2010: Query 4 Fun – SQL Calendar!!!"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Query 4 Fun – SQL Calendar!!! Markdown" href="https://paulorobertouri.github.io/blog/2010/09/08/sql-calendar.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Query 4 Fun – SQL Calendar!!!","headline":"Query 4 Fun – SQL Calendar!!!","description":"Arquivo histórico de 2010: Query 4 Fun – SQL Calendar!!!","url":"https://paulorobertouri.github.io/blog/2010/09/08/sql-calendar/","inLanguage":"pt-BR","datePublished":"2010-09-08T22:00:17.000Z","dateModified":"2010-09-08T22:22:02.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2010</p><h1>Query 4 Fun – SQL Calendar!!!</h1><div class="article-meta"><time datetime="2010-09-08T22:00:17.000Z">Publicado em 08/09/2010</time><span>Query 4 Fun / Query From Hell</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Eu sou aquele tipo de idealista que acredita que <strong>é possível fazer qualquer coisa, até mesmo sem a ferramenta certa</strong> e que o único limite que existe é o “ambiente”, no caso da informática, o hardware. Gosto de afirmar isso aos meus alunos e companheiros, e como desafio, gosto de propor a criação de algo inusitado (utilizando os recursos que estão aprendendo), provando assim que não sou o único louco deste mundo!</p>
+<p>Para demonstrar o que seria este algo inusitado, meu exemplo de como utilizar CTE, PIVOT e funções de data para criar algo para o qual o SQL “não nasceu”, exemplo:</p>
+<pre class="brush: sql; notranslate">DECLARE @Mes INT
+,@Ano INT
+<p>SELECT @Mes = 8
+,@Ano = 2010</p>
+<p>;WITH CTE (Data) AS
+(
+SELECT DATEADD(year, @Ano - 1900, DATEADD(month, @Mes - 1, 0))
+UNION ALL
+SELECT Data+1
+FROM CTE
+WHERE MONTH(Data + 1) = @Mes
+)
+SELECT
+[1] AS [Domingo]
+, [2] AS [Segunda-Feira]
+, [3] AS [Terça-Feira]
+, [4] AS [Quarta-Feira]
+, [5] AS [Quinta-Feira]
+, [6] AS [Sexta-Feira]
+, [7] AS [Sábado]
+FROM (
+SELECT DAY(Data) AS Dia, DATEPART(weekday, Data) DiaSemana, DATEPART(week, Data) Semana
+FROM CTE
+) AS Datas
+PIVOT
+(
+MAX(Dia) FOR DiaSemana
+IN ([1], [2], [3], [4], [5], [6], [7])
+) AS A
+</pre></p>
+<p>E como resultado, o SQL Calendar:<br />
+<img data-attachment-id="2308" data-permalink="https://sqlfromhell.wordpress.com/2010/09/08/sql-calendar/sql_calendar/" data-orig-file="/blog/archive-media/e714055df74ffc160b98.jpg" data-orig-size="522,136" data-image-title="sql_calendar" data-image-description data-image-caption data-large-file="/blog/archive-media/e714055df74ffc160b98.jpg" title="SQL Calendar" src="/blog/archive-media/e714055df74ffc160b98.jpg" alt="SQL Calendar" /></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2010/09/08/sql-calendar/">https://sqlfromhell.wordpress.com/2010/09/08/sql-calendar/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

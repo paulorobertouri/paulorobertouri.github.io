@@ -1,0 +1,5 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Então pessoas, três anos de blog e agora o blog ficará um pouco órfão, pois nesta oportunidade do Mestrado, eu estarei deixando de lado minha carreira técnica na área de TI, para atuar como acadêmico na área da Administração.</p>
+<p>Neste momento que tenho que me dedicar às varias atividades do mestrado (aulas, leituras, artigos, seminários, reuniões, pesquisas…) e manter o mesmo desempenho no trabalho, não estarei escrevendo mais no blog, ou pelo menos não na mesma regularidade, mas continuarei respondendo as dúvidas que vocês têm enviado nos comentários ou por e-mail.</p>
+<p><img src="/blog/archive-media/a165a1f8b9b76538d0b7.jpg" alt="" /></p>

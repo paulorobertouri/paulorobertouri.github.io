@@ -1,0 +1,3 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>Este é primeiro post, depois de quase um ano sem escrever artigos na internet sobre tecnologia, espero que tenhamos muitas possibilidades de desenvolver soluções de banco de dados e desenvolvimento de aplicações. A princípio, vou tratar nos próximos posts alguns aspectos interessantes da modelagem de banco de dados utilizando como ferramenta o Microsoft Office Visio 2003 for Enterprise Architects, depois vou tratar os aspectos diabólicos normalmente encontrados no dia a dia do DBA ou quando desenvolvedores se deparam com o SQL.</p>

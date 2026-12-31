@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>FUNÇÕES: Somente Números (com CTE) Versão 2 | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2010: FUNÇÕES: Somente Números (com CTE) Versão 2"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2010/03/18/funcoes-somente-numeros-com-cte-v2/"><meta property="og:type" content="article"><meta property="og:title" content="FUNÇÕES: Somente Números (com CTE) Versão 2"><meta property="og:description" content="Arquivo histórico de 2010: FUNÇÕES: Somente Números (com CTE) Versão 2"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2010/03/18/funcoes-somente-numeros-com-cte-v2/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="FUNÇÕES: Somente Números (com CTE) Versão 2"><meta name="twitter:description" content="Arquivo histórico de 2010: FUNÇÕES: Somente Números (com CTE) Versão 2"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="FUNÇÕES: Somente Números (com CTE) Versão 2 Markdown" href="https://paulorobertouri.github.io/blog/2010/03/18/funcoes-somente-numeros-com-cte-v2.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"FUNÇÕES: Somente Números (com CTE) Versão 2","headline":"FUNÇÕES: Somente Números (com CTE) Versão 2","description":"Arquivo histórico de 2010: FUNÇÕES: Somente Números (com CTE) Versão 2","url":"https://paulorobertouri.github.io/blog/2010/03/18/funcoes-somente-numeros-com-cte-v2/","inLanguage":"pt-BR","datePublished":"2010-03-19T01:29:59.000Z","dateModified":"2011-04-02T22:33:42.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2010</p><h1>FUNÇÕES: Somente Números (com CTE) Versão 2</h1><div class="article-meta"><time datetime="2010-03-19T01:29:59.000Z">Publicado em 18/03/2010</time><span>Funções SQL</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p><strong>[2011-04-02] Código completo – Somente números:</strong></p>
+<pre class="brush: sql; notranslate">
+DECLARE @TEXTO VARCHAR(8000)
+SET @TEXTO = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+<p>DECLARE	@RESULTADO VARCHAR(8000)</p>
+<p>SET @RESULTADO = ‘’</p>
+<p>;WITH SPLIT AS
+(
+SELECT 1 AS ID, SUBSTRING(@TEXTO, 1, 1) AS LETRA
+UNION ALL
+SELECT ID + 1, SUBSTRING(@TEXTO, ID + 1, 1)
+FROM SPLIT
+WHERE ID &lt; LEN(@TEXTO)
+)</p>
+<p>SELECT @RESULTADO += (CASE WHEN LETRA LIKE ‘[0-9]’ THEN LETRA ELSE ’ ’ END)
+FROM SPLIT
+OPTION(MAXRECURSION 0)</p>
+<p>SELECT @RESULTADO
+</pre></p>
+<p><strong>[2011-04-02] Código completo – Somente texto:</strong></p>
+<pre class="brush: sql; notranslate">
+DECLARE @TEXTO VARCHAR(8000)
+SET @TEXTO = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+<p>DECLARE	@RESULTADO VARCHAR(8000)</p>
+<p>SET @RESULTADO = ‘’</p>
+<p>;WITH SPLIT AS
+(
+SELECT 1 AS ID, SUBSTRING(@TEXTO, 1, 1) AS LETRA
+UNION ALL
+SELECT ID + 1, SUBSTRING(@TEXTO, ID + 1, 1)
+FROM SPLIT
+WHERE ID &lt; LEN(@TEXTO)
+)</p>
+<p>SELECT @RESULTADO += (CASE WHEN LETRA LIKE ‘[A-z]’ THEN LETRA ELSE ’ ’ END)
+FROM SPLIT
+OPTION(MAXRECURSION 0)</p>
+<p>SELECT @RESULTADO
+</pre></p>
+<p><strong>[2011-04-02] Código completo – Remover caracteres especiais:</strong></p>
+<pre class="brush: sql; notranslate">
+DECLARE @TEXTO VARCHAR(8000)
+SET @TEXTO = 'Yield 96%, white crystals, mp 104 °C (acetonitrile). δH (DMSO-d6): 5.40 (1H, s, H-2), 6.54 (2H, d, J45=J89=7.8 Hz, H-4, H-9), 7.02 (2H, d, J56=J78=8.0 Hz'
+<p>DECLARE	@RESULTADO VARCHAR(8000)</p>
+<p>SET @RESULTADO = ‘’</p>
+<p>;WITH SPLIT AS
+(
+SELECT 1 AS ID, SUBSTRING(@TEXTO, 1, 1) AS LETRA
+UNION ALL
+SELECT ID + 1, SUBSTRING(@TEXTO, ID + 1, 1)
+FROM SPLIT
+WHERE ID &lt; LEN(@TEXTO)
+)</p>
+<p>SELECT @RESULTADO += (CASE WHEN LETRA LIKE ‘[A-z0-9]’ THEN LETRA ELSE ’ ’ END)
+FROM SPLIT
+OPTION(MAXRECURSION 0)</p>
+<p>SELECT @RESULTADO
+</pre></p>
+<div><strong>[Post-Original] Explicação:</strong></div>
+<p>Boa noite pessoas!</p>
+<p>Já faz algum tempo que escrevi as funções “somente números” com WHILE e CTE, até que estes dias eu tive de reformular elas de forma a remover caracteres especiais, remover máscaras e afins, assim como para outras funcionalidades mais absurdas… O legal foi que causou uma leve mudança da estrutura original da minha CTE antiga, resultando numa terceira função “somente números” bem interessante, que facilmente pode ser tranformada em “somente letras”, “somente números e letras”, “somente caractéres internacionais”… Ok, famos ao que interessa!</p>
+<p>Primeiramente temos o texto:</p>
+<pre class="brush: sql; notranslate">DECLARE @Texto NVARCHAR(MAX)
+SET @Texto = N'O azul é uma das três cores-luz primárias,
+e cor-pigmento secundária, resultado da sobreposição dos
+pigmentos ciano e magenta. Seu comprimento de onda é da
+ordem de 455 a 492 nanômetros do espectro de cores visíveis.';
+</pre>
+<p>Em seguida uma variável que receberá o resultado:</p>
+<pre class="brush: sql; notranslate">DECLARE @Result NVARCHAR(MAX)
+SET @Result = ''</pre>
+<p>E a expressão/CTE de split de caractere por caractere:</p>
+<pre class="brush: sql; notranslate">;WITH SPLIT AS
+(
+SELECT 1 AS ID, SUBSTRING(@Texto, 1, 1) AS CH
+UNION ALL
+SELECT ID + 1, SUBSTRING(@Texto, ID + 1, 1)
+FROM SPLIT
+WHERE ID &lt; LEN(@Texto)
+)</pre>
+<p>E agora para filtrar e juntar todos os caracteres:</p>
+<pre class="brush: sql; notranslate">SELECT @Result = @Result + CH
+FROM SPLIT
+WHERE CH LIKE '[0-9]'
+OPTION (MAXRECURSION 0)</pre>
+<p>Enfim exibindo o resultado:</p>
+<pre class="brush: sql; notranslate">SELECT @Result AS [Resultado]</pre>
+<p>Também é possível adaptar a consulta para “somente letras” ou “somente alfa-numéricos” (removendo os caracteres especiais):</p>
+<pre class="brush: sql; notranslate">SELECT @Result = @Result + CH
+FROM SPLIT
+WHERE CH LIKE '[A-z]'
+OPTION (MAXRECURSION 0)
+<p>– OU</p>
+<p>SELECT @Result = @Result + CH
+FROM SPLIT
+WHERE CH LIKE ‘[A-z0-9]’
+OPTION (MAXRECURSION 0)</pre></p>
+<p>Mas estas consultas também podem ter mais utilidade com um CASE substituindo os caracteres especiais por espaço ou outro caractere qualquer:</p>
+<pre class="brush: sql; notranslate">SELECT @Result = @Result
++ (CASE WHEN CH LIKE '[A-z0-9]' THEN CH ELSE '' END)
+FROM SPLIT
+OPTION (MAXRECURSION 0)</pre>
+<p>Mas sempre é bom lembrar que é melhor ter rotinas deste gênero na aplicação no lugar do banco de dados ou pensar em CLR.</p>
+<p>Obrigado <strong>Eduardo Ruthes</strong> pela idéia inicial desta CTE!!!</p>
+<p><strong>Artigos relacionados:</strong></p>
+<p>FUNÇÕES: Validação de CNPJ e CPF<br />
+<a href="https://sqlfromhell.wordpress.com/2009/11/19/validacao-de-cnpj-e-cpf/">https://sqlfromhell.wordpress.com/2009/11/19/validacao-de-cnpj-e-cpf/</a><a href="http://blogdozunga.blogspot.com/2009/02/precisava-de-uma-rotina-para-validar.html" target="_blank" rel="noopener noreferrer"></a></p>
+<p>FUNÇÕES: Somente Números (com CTE) [Original]<br />
+<a href="https://sqlfromhell.wordpress.com/2009/11/18/somente-numeros-com-cte/" target="_blank" rel="noopener noreferrer">https://sqlfromhell.wordpress.com/2009/11/18/somente-numeros-com-cte/</a></p>
+<p>FUNÇÕES: Somente Números (com WHILE)<br />
+<a href="https://sqlfromhell.wordpress.com/2009/11/17/somente-numeros-com-while/" target="_blank" rel="noopener noreferrer">https://sqlfromhell.wordpress.com/2009/11/17/somente-numeros-com-while/</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2010/03/18/funcoes-somente-numeros-com-cte-v2/">https://sqlfromhell.wordpress.com/2010/03/18/funcoes-somente-numeros-com-cte-v2/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

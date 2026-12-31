@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Utilizando certificados para autenticação entre bancos de dados no SQL Server | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Utilizando certificados para autenticação entre bancos de dados no SQL Server"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server/"><meta property="og:type" content="article"><meta property="og:title" content="Utilizando certificados para autenticação entre bancos de dados no SQL Server"><meta property="og:description" content="Arquivo histórico de 2011: Utilizando certificados para autenticação entre bancos de dados no SQL Server"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Utilizando certificados para autenticação entre bancos de dados no SQL Server"><meta name="twitter:description" content="Arquivo histórico de 2011: Utilizando certificados para autenticação entre bancos de dados no SQL Server"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Utilizando certificados para autenticação entre bancos de dados no SQL Server Markdown" href="https://paulorobertouri.github.io/blog/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Utilizando certificados para autenticação entre bancos de dados no SQL Server","headline":"Utilizando certificados para autenticação entre bancos de dados no SQL Server","description":"Arquivo histórico de 2011: Utilizando certificados para autenticação entre bancos de dados no SQL Server","url":"https://paulorobertouri.github.io/blog/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server/","inLanguage":"pt-BR","datePublished":"2011-06-15T20:09:50.000Z","dateModified":"2011-06-15T20:25:36.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Utilizando certificados para autenticação entre bancos de dados no SQL Server</h1><div class="article-meta"><time datetime="2011-06-15T20:09:50.000Z">Publicado em 15/06/2011</time><span>Segurança / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Uma alternativa mais saudável para cenários onde é necessário executar stored procedures, funções, triggers e assemblies que requerem utilizar objetos de outros bancos de dados, é a utilização de certificados, ao invés da já conhecida configuração de <a title="Cross DB Ownership Chaining" href="https://sqlfromhell.wordpress.com/2011/05/26/cross-db-ownership-chaining/" target="_blank" rel="noopener noreferrer">Cross DB Ownership Chaining</a>.</p>
+<p>A desvantagem dos certificados se dá a complexidade na utilização dos mesmos, mas com a demonstração a seguir, acredito que vocês terão poucas dúvidas.</p>
+<p>Para o início da demonstração, temos dois bancos de dados com <a title="Cross DB Ownership Chaining" href="https://sqlfromhell.wordpress.com/2011/05/26/cross-db-ownership-chaining/" target="_blank" rel="noopener noreferrer">Cross DB Ownership Chaining</a> desabilitado (configuração padrão em muitos cenários), onde teremos uma stored procedure em um banco tentando acessar uma tabela de outro.</p>
+<pre class="brush: sql; notranslate">-- Criando os bancos de dados
+CREATE DATABASE DB01;
+<p>ALTER DATABASE DB01 SET DB_CHAINING OFF;</p>
+<p>CREATE DATABASE DB02;</p>
+<p>ALTER DATABASE DB02 SET DB_CHAINING OFF;
+GO</p>
+<p>– Criando a tabela
+USE DB01;
+GO
+CREATE TABLE SuperTabela (Id INT);
+GO</p>
+<p>– Criando a stored procedure
+USE DB02;
+GO
+CREATE PROC SuperProc AS
+SELECT * FROM DB01.dbo.SuperTabela
+WHERE ID &gt; 10;
+GO</pre></p>
+<p>A nossa usuária Maria somente terá acesso á stored procedure, mas não a tabela, logo numa tentativa de utilizar o usuário dela para executar a stored procecure teremos um erro por falta de permissão:</p>
+<pre class="brush: sql; notranslate">-- Criando a usuária Maria
+USE [master];
+GO
+CREATE LOGIN Maria WITH PASSWORD = '9455w0rd';
+GO
+<p>USE DB02;
+GO
+CREATE USER Maria FOR LOGIN Maria;
+GO</p>
+<p>– Permitindo o acesso à stored procedure
+USE DB02;
+GO
+GRANT EXEC ON dbo.SuperProc TO Maria;
+GO</p>
+<p>– Executando a stored procedure
+USE DB02;
+GO
+EXECUTE AS LOGIN = ‘Maria’;
+GO
+EXEC dbo.SuperProc;
+GO
+REVERT;
+GO</pre></p>
+<p><span><em>Msg 916, Level 14, State 1, Procedure SuperProc, Line 2</em></span><br />
+<span><em> The server principal “Maria” is not able to access the database “DB01” under the current security context.<br />
+Ah “Maria” sua n00b!!</em></span></p>
+<p>Agora para resolver a questão da permissão, criaremos um certificado no banco de dados onde esta a tabela que precisamos de acesso, e permitimos acesso a esta tabela por meio de um usuário criado a partir deste certificado:</p>
+<pre class="brush: sql; notranslate">USE DB01;
+GO
+<p>– Criando o certificado
+CREATE CERTIFICATE CERT_DB01
+ENCRYPTION BY PASSWORD = ‘5up3r53nh4’
+WITH SUBJECT = ‘CERT_DB01’;</p>
+<p>– Criando um usuário a partir do certificado
+CREATE USER USU_CERT_DB01
+FOR CERTIFICATE CERT_DB01;</p>
+<p>– Permitindo acesso do usuário à tabela
+GRANT SELECT ON dbo.SuperTabela
+TO USU_CERT_DB01;</pre></p>
+<p>Salvamos o certificado para o movimentarmos para o outro banco de dados:</p>
+<pre class="brush: sql; notranslate">-- Salvando o certificado para movimentar para o outro banco de dados
+BACKUP CERTIFICATE CERT_DB01
+	TO FILE = 'C:\Projetos\CERT_DB01.cer'
+	WITH PRIVATE KEY (
+		DECRYPTION BY PASSWORD = '5up3r53nh4',
+		FILE = 'C:\Projetos\CERT_DB01.pvk',
+		ENCRYPTION BY PASSWORD = '5up3r53nh4-01'
+	);
+<p>– Apagando a chave privada do certificado
+ALTER CERTIFICATE CERT_DB01
+REMOVE PRIVATE KEY;
+GO</pre></p>
+<p>Restauramos o certificado onde esta a stored procedure, e assinamos a stored procedure com o certificado:</p>
+<pre class="brush: sql; notranslate">USE DB02;
+GO
+<p>– Restaurando o ceritificado no banco de dados
+CREATE CERTIFICATE CERT_DB01
+FROM FILE = ‘C:\Projetos\CERT_DB01.cer’
+WITH PRIVATE KEY (
+DECRYPTION BY PASSWORD = ‘5up3r53nh4-01’,
+FILE = ‘C:\Projetos\CERT_DB01.pvk’,
+ENCRYPTION BY PASSWORD = ‘5up3r53nh4’
+);
+GO</p>
+<p>– Assinando a stored procedure com o certificado
+ADD SIGNATURE TO dbo.SuperProc
+BY CERTIFICATE CERT_DB01
+WITH PASSWORD = ‘5up3r53nh4’;
+GO</pre></p>
+<p>Agora podemos executar a stored procedure com o usuário da Maria sem problemas:</p>
+<pre class="brush: sql; notranslate">-- Executando a stored procedure
+USE DB02;
+GO
+EXECUTE AS LOGIN = 'Maria';
+GO
+EXEC dbo.SuperProc;
+GO
+REVERT;
+GO</pre>
+<p>Por fim, finalizamos o cenário:</p>
+<pre class="brush: sql; notranslate">-- Finalizando o cenário
+USE [master];
+<p>DROP DATABASE DB01;</p>
+<p>DROP DATABASE DB02;</p>
+<p>DROP LOGIN Maria;
+GO</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server/">https://sqlfromhell.wordpress.com/2011/06/15/utilizando-certificados-para-autenticacao-entre-bancos-de-dados-no-sql-server/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

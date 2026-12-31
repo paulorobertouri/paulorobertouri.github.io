@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Change Tracking – Demo | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Change Tracking – Demo"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/04/16/change-tracking-demo/"><meta property="og:type" content="article"><meta property="og:title" content="Change Tracking – Demo"><meta property="og:description" content="Arquivo histórico de 2011: Change Tracking – Demo"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/04/16/change-tracking-demo/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Change Tracking – Demo"><meta name="twitter:description" content="Arquivo histórico de 2011: Change Tracking – Demo"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Change Tracking – Demo Markdown" href="https://paulorobertouri.github.io/blog/2011/04/16/change-tracking-demo.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Change Tracking – Demo","headline":"Change Tracking – Demo","description":"Arquivo histórico de 2011: Change Tracking – Demo","url":"https://paulorobertouri.github.io/blog/2011/04/16/change-tracking-demo/","inLanguage":"pt-BR","datePublished":"2011-04-16T22:32:40.000Z","dateModified":"2011-04-19T11:41:18.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Change Tracking – Demo</h1><div class="article-meta"><time datetime="2011-04-16T22:32:40.000Z">Publicado em 16/04/2011</time><span>Manutenção / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>No artigo anterior (<a href="https://sqlfromhell.wordpress.com/2011/04/12/change-tracking-overview/">Change Tracking – Overview</a>), tivemos uma visão geral do Change Tracking, feature presente no SQL Server 2008 e superiores.</p>
+<p>Neste, teremos a demonstração desta feature, desde a configuração e operações básicas á sincronização de um ambiente replicado (sem a utilização do Sync Framework).</p>
+<p>Como primeiro passo, vamos criar primeiramente um banco de dados. Em seguida, habilitar “Change Tracking” e “Snapshot Isolation” (este último, recomendável para o processo de sincronização dos dados).</p>
+<p><img src="/blog/archive-media/69d71637c1473ef63372.png" alt="" /></p>
+<p>Criamos uma tabela com alguns dados, e habilitamos o Change Trancking para monitorá-la:</p>
+<p><img src="/blog/archive-media/d2be015f896b5392587b.png" alt="" /></p>
+<p>Obtendo a versão inicial do banco de dados e a versão após INSERT/UPDATE/DELETE de alguns registos:</p>
+<p><img src="/blog/archive-media/c0f17472f544a88ec7c4.png" alt="" /></p>
+<p>Obtendo informações sobre o que foi alterado na tabela “Salarios” a partir da versão “0”:</p>
+<p><img src="/blog/archive-media/ea15e129b08bda08b69f.png" alt="" /></p>
+<p>Relacionando os registros alterados por meio de um LEFT JOIN:</p>
+<p><img src="/blog/archive-media/f117f3b9d8993f654333.png" alt="" /></p>
+<p><strong>Obtendo mais informações:<br />
+</strong></p>
+<p>Identificando qual a coluna atualizada numa operação de UPDATE (no caso, a coluna “Salario” foi atualizada):</p>
+<p><img src="/blog/archive-media/6b8c79f08808a9949946.png" alt="" /></p>
+<p>Utilizando Change Context, para adicionar informações sobre a alteração realizada (no caso, PDV0029).</p>
+<p><img src="/blog/archive-media/3c2694a85b6eaf491619.png" alt="" /></p>
+<p><strong>Replicando e sincronizando ambientes<br />
+</strong></p>
+<p>Agora veremos um exemplo simples de ambiente replicado que após algumas alterações será sincronizado.</p>
+<p>O primeiro passo, criar um repositório para identificar a versão inicial do ambiente no momento da importação dos dados, e outro repositório, onde ficarão estes dados.</p>
+<p><img src="/blog/archive-media/ac70e4ac277db687e9df.png" alt="" /></p>
+<p>Importação dos dados (lembrando de utilizar uma transação neste processo):</p>
+<p><img src="/blog/archive-media/5cb3c5c6a3b3ecbbac75.png" alt="" /></p>
+<p>Realizando algumas operações na tabela original:</p>
+<p><img src="/blog/archive-media/e95333b10fe0f66e4dba.png" alt="" /></p>
+<p>Versão do banco de dados e versão dos dados replicados:</p>
+<p><img src="/blog/archive-media/c0b4c8e9864fe29c1314.png" alt="" /></p>
+<p>Identificando as operações realizadas entre o banco de dados e o ambiente replicado:</p>
+<p><img src="/blog/archive-media/67e84928b58b8552ca14.png" alt="" /></p>
+<p>Exemplo simples de sincronização dos dois ambientes:</p>
+<p><img src="/blog/archive-media/c904936008b252577363.png" alt="" /></p>
+<p>Verificando a ressincronização:</p>
+<p><img src="/blog/archive-media/6d6e93facc64b79b853d.png" alt="" /></p>
+<p><strong>Finishing<br />
+</strong></p>
+<p>Finalizando a demonstração, desabilitando o Change Tracking e excluindo o banco de dados:</p>
+<p><img src="/blog/archive-media/6050f9de8463acb1a411.png" alt="" /></p>
+<p><strong>Script Completo<br />
+</strong></p>
+<pre class="brush: sql; notranslate">
+-- CT
+USE [master]
+GO
+<p>CREATE DATABASE CT_Demo
+GO</p>
+<p>USE CT_Demo
+GO</p>
+<p>ALTER DATABASE CT_Demo
+SET CHANGE_TRACKING = ON (CHANGE_RETENTION = 2 DAYS, AUTO_CLEANUP = ON)
+GO</p>
+<p>ALTER DATABASE CT_Demo
+SET ALLOW_SNAPSHOT_ISOLATION ON;
+GO</p>
+<p>CREATE TABLE Salarios (
+Codigo INT IDENTITY PRIMARY KEY,
+Empregado VARCHAR(50) NOT NULL,
+Salario MONEY,
+SalarioAnterior MONEY NULL
+)
+GO</p>
+<p>INSERT INTO Salarios VALUES
+(‘José’, 1800, NULL),
+(‘Maria’, 1500, NULL),
+(‘João’, 1100, NULL)
+GO</p>
+<p>ALTER TABLE Salarios
+ENABLE CHANGE_TRACKING WITH(TRACK_COLUMNS_UPDATED = ON)
+GO</p>
+<p>SELECT CHANGE_TRACKING_CURRENT_VERSION();
+GO</p>
+<p>INSERT INTO Salarios VALUES
+(‘Pedro’, 1800, NULL)
+GO</p>
+<p>UPDATE Salarios
+SET Salario = 2100,
+SalarioAnterior = Salario
+WHERE Empregado = ‘José’
+GO</p>
+<p>DELETE Salarios
+WHERE Empregado = ‘João’
+GO</p>
+<p>SELECT CHANGE_TRACKING_CURRENT_VERSION();
+GO</p>
+<p>DECLARE @SINC BIGINT
+SET @SINC = 0</p>
+<p>SELECT *
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+GO</p>
+<p>DECLARE @SINC BIGINT
+SET @SINC = 0</p>
+<p>SELECT S.<em>, CT.</em>
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+LEFT JOIN Salarios S
+ON S.Codigo = CT.Codigo
+GO</p>
+<p>DECLARE @SINC BIGINT
+SET @SINC = 0</p>
+<p>DECLARE @SalarioColumnId INT
+SET @SalarioColumnId = COLUMNPROPERTY(
+OBJECT_ID(‘Salarios’),
+‘Salario’,
+‘ColumnId’
+)</p>
+<p>DECLARE @EmpregadoColumnId INT
+SET @EmpregadoColumnId = COLUMNPROPERTY(
+OBJECT_ID(‘Salarios’),
+‘Empregado’,
+‘ColumnId’
+)</p>
+<p>SELECT
+SalarioAlterado =
+CHANGE_TRACKING_IS_COLUMN_IN_MASK(@SalarioColumnId, CT.SYS_CHANGE_COLUMNS),
+EmpregadoAlterado =
+CHANGE_TRACKING_IS_COLUMN_IN_MASK(@EmpregadoColumnId, CT.SYS_CHANGE_COLUMNS),
+CT.*
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+WHERE SYS_CHANGE_OPERATION = ‘U’
+GO</p>
+<p>DECLARE @ID VARBINARY(128) = CAST(‘PDV0029’ AS VARBINARY)</p>
+<p>;WITH CHANGE_TRACKING_CONTEXT(@ID)</p>
+<p>INSERT INTO Salarios VALUES
+(‘Heitor’, 850, 650)</p>
+<p>DECLARE @SINC BIGINT
+SET @SINC = 0</p>
+<p>SELECT
+CAST(CT.SYS_CHANGE_CONTEXT AS VARCHAR),
+S.<em>,
+CT.</em>
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+LEFT JOIN Salarios S
+ON S.Codigo = CT.Codigo
+GO</p>
+<p>CREATE TABLE SalariosVersao (Versao BIGINT)
+GO</p>
+<p>CREATE TABLE SalariosCopy (
+Codigo INT PRIMARY KEY,
+Empregado VARCHAR(50) NOT NULL,
+Salario MONEY,
+SalarioAnterior MONEY NULL
+)
+GO</p>
+<p>SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
+BEGIN TRAN</p>
+<p>INSERT INTO SalariosVersao
+VALUES (CHANGE_TRACKING_CURRENT_VERSION())</p>
+<p>INSERT INTO SalariosCopy
+SELECT * FROM Salarios</p>
+<p>COMMIT TRAN</p>
+<p>GO</p>
+<p>INSERT INTO Salarios VALUES
+(‘Carlos’, 1000, 980)
+GO</p>
+<p>DELETE Salarios
+WHERE Empregado = ‘Heitor’
+GO</p>
+<p>UPDATE Salarios
+SET Salario = 2200,
+SalarioAnterior = Salario
+WHERE Empregado = ‘José’
+GO</p>
+<p>SELECT CHANGE_TRACKING_CURRENT_VERSION();</p>
+<p>SELECT Versao FROM SalariosVersao
+GO</p>
+<p>DECLARE @SINC BIGINT
+SELECT @SINC = Versao FROM SalariosVersao</p>
+<p>SELECT
+CAST(CT.SYS_CHANGE_CONTEXT AS VARCHAR),
+S.<em>,
+CT.</em>
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+LEFT JOIN Salarios S
+ON S.Codigo = CT.Codigo
+GO</p>
+<p>SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
+BEGIN TRAN</p>
+<p>DECLARE @SINC BIGINT
+SELECT @SINC = Versao FROM SalariosVersao</p>
+<p>DELETE S
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+LEFT JOIN SalariosCopy S
+ON S.Codigo = CT.Codigo
+WHERE SYS_CHANGE_OPERATION IN (‘U’, ‘D’)</p>
+<p>INSERT INTO SalariosCopy
+SELECT S.*
+FROM CHANGETABLE(CHANGES Salarios, @SINC) AS CT
+LEFT JOIN Salarios S
+ON S.Codigo = CT.Codigo
+WHERE CT.SYS_CHANGE_OPERATION IN (‘I’, ‘U’)</p>
+<p>UPDATE SalariosVersao
+SET Versao = CHANGE_TRACKING_CURRENT_VERSION()</p>
+<p>COMMIT TRAN</p>
+<p>SELECT *
+FROM Salarios</p>
+<p>SELECT *
+FROM SalariosCopy</p>
+<p>GO</p>
+<p>ALTER TABLE Salarios
+DISABLE CHANGE_TRACKING
+GO</p>
+<p>ALTER DATABASE CT_Demo
+SET CHANGE_TRACKING = OFF
+GO</p>
+<p>USE [master]
+GO</p>
+<p>DROP DATABASE CT_Demo
+GO
+</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/04/16/change-tracking-demo/">https://sqlfromhell.wordpress.com/2011/04/16/change-tracking-demo/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

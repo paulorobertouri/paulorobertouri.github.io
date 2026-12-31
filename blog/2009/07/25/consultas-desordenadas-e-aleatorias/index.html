@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Consultas desordenadas e aleatórias | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2009: Consultas desordenadas e aleatórias"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2009/07/25/consultas-desordenadas-e-aleatorias/"><meta property="og:type" content="article"><meta property="og:title" content="Consultas desordenadas e aleatórias"><meta property="og:description" content="Arquivo histórico de 2009: Consultas desordenadas e aleatórias"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2009/07/25/consultas-desordenadas-e-aleatorias/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Consultas desordenadas e aleatórias"><meta name="twitter:description" content="Arquivo histórico de 2009: Consultas desordenadas e aleatórias"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Consultas desordenadas e aleatórias Markdown" href="https://paulorobertouri.github.io/blog/2009/07/25/consultas-desordenadas-e-aleatorias.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Consultas desordenadas e aleatórias","headline":"Consultas desordenadas e aleatórias","description":"Arquivo histórico de 2009: Consultas desordenadas e aleatórias","url":"https://paulorobertouri.github.io/blog/2009/07/25/consultas-desordenadas-e-aleatorias/","inLanguage":"pt-BR","datePublished":"2009-07-25T23:00:47.000Z","dateModified":"2011-06-09T01:00:06.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2009</p><h1>Consultas desordenadas e aleatórias</h1><div class="article-meta"><time datetime="2009-07-25T23:00:47.000Z">Publicado em 25/07/2009</time><span>Introdução / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>A idéia inicial deste post é trabalhar com ordem desordenada! Não se surpreenda, nem diga que estou louco, mas o que estou tratando é algo comum do dia-a-dia.</p>
+<p>Vamos à situação, imagina que você possui uma tabela de categoria de produtos, com os seguintes dados:</p>
+<table border="1" cellspacing="0" cellpadding="0">
+<tbody>
+<tr>
+<td><strong>Código</strong></td>
+<td><strong>Nome</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sapatos</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cintos</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chapeis</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Calçar</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Casacos</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Camisas</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Meias</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Pijamas</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Outros</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p>Mas agora o cliente deseja que sempre a categoria “Outros” apareça em primeiro em um determinado relatório. Ok, você em minutos vai à query:</p>
+<div><code>SELECT Código, Nome FROM Categoria</code></div>
+<p>E altera para:</p>
+<div><code>SELECT Código, Nome FROM Categoria ORDER BY Código DESC</code></div>
+<p>Resultado disso, agora o cliente te avisa que quer as categorias bagunçadas… Possivelmente isso quer dizer, que ele quer que a categoria “Outros” fique como primeira, mas que as outras continuem em alguma ordem (possivelmente por nome). Agora temos as seguintes soluções:</p>
+<p>Criar uma coluna nova na tabela para determinar a ordem da tabela? Ok, é uma ótima idéia, se você possui acesso para alterar a estrutura das tabelas do banco de dados. Sem contar que será necessário reordenar os valores da coluna a cada nova categoria.</p>
+<table border="1" cellspacing="0" cellpadding="0">
+<tbody>
+<tr>
+<td><strong>Código</strong></td>
+<td><strong>Nome</strong></td>
+<td><strong>Ordem</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sapatos</td>
+<td>9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cintos</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chapeis</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Calçar</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Casacos</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Camisas</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Meias</td>
+<td>7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Pijamas</td>
+<td>8</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Outros</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p> </p>
+<p>Ou fazer união do registro “Outros” com os outros resultados:</p>
+<div><code>SELECT Código, Nome FROM Categoria<br />
+  WHERE Código = 9<br />
+<span>UNION<br />
+</span>SELECT Código, Nome FROM Categoria<br />
+  WHERE Código &lt;&gt; 9</code></div>
+<p>Ok, não funcionou a união… Então o jeito é apelar:</p>
+<div><code>SELECT Código, Nome, <span>'' AS Ordem</span> FROM Categoria<br />
+  WHERE Código = 9<br />
+UNION <span><br />
+</span>SELECT Código, Nome, <span>Nome AS Ordem</span> FROM Categoria<br />
+  WHERE Código &lt;&gt; 9<br />
+<span>ORDER BY Ordem</span></code></div>
+<p>Bem, segue agora minha idéia de solução, ela executa 20% mais rápido, possui um plano de execução bem menor, mais a facilidade de manutenção:</p>
+<div><code>SELECT Código, Nome FROM Categoria<br />
+ORDER BY<br />
+  CASE Código<br />
+    WHEN 8 THEN ''<br />
+    ELSE Nome<br />
+  END;</code></div>
+<p>Propostas as soluções, agora é escolher a melhor e aplicá-la.</p>
+<p>A possibilidade de usar CASE ou funções para ordenação permite solucionar necessidades diversas de ordenação, como gerar uma consulta ordenada aleatoriamente:</p>
+<div><code>SELECT * FROM Tabela<br />
+ORDER BY <span>NEWID()</span></code></div>
+<p>E algumas queries estranhas:</p>
+<div><code>SELECT * FROM Tabela<br />
+ORDER BY<br />
+  CASE<br />
+    WHEN Código &gt; 5 THEN 0 – Código<br />
+    ELSE Código<br />
+  END;</code></div>
+<p>Se alguém tiver alguma outra proposta, por favor, informem.</p>
+<p>Até o próximo post!</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2009/07/25/consultas-desordenadas-e-aleatorias/">https://sqlfromhell.wordpress.com/2009/07/25/consultas-desordenadas-e-aleatorias/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

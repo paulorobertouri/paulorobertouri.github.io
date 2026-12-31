@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Trabalhando com datas – Extraindo informações | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2009: Trabalhando com datas – Extraindo informações"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2009/08/08/trabalhando-com-datas-extraindo-informacoes/"><meta property="og:type" content="article"><meta property="og:title" content="Trabalhando com datas – Extraindo informações"><meta property="og:description" content="Arquivo histórico de 2009: Trabalhando com datas – Extraindo informações"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2009/08/08/trabalhando-com-datas-extraindo-informacoes/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Trabalhando com datas – Extraindo informações"><meta name="twitter:description" content="Arquivo histórico de 2009: Trabalhando com datas – Extraindo informações"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Trabalhando com datas – Extraindo informações Markdown" href="https://paulorobertouri.github.io/blog/2009/08/08/trabalhando-com-datas-extraindo-informacoes.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Trabalhando com datas – Extraindo informações","headline":"Trabalhando com datas – Extraindo informações","description":"Arquivo histórico de 2009: Trabalhando com datas – Extraindo informações","url":"https://paulorobertouri.github.io/blog/2009/08/08/trabalhando-com-datas-extraindo-informacoes/","inLanguage":"pt-BR","datePublished":"2009-08-09T00:33:32.000Z","dateModified":"2010-05-02T15:23:45.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2009</p><h1>Trabalhando com datas – Extraindo informações</h1><div class="article-meta"><time datetime="2009-08-09T00:33:32.000Z">Publicado em 08/08/2009</time><span>Trabalhando com datas</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Boa noite pessoal!</p>
+<p>Continuando o tópico “trabalhando com datas”, continuarei a relacionar algumas dificuldades com extrair informações de tipos DATETIME.</p>
+<p>Função responsável por obter a data e hora atual:</p>
+<div><code>GETDATE()<br />
+<span>Ou</span><br />
+CURRENT_TIMESTAMP</code></div>
+<p>Outras funções utilizadas para obter de pequenos fragmentos de datas como ano, hora, dia:</p>
+<table border="1" cellspacing="0" cellpadding="0">
+<tbody>
+<tr>
+<td><strong>Função</strong></td>
+<td><strong>Exemplo</strong></td>
+</tr>
+<tr>
+<td><strong>DAY</strong></td>
+<td>SELECT DAY(GETDATE())</td>
+</tr>
+<tr>
+<td><strong>MONTH</strong></td>
+<td>SELECT MONTH(GETDATE())</td>
+</tr>
+<tr>
+<td><strong>YEAR</strong></td>
+<td>SELECT YEAR(GETDATE())</td>
+</tr>
+</tbody>
+</table>
+<p><em>Obs.: As três funções acima não funcionam em SQL CE.</em></p>
+<p>Para obter informações sobre dia de semana, hora, minuto, segundo e outras, não é possível pelas três funções acima, sendo necessário utilizar a função DATEPART, exemplo:</p>
+<div><code>SELECT DATEPART(YEAR, GETDATE())<br />
+SELECT DATEPART(MONTH, GETDATE())<br />
+SELECT DATEPART(WEEKDAY, GETDATE())<br />
+SELECT DATEPART(DAY, GETDATE())<br />
+SELECT DATEPART(HOUR, GETDATE())<br />
+SELECT DATEPART(MINUTE, GETDATE())<br />
+SELECT DATEPART(SECOND, GETDATE())</code></div>
+<p>Na biblioteca do MSDN, também existe uma relação de todas as dateparts possíveis:<br />
+<a href="http://msdn.microsoft.com/en-us/library/ms174420.aspx">http://msdn.microsoft.com/en-us/library/ms174420.aspx</a></p>
+<p>Também existe a função DATENAME, que retorna, quando possível, o nome do mês ou do dia da semana, exemplo:</p>
+<div><code>SELECT DATENAME(MONTH, GETDATE())<br />
+SELECT DATENAME(WEEKDAY, GETDATE())</code></div>
+<p>Pequeno detalhe, se o servidor estiver no idioma inglês será necessário utilizar a seguinte instrução:</p>
+<div><code>SET LANGUAGE 'Brazilian'<br />
+<span>Ou</span><br />
+SET LANGUAGE 'Portuguese'</code></div>
+<p><em>Obs.: No SQL Server, o idioma Brasileiro existe e funciona melhor que o português, exemplo:</em></p>
+<div><code>SET LANGUAGE 'Portuguese'<br />
+SELECT DATENAME(MONTH, GETDATE()), DATENAME(WEEKDAY, GETDATE())<br />
+<span>Ou</span><br />
+SET LANGUAGE 'Brazilian'<br />
+SELECT DATENAME(MONTH, GETDATE()), DATENAME(WEEKDAY, GETDATE())</code></div>
+<p>A relação dos idiomas possíveis pode ser conseguida pela view:</p>
+<div><code>SELECT * FROM syslanguages</code></div>
+<p>Somente para completar o post anterior, abaixo as funções para pegar dia/mês/ano e hora:minuto:segundo:</p>
+<div><code>SELECT CONVERT(VARCHAR(8),GETDATE(),103)<br />
+SELECT CONVERT(VARCHAR(8),GETDATE(),108)</code></div>
+<p>E o diferencial de trabalhar com SQL Server 2008, onde existem os tipos DATE e TIME, sendo possível obter estas informações até mesmo por um simples cast:<strong> </strong></p>
+<div><code>SELECT CAST(GETDATE() AS DATE)<br />
+SELECT CAST(GETDATE() AS TIME)</code></div>
+<p>(at. <a href="http://blog.sqlauthority.com/2009/08/06/sql-server-get-time-in-hourminute-format-from-a-datetime-get-date-part-only-from-datetime/">http://blog.sqlauthority.com/2009/08/06/sql-server-get-time-in-hourminute-format-from-a-datetime-get-date-part-only-from-datetime/</a> )</p>
+<p>Pessoal, então finalizando este post, agradeço as visitas nestes quatro primeiros meses de blog que têm me animado bastante a continuar escrevendo, principalmente os emails e comentários que tenho recebido.</p>
+<p>Até o próximo post!</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2009/08/08/trabalhando-com-datas-extraindo-informacoes/">https://sqlfromhell.wordpress.com/2009/08/08/trabalhando-com-datas-extraindo-informacoes/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

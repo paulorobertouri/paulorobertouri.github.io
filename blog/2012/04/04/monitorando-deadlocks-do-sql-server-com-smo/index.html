@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Monitorando Deadlocks do SQL Server com SMO | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Monitorando Deadlocks do SQL Server com SMO"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo/"><meta property="og:type" content="article"><meta property="og:title" content="Monitorando Deadlocks do SQL Server com SMO"><meta property="og:description" content="Arquivo histórico de 2012: Monitorando Deadlocks do SQL Server com SMO"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Monitorando Deadlocks do SQL Server com SMO"><meta name="twitter:description" content="Arquivo histórico de 2012: Monitorando Deadlocks do SQL Server com SMO"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Monitorando Deadlocks do SQL Server com SMO Markdown" href="https://paulorobertouri.github.io/blog/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Monitorando Deadlocks do SQL Server com SMO","headline":"Monitorando Deadlocks do SQL Server com SMO","description":"Arquivo histórico de 2012: Monitorando Deadlocks do SQL Server com SMO","url":"https://paulorobertouri.github.io/blog/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo/","inLanguage":"pt-BR","datePublished":"2012-04-04T20:00:00.000Z","dateModified":"2012-04-04T20:13:42.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Monitorando Deadlocks do SQL Server com SMO</h1><div class="article-meta"><time datetime="2012-04-04T20:00:00.000Z">Publicado em 04/04/2012</time><span>.NET Framework / Deadlock / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Na semana passada vimos um <a title="Exemplo de Deadlock no SQL Server" href="https://sqlfromhell.wordpress.com/2012/03/28/exemplo-de-deadlock-no-sql-server/" target="_blank" rel="noopener noreferrer">exemplo de Deadlock com SQL Server</a>, e para monitorar e rastrear eventos deste gênero podemos optar por várias alternativas, dentre elas a utilização de <a href="http://msdn.microsoft.com/en-us/library/ms178104.aspx" target="_blank" rel="noopener noreferrer">Trace Flags </a>e <a href="http://www.sqlmag.com/article/sql-server-profiler/gathering-deadlock-information-with-deadlock-graph" target="_blank" rel="noopener noreferrer">SQL Server Profiler</a>, e também podemos monitorar de forma bem transparente com os eventos do SMO.</p>
+<p>De uma maneira bem simples, o código abaixo monitora os eventos de Deadlock de uma determinada instancia do SQL Server, e quando ocorre uma Deadlock, ele informa os SPID que estão relacionadas a este evento, e gera um Deadlock File para obter maiores detalhes sobre o deadlock.</p>
+<pre class="brush: csharp; notranslate">using System;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using Microsoft.SqlServer.Management.Smo;
+<p>namespace DemoSmo
+{
+static class DemoEvent3
+{
+public static void Run()
+{
+const string serverName = @“.\SQLEXPRESS”;</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        var server = new Server(serverName);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var eventSet = new ServerTraceEventSet(</span></span>
+<span class="line"><span>            ServerTraceEvent.LockDeadlock,</span></span>
+<span class="line"><span>            ServerTraceEvent.LockDeadlockChain,</span></span>
+<span class="line"><span>            ServerTraceEvent.DeadlockGraph</span></span>
+<span class="line"><span>            );</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.SubscribeToEvents(eventSet, OnDeadlock);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.StartEvents();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.ReadKey();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.StopEvents();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.UnsubscribeFromEvents(eventSet);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    private static void OnDeadlock(object sender, ServerEventArgs e)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        switch (e.EventType)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            case EventType.DeadlockGraph:</span></span>
+<span class="line"><span>                DeadlockGraph(e);</span></span>
+<span class="line"><span>                break;</span></span>
+<span class="line"><span>            case EventType.LockDeadlockChain:</span></span>
+<span class="line"><span>                LockDeadlockChain(e);</span></span>
+<span class="line"><span>                break;</span></span>
+<span class="line"><span>            case EventType.LockDeadlock:</span></span>
+<span class="line"><span>                Console.WriteLine("Data/Hora: {0:dd/MM/yyyy HH:mm}", e.PostTime);</span></span>
+<span class="line"><span>                Console.WriteLine("Vítima escolhida: SPID {0}", e.Spid);</span></span>
+<span class="line"><span>                break;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    private static void LockDeadlockChain(ServerEventArgs e)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var textData = e.Properties.FirstOrDefault(prop =&amp;gt; prop.Name == "TextData");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (textData == null) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine("Data/Hora: {0:dd/MM/yyyy HH:mm}", e.PostTime);</span></span>
+<span class="line"><span>        Console.WriteLine(((string)textData.Value).TrimEnd());</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    private static void DeadlockGraph(ServerEventArgs e)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var path = string.Format(@"C:\TEMP\{0}.xdl", Guid.NewGuid());</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var textData = e.Properties.FirstOrDefault(prop =&amp;gt; prop.Name == "TextData");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (textData == null) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var xml = XDocument.Parse(((string)textData.Value))</span></span>
+<span class="line"><span>            .Elements("TextData")</span></span>
+<span class="line"><span>            .Elements("deadlock-list")</span></span>
+<span class="line"><span>            .FirstOrDefault();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (xml == null) return;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        using (var file = new StreamWriter(path)) file.Write(xml.ToString(SaveOptions.DisableFormatting));</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine("Data/Hora: {0:dd/MM/yyyy HH:mm}", e.PostTime);</span></span>
+<span class="line"><span>        Console.WriteLine("Arquivo gerado: {0}", path);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<p>A execução do código:</p>
+<p><img title="Monitorando Deadlock com SMO" src="/blog/archive-media/04dc0f2183fa33c58c17.png" alt="Monitorando Deadlock com SMO" /></p>
+<p>Os arquivos gerados:</p>
+<p><img title="Deadlock Files" src="/blog/archive-media/ea9806724c2f2dd3ea76.png" alt="Deadlock Files" /></p>
+<p>E um arquivo de deadlock file gerado pelo SMO aberto no SQL Server Management Studio, possuindo informações sobre os processos, os objetos em lock e a query que foi executada.</p>
+<p><img title="Deadlock File" src="/blog/archive-media/ec533b48646aa703bf29.png" alt="Deadlock File" /></p>
+<p>Assim terminamos os artigos sobre SMO, espero que tenham gostado de conhecer um pouco mais sobre esta feature.</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo/">https://sqlfromhell.wordpress.com/2012/04/04/monitorando-deadlocks-do-sql-server-com-smo/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

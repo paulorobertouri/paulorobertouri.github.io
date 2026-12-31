@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>XQuery – Namespaces têm solução! | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: XQuery – Namespaces têm solução!"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/11/29/xquery-namespaces-tem-solucao/"><meta property="og:type" content="article"><meta property="og:title" content="XQuery – Namespaces têm solução!"><meta property="og:description" content="Arquivo histórico de 2011: XQuery – Namespaces têm solução!"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/11/29/xquery-namespaces-tem-solucao/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="XQuery – Namespaces têm solução!"><meta name="twitter:description" content="Arquivo histórico de 2011: XQuery – Namespaces têm solução!"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="XQuery – Namespaces têm solução! Markdown" href="https://paulorobertouri.github.io/blog/2011/11/29/xquery-namespaces-tem-solucao.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"XQuery – Namespaces têm solução!","headline":"XQuery – Namespaces têm solução!","description":"Arquivo histórico de 2011: XQuery – Namespaces têm solução!","url":"https://paulorobertouri.github.io/blog/2011/11/29/xquery-namespaces-tem-solucao/","inLanguage":"pt-BR","datePublished":"2011-11-30T00:14:35.000Z","dateModified":"2018-04-01T22:24:06.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>XQuery – Namespaces têm solução!</h1><div class="article-meta"><time datetime="2011-11-30T00:14:35.000Z">Publicado em 29/11/2011</time><span>Iniciando com XQuery / Trabalhando com XML / Virtual PASS BR / XQuery</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>É muito comum em cenário com XML ter situações que no cabeçalho do arquivo há “xmlns” e nós com prefixos “xsi:”, “xsd:” e entre outros, deixando o DBA ou desenvolvedor responsável pelas consultas <strong>confuso com o fato de consultas com simples XQueries não trazerem nenhum resultado.</strong></p>
+<p>Mesmo que o comportamento “padrão” nestes cenários na maioria das vezes é dar um REPLACE no cabeçalho do XML, vamos aprender como resolver esta situação de forma prática.</p>
+<p>O XML que usarei para o exemplo possui um namespace bem comum para dados oriundos de aplicações como o http://tempuri.org/, que é o namespace padrão do exemplo (URL declarada com xmlns sem qualquer sufixo):</p>
+<pre class="brush: sql">DECLARE @X XML
+<p>SET @X = ’</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Não existe</span></span></code></pre>
+<p>’</pre></p>
+<p>Visto que estamos tratando de um namespace padrão, podemos determinar ou por T-SQL ou por XQuery, que este é o bendito namespace de todo o XML:</p>
+<pre class="brush: sql">-- Definindo o namespace padrão
+;WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/')
+SELECT
+	E.value('@Value', 'varchar(25)') AS Estado,
+	E.value('@Value2', 'char(2)') AS Sigla
+FROM @X.nodes('//ArrayOfDsItem/DsItem') AS N(E)
+<p>SELECT
+E.value(‘@Value’, ‘varchar(25)’) AS Estado,
+E.value(‘@Value2’, ‘char(2)’) AS Sigla
+FROM @X.nodes(’
+declare default element namespace “<a href="http://tempuri.org/">http://tempuri.org/</a>”;
+//ArrayOfDsItem/DsItem
+’) AS N(E)</pre></p>
+<p>Ou podemos criar um namespace sinônimo (ns), o que afetará um pouco a nossa XQuery:</p>
+<pre class="brush: sql">-- Definindo um sinonimo para namespace padrão (ns)
+;WITH XMLNAMESPACES ('http://tempuri.org/' AS ns)
+SELECT
+	E.value('@Value', 'varchar(25)') AS Estado,
+	E.value('@Value2', 'char(2)') AS Sigla
+FROM @X.nodes('//ns:ArrayOfDsItem/ns:DsItem') AS N(E)
+<p>SELECT
+E.value(‘@Value’, ‘varchar(25)’) AS Estado,
+E.value(‘@Value2’, ‘char(2)’) AS Sigla
+FROM @X.nodes(’
+declare namespace ns = “<a href="http://tempuri.org/">http://tempuri.org/</a>”;
+//ns:ArrayOfDsItem/ns:DsItem
+’) AS N(E)</pre></p>
+<p>Mas e agora, tenho dois ou mais namespaces no XML, o que podemos fazer? Podemos optar por qualquer uma das práticas anteriores (definindo um sinônimo ou definindo o namespace padrão) e mais os sinônimos para os namespaces secundários:</p>
+<pre class="brush: sql">-- Definindo o namespace padrão e o sinonimo para o secundário (ns2)
+;WITH XMLNAMESPACES (
+	DEFAULT 'http://tempuri.org/',
+	'http://tempuri2.org/' AS ns2
+)
+SELECT
+	E.value('@Value', 'varchar(25)') AS Estado,
+	E.value('@Value2', 'char(2)') AS Sigla,
+	E.value('ns2:Status[1]', 'varchar(25)') AS Comentario
+FROM @X.nodes('//ArrayOfDsItem/DsItem') AS N(E)
+<p>SELECT
+E.value(‘@Value’, ‘varchar(25)’) AS Estado,
+E.value(‘@Value2’, ‘char(2)’) AS Sigla,
+E.value(’
+declare namespace ns2 = “<a href="http://tempuri2.org/">http://tempuri2.org/</a>”;
+ns2:Status[1]
+’ , ‘varchar(25)’) AS Comentario
+FROM @X.nodes(’
+declare default element namespace “<a href="http://tempuri.org/">http://tempuri.org/</a>”;
+//ArrayOfDsItem/DsItem
+’) AS N(E)</p>
+<p>– Definindo sinonimos para namespace padrão (ns) e para o secundário (ns2)
+;WITH XMLNAMESPACES (
+‘<a href="http://tempuri.org/">http://tempuri.org/</a>’ AS ns,
+‘<a href="http://tempuri2.org/">http://tempuri2.org/</a>’ AS ns2
+)
+SELECT
+E.value(‘@Value’, ‘varchar(25)’) AS Estado,
+E.value(‘@Value2’, ‘char(2)’) AS Sigla,
+E.value(‘ns2:Status[1]’, ‘varchar(25)’) AS Comentario
+FROM @X.nodes(‘//ns:ArrayOfDsItem/ns:DsItem’) AS N(E)</p>
+<p>SELECT
+E.value(‘@Value’, ‘varchar(25)’) AS Estado,
+E.value(‘@Value2’, ‘char(2)’) AS Sigla,
+E.value(’
+declare namespace ns2 = “<a href="http://tempuri2.org/">http://tempuri2.org/</a>”;
+ns2:Status[1]
+’ , ‘varchar(25)’) AS Comentario
+FROM @X.nodes(’
+declare namespace ns = “<a href="http://tempuri.org/">http://tempuri.org/</a>”;
+//ns:ArrayOfDsItem/ns:DsItem
+’) AS N(E)</pre></p>
+<p>Ficou legal, não ficou? Mas nada te impede de colocar alguns REPLACEs na sua query e ser feliz…</p>
+<p>No próximo artigo veremos com iniciar um pequeno caos com o FOR XML e Namespaces…</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/11/29/iniciando-com-xquery-namespaces-tem-solucao/">https://sqlfromhell.wordpress.com/2011/11/29/iniciando-com-xquery-namespaces-tem-solucao/</a></li><li><a href="https://www.sqlfromhell.com/xquery-namespaces-tem-solucao/">https://www.sqlfromhell.com/xquery-namespaces-tem-solucao/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

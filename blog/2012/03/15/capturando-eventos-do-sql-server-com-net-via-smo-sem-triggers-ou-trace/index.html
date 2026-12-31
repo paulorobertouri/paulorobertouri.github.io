@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2012: Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace/"><meta property="og:type" content="article"><meta property="og:title" content="Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace"><meta property="og:description" content="Arquivo histórico de 2012: Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace"><meta name="twitter:description" content="Arquivo histórico de 2012: Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace Markdown" href="https://paulorobertouri.github.io/blog/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace","headline":"Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace","description":"Arquivo histórico de 2012: Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace","url":"https://paulorobertouri.github.io/blog/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace/","inLanguage":"pt-BR","datePublished":"2012-03-15T16:31:38.000Z","dateModified":"2012-03-23T15:44:39.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2012</p><h1>Capturando eventos do SQL Server com .NET via SMO sem Triggers ou Trace</h1><div class="article-meta"><time datetime="2012-03-15T16:31:38.000Z">Publicado em 15/03/2012</time><span>.NET Framework / SMO / Trabalhando com SMO / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Neste artigo de número 300, vermos uma funcionalidade bem interessante do SMO, que permite capturar eventos do SQL Server, seja em nível de instância, de banco de dados ou até no nível de tabela, permitindo monitorar criação e alterações de estruturas e configurações do SQL Server <strong>sem a necessidade de usar triggers ou trace</strong>, tudo por meio do serviço de notificações de eventos do Service Broker. Mas se você não “manja” de <a title="Introdução ao Service Broker – Parte 1 – Monólogo" href="https://sqlfromhell.wordpress.com/2011/06/01/introducao-ao-service-broker-parte-1-monologo/" target="_blank" rel="noopener noreferrer">Service Broker</a>, fique tranquilo, o SMO permite a utilização desta funcionalidade de forma bem transparente.</p>
+<p>Neste exemplo, veremos como capturar/monitorar eventos de criação de banco de dados e de tabelas com o SMO:</p>
+<pre class="brush: csharp; notranslate">using System;
+using System.Linq;
+using System.Xml.Linq;
+using Microsoft.SqlServer.Management.Smo;
+<p>namespace DemoSmo
+{
+static class DemoEvent1
+{
+public static void Run()
+{
+// Definindo um grupo de eventos a serem monitorados
+var eventSet = new ServerEventSet(ServerEvent.CreateDatabase, ServerEvent.CreateTable);</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        // Relacionando os eventos a uma instância do SQL Server</span></span>
+<span class="line"><span>        //   e definindo o método OnCreate para o tratamento destes eventos</span></span>
+<span class="line"><span>        const string serverName = @".\SQLEXPRESS";</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var server = new Server(serverName);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.SubscribeToEvents(eventSet, OnCreate);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Iniciando a captura dos eventos</span></span>
+<span class="line"><span>        server.Events.StartEvents();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.ReadKey();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Executando alguns comandos para testar se os eventos estão sendo monitorados</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        const string query = @"</span></span></code></pre>
+<p>USE [master]
+GO</p>
+<p>CREATE DATABASE [NovoBanco]
+GO</p>
+<p>USE [NovoBanco]</p>
+<p>CREATE TABLE [NovaTabela] (CODIGO INT)
+GO</p>
+<p>USE [master]
+GO</p>
+<p>DROP DATABASE [NovoBanco]
+GO”;</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        server.ConnectionContext.ExecuteNonQuery(query);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Terminando a captura dos eventos</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.ReadKey();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.StopEvents();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        server.Events.UnsubscribeFromEvents(eventSet);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    private static void OnCreate(object sender, ServerEventArgs e)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        // Exibindo o SPID e a data do evento</span></span>
+<span class="line"><span>        Console.WriteLine("SPID: {0}", e.Spid);</span></span>
+<span class="line"><span>        Console.WriteLine("Data: {0:dd/MM/yyyy HH:mm}", e.PostTime);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Exibindo informações sobre o que foi executado</span></span>
+<span class="line"><span>        switch (e.EventType)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            case EventType.CreateDatabase:</span></span>
+<span class="line"><span>                Console.WriteLine("Foi criado um banco de dados!");</span></span>
+<span class="line"><span>                break;</span></span>
+<span class="line"><span>            case EventType.CreateTable:</span></span>
+<span class="line"><span>                Console.WriteLine("Foi criada uma tabela!");</span></span>
+<span class="line"><span>                break;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Relacionando outras propriedades que serão exibidas</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var showProperties = new[] { "DatabaseName", "TableName", "LoginName" };</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var properties = e.Properties.Where(prop =&amp;gt; showProperties.Contains(prop.Name));</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        foreach (var prop in properties)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            Console.WriteLine("{0}: {1}", prop.Name, prop.Value);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        // Exibindo o comando que acionou o evento</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var command = e.Properties.FirstOrDefault(prop =&amp;gt; prop.Name == "TSQLCommand");</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if (command != null)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var xml = XDocument.Parse((string)command.Value)</span></span>
+<span class="line"><span>                .Elements("TSQLCommand")</span></span>
+<span class="line"><span>                .Elements("CommandText")</span></span>
+<span class="line"><span>                .FirstOrDefault();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (xml != null)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                Console.WriteLine("CommandText: {0}", xml.Value);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        Console.WriteLine();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}
+</pre></p>
+<p>E como os eventos serão exibidos neste exemplo:</p>
+<p><img src="/blog/archive-media/b8e77de038a87f9f881c.png" alt="Capturando eventos do SQL Server com .NET via SMO" /></p>
+<p>Próxima semana, eu pretendo demonstrar como capturar/monitorar eventos em um nível mais específico, e na última semana deste mês, veremos como monitorar alguns eventos que vão além de alterações estruturais do banco de dados.</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace/">https://sqlfromhell.wordpress.com/2012/03/15/capturando-eventos-do-sql-server-com-net-via-smo-sem-triggers-ou-trace/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

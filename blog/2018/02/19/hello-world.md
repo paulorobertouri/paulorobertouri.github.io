@@ -1,0 +1,6 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p>SQL From Hell, você está vivo ainda? Sim, eu acho. Mesmo depois de passar pelo mestrado, de trabalhar fixo em duas empresas e consultorias, de ficar um ano e pouco ‘parado’ por problemas de saúde. Estou vivo e estudando muito.</p>
+<p><strong>Parou com o blog?</strong> Sim, mas tenho uma infinidade de coisas para escrever, com o OneDrive e o OneNote com vários rabiscos de artigos que não cheguei a publicar.</p>
+<p><strong>Vai voltar a escrever no blog?</strong> Sim, mas o blog do <a href="https://sqlfromhell.wordpress.com" target="_blank" rel="noopener noreferrer">WordPress</a> vai ficar mais um tempo parado, pois quero utilizar melhor o domínio <a href="http://www.sqlfromhell.com">SQL From Hell</a>, youtube, facebook…</p>
+<p><strong>Vai escrever sobre SQL?</strong> Sim, também outras coisas do meu interesse. Pois SQL é só uma das várias coisas que eu gosto muito.</p>

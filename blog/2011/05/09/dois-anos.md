@@ -1,0 +1,10 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p><a href="http://www.candle-talk.com/birthday.jpg" target="_blank" rel="noopener noreferrer"><img loading="lazy" data-attachment-id="3169" data-permalink="https://sqlfromhell.wordpress.com/2011/05/09/dois-anos/cake/" data-orig-file="/blog/archive-media/facb25f9d2148c487da7.jpg" data-orig-size="342,336" data-image-title="Dois ano de SQL From Hell" data-image-description data-image-caption data-large-file="/blog/archive-media/facb25f9d2148c487da7.jpg" title="Dois ano de SQL From Hell" src="/blog/archive-media/5e84fc95d0b7cd7c155e.jpg" alt="" width="150" height="147" srcset="/blog/archive-media/facb25f9d2148c487da7.jpg 150w, /blog/archive-media/facb25f9d2148c487da7.jpg 300w" sizes="auto, (max-width: 150px) 100vw, 150px" /></a>Hoje se completam dois anos e 222 posts do blog SQL From Hell, que praticamente se tornou meu segundo nome nestes últimos tempos.</p>
+<p>Felizmente, este blog não é só resultado de algumas horas por semana que tenho me dedicado a escrever um artigo e outro, mas 90% dele é resultado da contribuição dos leitores, que frequentemente enviam suas dúvidas, comentários e sugestões, ou que recomendam os artigos nos fóruns, twitter ou por outros meios, ou que simplesmente visitam o blog para resolver algum problema ou ver algum artigo que achou interessante.</p>
+<p>Por estes dois anos e pelos os muitos anos que teremos pela frente, muito obrigado a todos vocês que participam comigo da história do SQL From Hell.</p>
+<p>At.</p>
+<p><strong>Paulo Roberto Pereira Junior</strong><br />
+Arquiteto de TI | MCP, MCTS, MCPD, MCITP, MCT<br />
+<a href="http://www.sqlfromhell.com/" target="_blank" rel="noopener noreferrer">www.sqlfromhell.com</a> | <a href="http://twitter.com/sqlfromhell" target="_blank" rel="noopener noreferrer">@sqlfromhell</a><br />
+<span>✡שָׁלוֹם</span></p>

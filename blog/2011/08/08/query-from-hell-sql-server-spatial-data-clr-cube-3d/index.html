@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Query From Hell? - SQL Server Spatial Data e um cubo 3D | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2011: Query From Hell? - SQL Server Spatial Data e um cubo 3D"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d/"><meta property="og:type" content="article"><meta property="og:title" content="Query From Hell? - SQL Server Spatial Data e um cubo 3D"><meta property="og:description" content="Arquivo histórico de 2011: Query From Hell? - SQL Server Spatial Data e um cubo 3D"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Query From Hell? - SQL Server Spatial Data e um cubo 3D"><meta name="twitter:description" content="Arquivo histórico de 2011: Query From Hell? - SQL Server Spatial Data e um cubo 3D"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Query From Hell? - SQL Server Spatial Data e um cubo 3D Markdown" href="https://paulorobertouri.github.io/blog/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Query From Hell? - SQL Server Spatial Data e um cubo 3D","headline":"Query From Hell? - SQL Server Spatial Data e um cubo 3D","description":"Arquivo histórico de 2011: Query From Hell? - SQL Server Spatial Data e um cubo 3D","url":"https://paulorobertouri.github.io/blog/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d/","inLanguage":"pt-BR","datePublished":"2011-08-08T12:20:10.000Z","dateModified":"2011-08-08T12:34:53.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2011</p><h1>Query From Hell? - SQL Server Spatial Data e um cubo 3D</h1><div class="article-meta"><time datetime="2011-08-08T12:20:10.000Z">Publicado em 08/08/2011</time><span>Query From Hell</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Quando lançaram a feature de Spatial Data do SQL Server fiquei impressionado com as possibilidades de trabalhar com tipos geométricos e geográficos no SQL Server, principalmente pelo fato de que naquele ano, eu estava na equipe de desenvolvimento de um projeto de geolocalização e roteirização, onde usávamos bastante features como Spatial Data e aplicações com mapas (Web e Mobile).</p>
+<p>Só que desde aquela época, via que além das propriedades X e Y, existia a propriedade Z, que não afetava em nada os métodos para calculo de distancia e outros. Pois, logo que existe X Y Z, seria possível gravar dados geométricos não somente 2D no banco de dados, mas também 3D… Mas não, a propriedade Z realmente não permitia isso.</p>
+<p><img src="/blog/archive-media/ff27e404766090105231.png" alt="" /></p>
+<p>Para matar minha vontade de gerar “algo em 3D” no SQL Server, peguei uma biblioteca de uma aplicação Windows Forms do site (Visual C# Kicks – <a href="http://www.vcskicks.com/" target="_blank" rel="noopener noreferrer">http://www.vcskicks.com</a>), adequei a biblioteca para ser SAFE no SQL Server e trabalhar com Spatial Data, assim criei um pequeno monstro:</p>
+<p><img src="/blog/archive-media/791e42a7697268dfef55.png" alt="" /></p>
+<p>Infelizmente não consegui implementar 100% o algoritmo de rotação do objeto 3D que funcionou perfeitamente na aplicação Windows (<a href="http://www.vcskicks.com/3d-graphics-improved.php" target="_blank" rel="noopener noreferrer">http://www.vcskicks.com/3d-graphics-improved.php</a>). Quem quiser conhecer a biblioteca modificada, pode conferi-la abaixo:</p>
+<pre class="brush: csharp; notranslate">
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.SqlServer.Server;
+using Microsoft.SqlServer.Types;
+<p>namespace Cube3D
+{
+public class UserDefinedFunctions
+{
+[SqlFunction]
+public static SqlGeometry GetCube3DLines(int w, int h, int d, double x, double y)
+{
+var mainCube = new Math3D.Cube(w, h, d);</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        var drawOrigin = new Point(x, y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return mainCube.DrawCube(drawOrigin).GetLines();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    [SqlFunction(FillRowMethodName = "FillFaces", TableDefinition = "Face geometry")]</span></span>
+<span class="line"><span>    public static IEnumerable GetCube3DFaces(int w, int h, int d, double x, double y)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var mainCube = new Math3D.Cube(w, h, d);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var drawOrigin = new Point(x, y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return mainCube.DrawCube(drawOrigin).GetFaces();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static void FillFaces(object obj, out SqlGeometry face)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        face = (SqlGeometry)obj;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>public class Line</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    public Line(Point p1, Point p2)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        P1 = p1;</span></span>
+<span class="line"><span>        P2 = p2;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public Point P1 { get; set; }</span></span>
+<span class="line"><span>    public Point P2 { get; set; }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>public class Point</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    public Point(double x, double y)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        X = x;</span></span>
+<span class="line"><span>        Y = y;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public Point() { }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public double X { get; set; }</span></span>
+<span class="line"><span>    public double Y { get; set; }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>public class Vector</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    public Vector(double x, double y, double z)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        X = x;</span></span>
+<span class="line"><span>        Y = y;</span></span>
+<span class="line"><span>        Z = z;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public Vector() { }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public double X { get; set; }</span></span>
+<span class="line"><span>    public double Y { get; set; }</span></span>
+<span class="line"><span>    public double Z { get; set; }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>public class Rectangle</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    public List&amp;lt;Line&amp;gt; Lst = new List&amp;lt;Line&amp;gt;();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public Rectangle(double width, double height)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        Width = width;</span></span>
+<span class="line"><span>        Height = height;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public double Width { get; set; }</span></span>
+<span class="line"><span>    public double Height { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public void DrawLine(Point p1, Point p2)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        Lst.Add(new Line(p1, p2));</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public SqlGeometry GetLines()</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var g = new SqlGeometryBuilder();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        g.SetSrid(0);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        g.BeginGeometry(OpenGisGeometryType.MultiLineString);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        foreach (var line in Lst)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            g.BeginGeometry(OpenGisGeometryType.LineString);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.BeginFigure(line.P1.X, line.P1.Y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.AddLine(line.P2.X, line.P2.Y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.EndFigure();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.EndGeometry();</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        g.EndGeometry();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return g.ConstructedGeometry;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public IEnumerable&amp;lt;SqlGeometry&amp;gt; GetFaces()</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var first = new Line(new Point(), new Point());</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var g = new SqlGeometryBuilder();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        g.SetSrid(0);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        for (var i = 0; i &amp;lt; Lst.Count; i++)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var line = Lst[i];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (i % 4 == 0)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                g.BeginGeometry(OpenGisGeometryType.Polygon);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                first = line;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                g.BeginFigure(first.P1.X, first.P1.Y);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            else</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                g.AddLine(line.P1.X, line.P1.Y);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.AddLine(line.P2.X, line.P2.Y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if (i % 4 != 3) continue;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.AddLine(first.P1.X, first.P1.Y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.EndFigure();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.EndGeometry();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            yield return g.ConstructedGeometry;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g = new SqlGeometryBuilder();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            g.SetSrid(0);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>//=============================================</span></span>
+<span class="line"><span>// O código abaixo foi criado a partir de uma |</span></span>
+<span class="line"><span>// applicação Windows Forms do site:          |</span></span>
+<span class="line"><span>// Visual C# Kicks - http://www.vcskicks.com/ |</span></span>
+<span class="line"><span>//=============================================</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>public class Math3D</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>    private const double Piover180 = Math.PI / 180.0;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector RotateX(Vector point3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        //[ a  b  c ] [ x ]   [ x*a + y*b + z*c ]</span></span>
+<span class="line"><span>        //[ d  e  f ] [ y ] = [ x*d + y*e + z*f ]</span></span>
+<span class="line"><span>        //[ g  h  i ] [ z ]   [ x*g + y*h + z*i ]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //[ 1    0        0   ]</span></span>
+<span class="line"><span>        //[ 0   cos(x)  sin(x)]</span></span>
+<span class="line"><span>        //[ 0   -sin(x) cos(x)]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var cDegrees = degrees * Piover180;</span></span>
+<span class="line"><span>        var cosDegrees = Math.Cos(cDegrees);</span></span>
+<span class="line"><span>        var sinDegrees = Math.Sin(cDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var y = (point3D.Y * cosDegrees) + (point3D.Z * sinDegrees);</span></span>
+<span class="line"><span>        var z = (point3D.Y * -sinDegrees) + (point3D.Z * cosDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return new Vector(point3D.X, y, z);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector RotateY(Vector point3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        //[ cos(x)   0    sin(x)]</span></span>
+<span class="line"><span>        //[   0      1      0   ]</span></span>
+<span class="line"><span>        //[-sin(x)   0    cos(x)]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var cDegrees = degrees * Piover180;</span></span>
+<span class="line"><span>        var cosDegrees = Math.Cos(cDegrees);</span></span>
+<span class="line"><span>        var sinDegrees = Math.Sin(cDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var x = (point3D.X * cosDegrees) + (point3D.Z * sinDegrees);</span></span>
+<span class="line"><span>        var z = (point3D.X * -sinDegrees) + (point3D.Z * cosDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return new Vector(x, point3D.Y, z);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector RotateZ(Vector point3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        //[ cos(x)  sin(x) 0]</span></span>
+<span class="line"><span>        //[ -sin(x) cos(x) 0]</span></span>
+<span class="line"><span>        //[    0     0     1]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var cDegrees = degrees * Piover180;</span></span>
+<span class="line"><span>        var cosDegrees = Math.Cos(cDegrees);</span></span>
+<span class="line"><span>        var sinDegrees = Math.Sin(cDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        var x = (point3D.X * cosDegrees) + (point3D.Y * sinDegrees);</span></span>
+<span class="line"><span>        var y = (point3D.X * -sinDegrees) + (point3D.Y * cosDegrees);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        return new Vector(x, y, point3D.Z);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector Translate(Vector points3D, Vector oldOrigin, Vector newOrigin)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        var difference = new Vector(newOrigin.X - oldOrigin.X, newOrigin.Y - oldOrigin.Y,</span></span>
+<span class="line"><span>                                      newOrigin.Z - oldOrigin.Z);</span></span>
+<span class="line"><span>        points3D.X += difference.X;</span></span>
+<span class="line"><span>        points3D.Y += difference.Y;</span></span>
+<span class="line"><span>        points3D.Z += difference.Z;</span></span>
+<span class="line"><span>        return points3D;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector[] RotateX(Vector[] points3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        for (var i = 0; i &amp;lt; points3D.Length; i++)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            points3D[i] = RotateX(points3D[i], degrees);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        return points3D;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector[] RotateY(Vector[] points3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        for (var i = 0; i &amp;lt; points3D.Length; i++)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            points3D[i] = RotateY(points3D[i], degrees);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        return points3D;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector[] RotateZ(Vector[] points3D, float degrees)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        for (var i = 0; i &amp;lt; points3D.Length; i++)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            points3D[i] = RotateZ(points3D[i], degrees);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        return points3D;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public static Vector[] Translate(Vector[] points3D, Vector oldOrigin, Vector newOrigin)</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        for (var i = 0; i &amp;lt; points3D.Length; i++)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            points3D[i] = Translate(points3D[i], oldOrigin, newOrigin);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        return points3D;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    #region Nested type: Camera</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    internal class Camera</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        public Vector Position = new Vector();</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    #endregion</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    #region Nested type: Cube</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public class Cube</span></span>
+<span class="line"><span>    {</span></span>
+<span class="line"><span>        private readonly Vector _cubeOrigin;</span></span>
+<span class="line"><span>        public int Depth;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private bool _drawWires = true;</span></span>
+<span class="line"><span>        private Face[] _faces;</span></span>
+<span class="line"><span>        public int Height;</span></span>
+<span class="line"><span>        public int Width;</span></span>
+<span class="line"><span>        private float _xRotation;</span></span>
+<span class="line"><span>        private float _yRotation;</span></span>
+<span class="line"><span>        private float _zRotation;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public float RotateX</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            get { return _xRotation; }</span></span>
+<span class="line"><span>            set</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                RotateCubeX(value - _xRotation);</span></span>
+<span class="line"><span>                _xRotation = value;</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public float RotateY</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            get { return _yRotation; }</span></span>
+<span class="line"><span>            set</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                RotateCubeY(value - _yRotation);</span></span>
+<span class="line"><span>                _yRotation = value;</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public float RotateZ</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            get { return _zRotation; }</span></span>
+<span class="line"><span>            set</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                RotateCubeZ(value - _zRotation);</span></span>
+<span class="line"><span>                _zRotation = value;</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool DrawWires</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            get { return _drawWires; }</span></span>
+<span class="line"><span>            set { _drawWires = value; }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillFront { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillBack { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillLeft { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillRight { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillTop { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public bool FillBottom { get; set; }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        #region Initializers</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Cube(int width, int height, int depth)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            Width = width;</span></span>
+<span class="line"><span>            Height = height;</span></span>
+<span class="line"><span>            Depth = depth;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            _cubeOrigin = new Vector(Width / 2, Height / 2, Depth / 2);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            InitializeCube();</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        #endregion</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private void InitializeCube()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            //Fill in the cube</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            _faces = new Face[6]; //cube has 6 faces</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Front Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[0] = new Face { CubeSide = Face.Side.Front, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[0].Corners3D[0] = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>            _faces[0].Corners3D[1] = new Vector(0, Height, 0);</span></span>
+<span class="line"><span>            _faces[0].Corners3D[2] = new Vector(Width, Height, 0);</span></span>
+<span class="line"><span>            _faces[0].Corners3D[3] = new Vector(Width, 0, 0);</span></span>
+<span class="line"><span>            _faces[0].Center = new Vector(Width / 2, Height / 2, 0);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Back Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[1] = new Face { CubeSide = Face.Side.Back, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[1].Corners3D[0] = new Vector(0, 0, Depth);</span></span>
+<span class="line"><span>            _faces[1].Corners3D[1] = new Vector(0, Height, Depth);</span></span>
+<span class="line"><span>            _faces[1].Corners3D[2] = new Vector(Width, Height, Depth);</span></span>
+<span class="line"><span>            _faces[1].Corners3D[3] = new Vector(Width, 0, Depth);</span></span>
+<span class="line"><span>            _faces[1].Center = new Vector(Width / 2, Height / 2, Depth);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Left Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[2] = new Face { CubeSide = Face.Side.Left, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[2].Corners3D[0] = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>            _faces[2].Corners3D[1] = new Vector(0, 0, Depth);</span></span>
+<span class="line"><span>            _faces[2].Corners3D[2] = new Vector(0, Height, Depth);</span></span>
+<span class="line"><span>            _faces[2].Corners3D[3] = new Vector(0, Height, 0);</span></span>
+<span class="line"><span>            _faces[2].Center = new Vector(0, Height / 2, Depth / 2);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Right Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[3] = new Face { CubeSide = Face.Side.Right, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[3].Corners3D[0] = new Vector(Width, 0, 0);</span></span>
+<span class="line"><span>            _faces[3].Corners3D[1] = new Vector(Width, 0, Depth);</span></span>
+<span class="line"><span>            _faces[3].Corners3D[2] = new Vector(Width, Height, Depth);</span></span>
+<span class="line"><span>            _faces[3].Corners3D[3] = new Vector(Width, Height, 0);</span></span>
+<span class="line"><span>            _faces[3].Center = new Vector(Width, Height / 2, Depth / 2);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Top Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[4] = new Face { CubeSide = Face.Side.Top, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[4].Corners3D[0] = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>            _faces[4].Corners3D[1] = new Vector(0, 0, Depth);</span></span>
+<span class="line"><span>            _faces[4].Corners3D[2] = new Vector(Width, 0, Depth);</span></span>
+<span class="line"><span>            _faces[4].Corners3D[3] = new Vector(Width, 0, 0);</span></span>
+<span class="line"><span>            _faces[4].Center = new Vector(Width / 2, 0, Depth / 2);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Bottom Face --------------------------------------------</span></span>
+<span class="line"><span>            _faces[5] = new Face { CubeSide = Face.Side.Bottom, Corners3D = new Vector[4] };</span></span>
+<span class="line"><span>            _faces[5].Corners3D[0] = new Vector(0, Height, 0);</span></span>
+<span class="line"><span>            _faces[5].Corners3D[1] = new Vector(0, Height, Depth);</span></span>
+<span class="line"><span>            _faces[5].Corners3D[2] = new Vector(Width, Height, Depth);</span></span>
+<span class="line"><span>            _faces[5].Corners3D[3] = new Vector(Width, Height, 0);</span></span>
+<span class="line"><span>            _faces[5].Center = new Vector(Width / 2, Height, Depth / 2);</span></span>
+<span class="line"><span>            // -------------------------------------------------------</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //Calculates the 2D points of each face</span></span>
+<span class="line"><span>        private void Update2DPoints(Point drawOrigin)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            //Update the 2D points of all the faces</span></span>
+<span class="line"><span>            for (var i = 0; i &amp;lt; _faces.Length; i++)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                Update2DPoints(drawOrigin, i);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private void Update2DPoints(Point drawOrigin, int faceIndex)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            //Calculates the projected coordinates of the 3D points in a cube face</span></span>
+<span class="line"><span>            var point2D = new Point[4];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Convert 3D Points to 2D</span></span>
+<span class="line"><span>            for (var i = 0; i &amp;lt; point2D.Length; i++)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                var vec = _faces[faceIndex].Corners3D[i];</span></span>
+<span class="line"><span>                point2D[i] = Get2D(vec, drawOrigin);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Update face</span></span>
+<span class="line"><span>            _faces[faceIndex].Corners2D = point2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //Rotating methods, has to translate the cube to the rotation point (center), rotate, and translate back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private void RotateCubeX(float deltaX)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            foreach (var t in _faces)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                //Apply rotation</span></span>
+<span class="line"><span>                //------Rotate points</span></span>
+<span class="line"><span>                var point0 = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, _cubeOrigin, point0); //Move corner to origin</span></span>
+<span class="line"><span>                t.Corners3D = Math3D.RotateX(t.Corners3D, deltaX);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, point0, _cubeOrigin); //Move back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                //-------Rotate center</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, _cubeOrigin, point0);</span></span>
+<span class="line"><span>                t.Center = Math3D.RotateX(t.Center, deltaX);</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, point0, _cubeOrigin);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private void RotateCubeY(float deltaY)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            foreach (var t in _faces)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                //Apply rotation</span></span>
+<span class="line"><span>                //------Rotate points</span></span>
+<span class="line"><span>                var point0 = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, _cubeOrigin, point0); //Move corner to origin</span></span>
+<span class="line"><span>                t.Corners3D = Math3D.RotateY(t.Corners3D, deltaY);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, point0, _cubeOrigin); //Move back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                //-------Rotate center</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, _cubeOrigin, point0);</span></span>
+<span class="line"><span>                t.Center = Math3D.RotateY(t.Center, deltaY);</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, point0, _cubeOrigin);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private void RotateCubeZ(float deltaZ)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            foreach (var t in _faces)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                //Apply rotation</span></span>
+<span class="line"><span>                //------Rotate points</span></span>
+<span class="line"><span>                var point0 = new Vector(0, 0, 0);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, _cubeOrigin, point0); //Move corner to origin</span></span>
+<span class="line"><span>                t.Corners3D = Math3D.RotateZ(t.Corners3D, deltaZ);</span></span>
+<span class="line"><span>                t.Corners3D = Translate(t.Corners3D, point0, _cubeOrigin); //Move back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                //-------Rotate center</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, _cubeOrigin, point0);</span></span>
+<span class="line"><span>                t.Center = Math3D.RotateZ(t.Center, deltaZ);</span></span>
+<span class="line"><span>                t.Center = Translate(t.Center, point0, _cubeOrigin);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Rectangle DrawCube(Point drawOrigin)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            //Get the corresponding 2D</span></span>
+<span class="line"><span>            Update2DPoints(drawOrigin);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            //Get the bounds of the final bitmap</span></span>
+<span class="line"><span>            var bounds = GetDrawingBounds();</span></span>
+<span class="line"><span>            bounds.Width += drawOrigin.X;</span></span>
+<span class="line"><span>            bounds.Height += drawOrigin.Y;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            Array.Sort(_faces); //sort faces from closets to farthest</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            for (var i = _faces.Length - 1; i &amp;gt;= 0; i--) //draw faces from back to front</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                if (!_drawWires) continue;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                bounds.DrawLine(_faces[i].Corners2D[0], _faces[i].Corners2D[1]);</span></span>
+<span class="line"><span>                bounds.DrawLine(_faces[i].Corners2D[1], _faces[i].Corners2D[2]);</span></span>
+<span class="line"><span>                bounds.DrawLine(_faces[i].Corners2D[2], _faces[i].Corners2D[3]);</span></span>
+<span class="line"><span>                bounds.DrawLine(_faces[i].Corners2D[3], _faces[i].Corners2D[0]);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            return bounds;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        //Converts 3D points to 2D points</span></span>
+<span class="line"><span>        private Point Get2D(Vector vec, Point drawOrigin)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var point2D = Get2D(vec);</span></span>
+<span class="line"><span>            return new Point(point2D.X + drawOrigin.X, point2D.Y + drawOrigin.Y);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private Point Get2D(Vector vec)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            var returnPoint = new Point();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            var tempCam = new Camera { Position = { X = _cubeOrigin.X, Y = _cubeOrigin.Y, Z = _cubeOrigin.X / _cubeOrigin.X } };</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            var zValue = -vec.Z - tempCam.Position.Z;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            returnPoint.X = (tempCam.Position.X - vec.X) / zValue;</span></span>
+<span class="line"><span>            returnPoint.Y = (tempCam.Position.Y - vec.Y) / zValue;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            return returnPoint;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetFrontFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Front).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetBackFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Back).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetRightFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Right).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetLeftFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Left).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetTopFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Top).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        public Point[] GetBottomFace()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return GetFace(Face.Side.Bottom).Corners2D;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private Face GetFace(Face.Side side)</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            return _faces.FirstOrDefault(t =&amp;gt; t.CubeSide == side);</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        private Rectangle GetDrawingBounds()</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            //Find the farthest most points to calculate the size of the returning bitmap</span></span>
+<span class="line"><span>            var left = double.MaxValue;</span></span>
+<span class="line"><span>            var right = double.MinValue;</span></span>
+<span class="line"><span>            var top = double.MaxValue;</span></span>
+<span class="line"><span>            var bottom = double.MinValue;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            foreach (var t1 in _faces.SelectMany(t =&amp;gt; t.Corners2D))</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                if (t1.X &amp;lt; left)</span></span>
+<span class="line"><span>                    left = t1.X;</span></span>
+<span class="line"><span>                if (t1.X &amp;gt; right)</span></span>
+<span class="line"><span>                    right = t1.X;</span></span>
+<span class="line"><span>                if (t1.Y &amp;lt; top)</span></span>
+<span class="line"><span>                    top = t1.Y;</span></span>
+<span class="line"><span>                if (t1.Y &amp;gt; bottom)</span></span>
+<span class="line"><span>                    bottom = t1.Y;</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            return new Rectangle(Math.Round(right - left), Math.Round(bottom - top));</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        #region Nested type: Face</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        internal class Face : IComparable&amp;lt;Face&amp;gt;</span></span>
+<span class="line"><span>        {</span></span>
+<span class="line"><span>            #region Side enum</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            public enum Side</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                Front,</span></span>
+<span class="line"><span>                Back,</span></span>
+<span class="line"><span>                Left,</span></span>
+<span class="line"><span>                Right,</span></span>
+<span class="line"><span>                Top,</span></span>
+<span class="line"><span>                Bottom</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            #endregion</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            public Vector Center;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            public Point[] Corners2D;</span></span>
+<span class="line"><span>            public Vector[] Corners3D;</span></span>
+<span class="line"><span>            public Side CubeSide;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            #region IComparable&amp;lt;Face&amp;gt; Members</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            public int CompareTo(Face otherFace)</span></span>
+<span class="line"><span>            {</span></span>
+<span class="line"><span>                return (int)(Center.Z - otherFace.Center.Z); //In order of which is closest to the screen</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            #endregion</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        #endregion</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    #endregion</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>}</pre></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d/">https://sqlfromhell.wordpress.com/2011/08/08/query-from-hell-sql-server-spatial-data-clr-cube-3d/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

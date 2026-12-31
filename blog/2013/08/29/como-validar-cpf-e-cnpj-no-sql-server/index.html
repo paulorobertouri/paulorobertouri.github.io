@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Como validar CPF e CNPJ no SQL Server | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2013: Como validar CPF e CNPJ no SQL Server"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server/"><meta property="og:type" content="article"><meta property="og:title" content="Como validar CPF e CNPJ no SQL Server"><meta property="og:description" content="Arquivo histórico de 2013: Como validar CPF e CNPJ no SQL Server"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Como validar CPF e CNPJ no SQL Server"><meta name="twitter:description" content="Arquivo histórico de 2013: Como validar CPF e CNPJ no SQL Server"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Como validar CPF e CNPJ no SQL Server Markdown" href="https://paulorobertouri.github.io/blog/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Como validar CPF e CNPJ no SQL Server","headline":"Como validar CPF e CNPJ no SQL Server","description":"Arquivo histórico de 2013: Como validar CPF e CNPJ no SQL Server","url":"https://paulorobertouri.github.io/blog/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server/","inLanguage":"pt-BR","datePublished":"2013-08-29T22:26:19.000Z","dateModified":"2013-08-29T22:35:20.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2013</p><h1>Como validar CPF e CNPJ no SQL Server</h1><div class="article-meta"><time datetime="2013-08-29T22:26:19.000Z">Publicado em 29/08/2013</time><span>Funções SQL / Virtual PASS BR</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>E ai pessoas, revisando o <a href="https://sqlfromhell.wordpress.com/2009/11/19/validacao-de-cnpj-e-cpf/" title="FUNÇÕES: Validação de CNPJ e CPF com T-SQL">script de validação de CPF e CNPJ em T-SQL</a> que adaptei em 2009, encontrei algumas melhorias pra deixá-lo mais limpo, espero que gostem:</p>
+<pre class="brush: sql; notranslate">DECLARE @TEXTO VARCHAR(20) = '02.841.834/0001-55'
+<p>DECLARE @CPF_CNPJ VARCHAR(20) = ‘’</p>
+<p>;WITH SPLIT AS
+(
+SELECT 1 AS ID, SUBSTRING(@TEXTO, 1, 1) AS LETRA
+UNION ALL
+SELECT ID + 1, SUBSTRING(@TEXTO, ID + 1, 1)
+FROM SPLIT
+WHERE ID &lt; LEN(@TEXTO)
+)</p>
+<p>SELECT @CPF_CNPJ += LETRA
+FROM SPLIT
+WHERE LETRA LIKE ‘[0-9]’
+OPTION(MAXRECURSION 0)</p>
+<p>IF LEN(@CPF_CNPJ) NOT IN (11, 14)
+BEGIN
+SELECT ‘Inválido’
+RETURN
+END</p>
+<p>DECLARE
+@I INT,
+@J INT = 1,
+@N INT = LEN(@CPF_CNPJ),
+@DIGITO1 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ) - 1, 1),
+@DIGITO2 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ), 1),
+@TOTAL_TMP INT,
+@COEFICIENTE_TMP INT,
+@DIGITO_TMP INT,
+@VALOR_TMP INT,
+@VALOR1 INT,
+@VALOR2 INT</p>
+<p>WHILE @J &lt;= 2
+BEGIN
+SELECT
+@TOTAL_TMP = 0,
+@COEFICIENTE_TMP = 2,
+@I = @N + @J - 3</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>WHILE @I &amp;gt;= 0</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	SELECT</span></span>
+<span class="line"><span>		@DIGITO_TMP = SUBSTRING(@CPF_CNPJ, @I, 1),</span></span>
+<span class="line"><span>		@TOTAL_TMP += @DIGITO_TMP * @COEFICIENTE_TMP,</span></span>
+<span class="line"><span>		@COEFICIENTE_TMP = @COEFICIENTE_TMP + 1,</span></span>
+<span class="line"><span>		@I -= 1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	IF @COEFICIENTE_TMP &amp;gt; 9 AND @N = 14</span></span>
+<span class="line"><span>		SET @COEFICIENTE_TMP = 2</span></span>
+<span class="line"><span>END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>SET @VALOR_TMP = 11 - (@TOTAL_TMP % 11)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>IF (@VALOR_TMP &amp;gt;= 10)</span></span>
+<span class="line"><span>	SET @VALOR_TMP = 0</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>IF @J = 1</span></span>
+<span class="line"><span>	SET @VALOR1 = @VALOR_TMP</span></span>
+<span class="line"><span>ELSE</span></span>
+<span class="line"><span>	SET @VALOR2 = @VALOR_TMP</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>SET @J += 1</span></span></code></pre>
+<p>END</p>
+<p>SELECT
+CASE WHEN @VALOR1 = @DIGITO1 AND @VALOR2 = @DIGITO2
+THEN ‘Válido’
+ELSE ‘Inválido’
+END</pre></p>
+<p>E o script para criar uma função de validação de CPF e CNPJ:</p>
+<pre class="brush: sql; notranslate">CREATE FUNCTION [dbo].[UDF_ValidaCpfCnpj] (@TEXTO VARCHAR(20))
+RETURNS BIT
+AS 
+BEGIN 
+	DECLARE @CPF_CNPJ VARCHAR(20) = ''
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>;WITH SPLIT AS</span></span>
+<span class="line"><span>(</span></span>
+<span class="line"><span>	SELECT 1 AS ID, SUBSTRING(@TEXTO, 1, 1) AS LETRA</span></span>
+<span class="line"><span>	UNION ALL</span></span>
+<span class="line"><span>	SELECT ID + 1, SUBSTRING(@TEXTO, ID + 1, 1)</span></span>
+<span class="line"><span>	FROM SPLIT</span></span>
+<span class="line"><span>	WHERE ID &amp;lt; LEN(@TEXTO)</span></span>
+<span class="line"><span>)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>SELECT @CPF_CNPJ += LETRA</span></span>
+<span class="line"><span>FROM SPLIT</span></span>
+<span class="line"><span>WHERE LETRA LIKE '[0-9]'</span></span>
+<span class="line"><span>OPTION(MAXRECURSION 0)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>IF LEN(@CPF_CNPJ) NOT IN (11, 14)</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	RETURN 0</span></span>
+<span class="line"><span>END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>DECLARE</span></span>
+<span class="line"><span>	@I INT,</span></span>
+<span class="line"><span>	@J INT = 1,</span></span>
+<span class="line"><span>	@N INT = LEN(@CPF_CNPJ),</span></span>
+<span class="line"><span>	@DIGITO1 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ) - 1, 1),</span></span>
+<span class="line"><span>	@DIGITO2 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ), 1),</span></span>
+<span class="line"><span>	@TOTAL_TMP INT,</span></span>
+<span class="line"><span>	@COEFICIENTE_TMP INT,</span></span>
+<span class="line"><span>	@DIGITO_TMP INT,</span></span>
+<span class="line"><span>	@VALOR_TMP INT,</span></span>
+<span class="line"><span>	@VALOR1 INT,</span></span>
+<span class="line"><span>	@VALOR2 INT</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>WHILE @J &amp;lt;= 2</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	SELECT</span></span>
+<span class="line"><span>		@TOTAL_TMP = 0,</span></span>
+<span class="line"><span>		@COEFICIENTE_TMP = 2,</span></span>
+<span class="line"><span>		@I = @N + @J - 3</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	WHILE @I &amp;gt;= 0</span></span>
+<span class="line"><span>	BEGIN</span></span>
+<span class="line"><span>		SELECT</span></span>
+<span class="line"><span>			@DIGITO_TMP = SUBSTRING(@CPF_CNPJ, @I, 1),</span></span>
+<span class="line"><span>			@TOTAL_TMP += @DIGITO_TMP * @COEFICIENTE_TMP,</span></span>
+<span class="line"><span>			@COEFICIENTE_TMP = @COEFICIENTE_TMP + 1,</span></span>
+<span class="line"><span>			@I -= 1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>		IF @COEFICIENTE_TMP &amp;gt; 9 AND @N = 14</span></span>
+<span class="line"><span>			SET @COEFICIENTE_TMP = 2</span></span>
+<span class="line"><span>	END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	SET @VALOR_TMP = 11 - (@TOTAL_TMP % 11)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	IF (@VALOR_TMP &amp;gt;= 10)</span></span>
+<span class="line"><span>		SET @VALOR_TMP = 0</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	IF @J = 1</span></span>
+<span class="line"><span>		SET @VALOR1 = @VALOR_TMP</span></span>
+<span class="line"><span>	ELSE</span></span>
+<span class="line"><span>		SET @VALOR2 = @VALOR_TMP</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	SET @J += 1</span></span>
+<span class="line"><span>END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>RETURN</span></span>
+<span class="line"><span>	CASE WHEN @VALOR1 = @DIGITO1 AND @VALOR2 = @DIGITO2</span></span>
+<span class="line"><span>		THEN 1</span></span>
+<span class="line"><span>		ELSE 0</span></span>
+<span class="line"><span>	END</span></span></code></pre>
+<p>END<br>
+GO</p>
+<p>SELECT CASE
+WHEN [dbo].[UDF_ValidaCpfCnpj] (‘02.841.834/0001-55’) = 1
+THEN ‘Válido’
+ELSE ‘Inválido’
+END</pre></p>
+<p>E um segundo script para criar uma função de validação de CPF e CNPJ, considerando que o CPF ou CNPJ que a função vai receber nunca terá caracteres especiais ou mais/menos dígitos que um CPF ou CNPJ possui:</p>
+<pre class="brush: sql; notranslate">CREATE FUNCTION [dbo].[UDF_ValidaCpfCnpj] (@CPF_CNPJ VARCHAR(20))
+RETURNS BIT
+AS 
+BEGIN 
+	DECLARE
+		@I INT,
+		@J INT = 1,
+		@N INT = LEN(@CPF_CNPJ),
+		@DIGITO1 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ) - 1, 1),
+		@DIGITO2 INT = SUBSTRING(@CPF_CNPJ, LEN(@CPF_CNPJ), 1),
+		@TOTAL_TMP INT,
+		@COEFICIENTE_TMP INT,
+		@DIGITO_TMP INT,
+		@VALOR_TMP INT,
+		@VALOR1 INT,
+		@VALOR2 INT
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>WHILE @J &amp;lt;= 2</span></span>
+<span class="line"><span>BEGIN</span></span>
+<span class="line"><span>	SELECT</span></span>
+<span class="line"><span>		@TOTAL_TMP = 0,</span></span>
+<span class="line"><span>		@COEFICIENTE_TMP = 2,</span></span>
+<span class="line"><span>		@I = @N + @J - 3</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	WHILE @I &amp;gt;= 0</span></span>
+<span class="line"><span>	BEGIN</span></span>
+<span class="line"><span>		SELECT</span></span>
+<span class="line"><span>			@DIGITO_TMP = SUBSTRING(@CPF_CNPJ, @I, 1),</span></span>
+<span class="line"><span>			@TOTAL_TMP += @DIGITO_TMP * @COEFICIENTE_TMP,</span></span>
+<span class="line"><span>			@COEFICIENTE_TMP = @COEFICIENTE_TMP + 1,</span></span>
+<span class="line"><span>			@I -= 1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>		IF @COEFICIENTE_TMP &amp;gt; 9 AND @N = 14</span></span>
+<span class="line"><span>			SET @COEFICIENTE_TMP = 2</span></span>
+<span class="line"><span>	END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	SET @VALOR_TMP = 11 - (@TOTAL_TMP % 11)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	IF (@VALOR_TMP &amp;gt;= 10)</span></span>
+<span class="line"><span>		SET @VALOR_TMP = 0</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	IF @J = 1</span></span>
+<span class="line"><span>		SET @VALOR1 = @VALOR_TMP</span></span>
+<span class="line"><span>	ELSE</span></span>
+<span class="line"><span>		SET @VALOR2 = @VALOR_TMP</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	SET @J += 1</span></span>
+<span class="line"><span>END</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>RETURN</span></span>
+<span class="line"><span>	CASE WHEN @VALOR1 = @DIGITO1 AND @VALOR2 = @DIGITO2</span></span>
+<span class="line"><span>		THEN 1</span></span>
+<span class="line"><span>		ELSE 0</span></span>
+<span class="line"><span>	END</span></span></code></pre>
+<p>END<br>
+GO</p>
+<p>SELECT
+CASE WHEN [dbo].[UDF_ValidaCpfCnpj] (‘02841834000155’) = 1
+THEN ‘Válido’
+ELSE ‘Inválido’
+END</pre></p>
+<p>Quem tiver alguma dica ou sugestão pra melhorar este script, fique a vontade para deixar seu comentário.</p>
+<p><strong>Artigos relacionados:</strong></p>
+<p><a href="https://sqlfromhell.wordpress.com/2009/11/19/validacao-de-cnpj-e-cpf/">FUNÇÕES: Validação de CNPJ e CPF com T-SQL</a></p>
+<p><a href="https://sqlfromhell.wordpress.com/2009/11/18/somente-numeros-com-cte/">FUNÇÕES: Somente Números (com CTE)</a></p>
+<p><a href="https://sqlfromhell.wordpress.com/2009/11/17/somente-numeros-com-while/">FUNÇÕES: Somente Números (com WHILE)</a></p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server/">https://sqlfromhell.wordpress.com/2013/08/29/como-validar-cpf-e-cnpj-no-sql-server/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Excel: Agrupando Datas | SQL From Hell</title><meta name="description" content="Arquivo histórico de 2009: Excel: Agrupando Datas"><link rel="canonical" href="https://paulorobertouri.github.io/blog/2009/09/07/excel-agrupando-datas/"><meta property="og:type" content="article"><meta property="og:title" content="Excel: Agrupando Datas"><meta property="og:description" content="Arquivo histórico de 2009: Excel: Agrupando Datas"><meta property="og:url" content="https://paulorobertouri.github.io/blog/2009/09/07/excel-agrupando-datas/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Excel: Agrupando Datas"><meta name="twitter:description" content="Arquivo histórico de 2009: Excel: Agrupando Datas"><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Excel: Agrupando Datas Markdown" href="https://paulorobertouri.github.io/blog/2009/09/07/excel-agrupando-datas.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/archive/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/archive/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/archive/"><link rel="alternate" hreflang="zh-CN" href="https://paulorobertouri.github.io/blog/zh-cn/archive/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/pt-br/archive/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Excel: Agrupando Datas","headline":"Excel: Agrupando Datas","description":"Arquivo histórico de 2009: Excel: Agrupando Datas","url":"https://paulorobertouri.github.io/blog/2009/09/07/excel-agrupando-datas/","inLanguage":"pt-BR","datePublished":"2009-09-07T12:30:15.000Z","dateModified":"2010-06-26T17:00:27.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.DcT4H4pn.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/archive/">Arquivo</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/archive/" lang="en">English</a><a href="/blog/pt-br/archive/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/archive/" lang="es">Español</a><a href="/blog/fr/archive/" lang="fr">Français</a><a href="/blog/zh-cn/archive/" lang="zh-CN">简体中文</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Arquivo histórico / 2009</p><h1>Excel: Agrupando Datas</h1><div class="article-meta"><time datetime="2009-09-07T12:30:15.000Z">Publicado em 07/09/2009</time><span>Excel</span></div><blockquote>
+<p><strong>Arquivo histórico.</strong> Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.</p>
+</blockquote>
+<p>Pessoalmente considero o Excel a segunda melhor ferramentas para trabalhar com banco de dados (depois do conjunto de ferramentas do SQL Server – <a href="http://en.wikipedia.org/wiki/SQL_Server_Reporting_Services">SSRS</a>, SSAS, SSAS e Management Studio). O maior diferencial do Excel esta na facilidade de criar uma interface amigável e flexível para com o usuário final, uma atividade que é um pouco mais complexa com o Report Builder do SQL Server (SSRS).</p>
+<p>Neste meu primeiro tópico trabalhando com o Excel, estarei demonstrando a flexibilidade da ferramenta para tratar dados de data por meio de uma tabela dinâmica. Mesmo que para DBAs e para alguns desenvolvedores familiarizados com SQL esta tarefa seja muito fácil, nem se pode auxiliar usuário final trabalhar com os dados direto do banco de dados, desta forma ferramentas como Excel e Report Builder se fazem necessárias.</p>
+<p>Agrupar valores por Dia, Mês e Ano em SQL pode ser resolvido por queries simples como:</p>
+<div><code>SELECT YEAR(dataPla) AS Ano<br />
+, MONTH(dataPla) AS Mes<br />
+, DAY(dataPla) AS Dia<br />
+, SUM(valorPla) AS Total<br />
+FROM Planilha<br />
+GROUP BY YEAR(dataPla)<br />
+, MONTH(dataPla)<br />
+, DAY(dataPla)</code></div>
+<p>Ainda assim é um desafio ensinar o usuário final fazer suas próprias queries. Então vamos ao Excel! Tendo a massa de dados no Excel, que pode ser conseguida exportando os resultados de uma consulta SQL pelo Management Studio ou importada pelo próprio Excel ou gerada de alguma outra ferramenta, vamos analisar os dados.</p>
+<p>No exemplo, tenho uma coluna Data e outra de Valor, uma estrutura bem simples para ser utilizada como modelo para outras situações.</p>
+<p><img src="/blog/archive-media/9a376f937510d182157d.png" alt="" /></p>
+<p>Selecione algum campo de sua massa de dados, de preferência a primeira linha da primeira coluna.</p>
+<p><img src="/blog/archive-media/ee451dec3a440bfcd7b9.png" alt="" /></p>
+<p>Formate como uma tabela, utilizando a opção “Formatar como Tabela” do menu “Início”:</p>
+<p><img src="/blog/archive-media/62bd9d36acfb3d1d459f.png" alt="" /></p>
+<p>Informe a seleção e marque a opção “Minha tabela tem cabeçalhos” se for válida.</p>
+<p><img src="/blog/archive-media/33d555229944e6a82d3e.png" alt="" /></p>
+<p>Pronto, o primeiro passo resultará numa tabela onde estão identificadas as colunas e linhas (estas colunas permitem filtros e ordenação dos dados de forma simples).</p>
+<p><img src="/blog/archive-media/a8d30e268e63b4a62665.png" alt="" /></p>
+<p>Como segundo passo, no menu Design, selecione a opção “Resumir com Tabela Dinâmica”.</p>
+<p><img src="/blog/archive-media/ea0a7e9d2776d6fa08fc.png" alt="" /></p>
+<p>Defina a tabela ou intervalo a ser analisado.</p>
+<p><img src="/blog/archive-media/a0b0893672279ee1af35.png" alt="" /></p>
+<p>Após prosseguir, o segundo passo terá como resultado a estrutura para a manipulação da tabela dinâmica.</p>
+<p><img src="/blog/archive-media/b345de875b135c8424c7.png" alt="" /></p>
+<p>No terceiro passo, arraste o campo de data para a área “Rótulos de Linha” e o campo de valores para a área “Valores”, tendo o seguinte resultado.</p>
+<p><img src="/blog/archive-media/06b1cae8b2fe219dda70.png" alt="" /></p>
+<p>Selecione a coluna de “Rotulo de Linha” da tabela dinâmica e verifique se os tipos de dados são do tipo Data.</p>
+<p><img src="/blog/archive-media/bac1f93132e8738fb004.png" alt="" /></p>
+<p>Conforme o menu “Início”:</p>
+<p><img src="/blog/archive-media/2f061a641f9991a6f3a8.png" alt="" /></p>
+<p>Neste quarto passo, selecione no menu Opções, a opção “Agrupar Seleção”:</p>
+<p><img src="/blog/archive-media/06c640e0f1636ccc75e3.png" alt="" /></p>
+<p>Será exibida a seguinte janela, nela informe os agrupamentos que você deseja utilizar.</p>
+<p><img src="/blog/archive-media/112ce1e06cb84018ca79.png" alt="" /></p>
+<p>Pronto, o resultado deste tutorial é uma tabela dinâmica agrupando os valores por data (ano, trimestre, mês, dia).</p>
+<p><img src="/blog/archive-media/ccbb886d0c769e7c5674.png" alt="" /></p>
+<p>Espero que as informações deste post venham a auxiliar em futuras necessidades.</p>
+<p>Esqueci de um detalhe, para gerar os totais pelos grupos (ano, trimestre, mes), é possivel pela opção “Mostrar Todos os Subtotais no Início do Grupo” no menu “Design\Subtotais”.</p>
+<p><img src="/blog/archive-media/c78d2aea654e72ca6ef7.png" alt="" /> </p>
+<p>E o resultado será a soma dos valores por Mês, Trimestre e Ano!</p>
+<p><img src="/blog/archive-media/c5f4676edf5d17ed92af.png" alt="" /></p>
+<p>Se quiserem saber mais informações sobre trabalhar com Excel para tratamento de dados, me deixo à disposição a desenvolver novos temas que forem sugeridos e esclarecer dúvidas sobre este e outros assuntos.</p>
+<p>Agradecimentos a <strong>Ísis Sayuri</strong> pelo desafio que me motivou a escrever este post.</p>
+<section class="section"><h2>Fontes originais</h2><ul><li><a href="https://sqlfromhell.wordpress.com/2009/09/07/excel-agrupando-datas/">https://sqlfromhell.wordpress.com/2009/09/07/excel-agrupando-datas/</a></li></ul></section></article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

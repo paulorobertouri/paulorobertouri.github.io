@@ -1,0 +1,25 @@
+# SQL From Hell
+
+> Practical engineering field notes on data, software, AI, cloud, security, architecture, and production incidents.
+
+## Languages
+
+- English: https://paulorobertouri.github.io/blog/en/
+- Brazilian Portuguese: https://paulorobertouri.github.io/blog/pt-br/
+- Spanish: https://paulorobertouri.github.io/blog/es/
+- French: https://paulorobertouri.github.io/blog/fr/
+- Simplified Chinese: https://paulorobertouri.github.io/blog/zh-cn/
+
+## Main collections
+
+- Current articles: https://paulorobertouri.github.io/blog/en/articles/
+- Historical archive: https://paulorobertouri.github.io/blog/pt-br/archive/
+- Author and editorial policy: https://paulorobertouri.github.io/blog/en/about/
+
+## Machine-readable formats
+
+- Sitemap: https://paulorobertouri.github.io/blog/sitemap-index.xml
+- RSS: https://paulorobertouri.github.io/blog/en/rss.xml
+- Search index: https://paulorobertouri.github.io/blog/search.json
+
+Historical articles are explicitly labeled and may describe deprecated technology. Prefer current articles for implementation decisions.

@@ -1,0 +1,8 @@
+> **Arquivo histórico.** Este conteúdo foi preservado a partir do site original e pode conter referências, APIs ou recomendações desatualizadas.
+
+<p><img loading="lazy" data-attachment-id="3802" data-permalink="https://sqlfromhell.wordpress.com/2012/01/03/sql-server-instalacao/micoleaosqlserver/" data-orig-file="/blog/archive-media/a132a414bea94f445fbe.gif" data-orig-size="500,100" data-image-title="MicoLeaoSqlServer" data-image-description data-image-caption data-large-file="/blog/archive-media/a132a414bea94f445fbe.gif" title="Seja consciente, a cada instalação em Português do Windows Server ou SQL Server, morre um mico leão dourado..." src="/blog/archive-media/5d65e313b3668d3232ad.gif" alt="Seja consciente, a cada instalação em Português do Windows Server ou SQL Server, morre um mico leão dourado... Então pensem no bem das futuras gerações, instalem o Windows Server e o SQL Server em Inglês." width="500" height="100" srcset="/blog/archive-media/a132a414bea94f445fbe.gif 500w, /blog/archive-media/a132a414bea94f445fbe.gif 150w, /blog/archive-media/a132a414bea94f445fbe.gif 300w" sizes="auto, (max-width: 500px) 100vw, 500px" /></p>
+<p><em>Seja consciente, a cada instalação em Português do Windows Server ou SQL Server,<br />
+morre um mico leão dourado…</em></p>
+<p><em>Então pensem no bem das futuras gerações, instalem o Windows Server<br />
+e o SQL Server em Inglês.</em></p>
+<p>Agradecimentos ao <a href="http://twitter.com/magalhaesv" target="_blank" rel="noopener noreferrer">@magalhaesv</a> pela frase que deu origem a esta campanha.</p>
