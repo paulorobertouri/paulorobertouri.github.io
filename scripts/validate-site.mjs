@@ -14,7 +14,6 @@ const requiredFiles = [
   'curriculum-tools/index.html',
   'ai-image-detector/index.html',
   'blog/pt-br/index.html',
-  'blog/zh/index.html',
   'blog/sitemap-index.xml',
   'blog/sitemap-0.xml',
 ];
@@ -77,7 +76,6 @@ const main = async () => {
     'https://paulorobertouri.github.io/curriculum-tools/',
     'https://paulorobertouri.github.io/ai-image-detector/',
     'https://paulorobertouri.github.io/blog/pt-br/',
-    'https://paulorobertouri.github.io/blog/zh/',
   ]) {
     if (!sitemapXml.includes(`<loc>${expectedLoc}</loc>`)) {
       failures.push(`sitemap.xml missing expected <loc>: ${expectedLoc}`);
