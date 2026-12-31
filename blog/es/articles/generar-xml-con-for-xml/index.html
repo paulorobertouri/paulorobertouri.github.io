@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Generar XML con FOR XML en SQL Server | SQL From Hell</title><meta name="description" content="Genera XML con RAW, AUTO, EXPLICIT y PATH, incluidos null, binarios, esquemas y jerarquías probadas con Docker."><link rel="canonical" href="https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/"><meta property="og:type" content="article"><meta property="og:title" content="Generar XML con FOR XML en SQL Server"><meta property="og:description" content="Genera XML con RAW, AUTO, EXPLICIT y PATH, incluidos null, binarios, esquemas y jerarquías probadas con Docker."><meta property="og:url" content="https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Generar XML con FOR XML en SQL Server"><meta name="twitter:description" content="Genera XML con RAW, AUTO, EXPLICIT y PATH, incluidos null, binarios, esquemas y jerarquías probadas con Docker."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/es/rss.xml"><link rel="alternate" type="text/markdown" title="Generar XML con FOR XML en SQL Server Markdown" href="https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/gerando-xml-com-for-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/generer-du-xml-avec-for-xml/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Generar XML con FOR XML en SQL Server","headline":"Generar XML con FOR XML en SQL Server","description":"Genera XML con RAW, AUTO, EXPLICIT y PATH, incluidos null, binarios, esquemas y jerarquías probadas con Docker.","url":"https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/","inLanguage":"es","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Saltar al contenido</a><header class="site-header"><a href="/blog/es/" class="brand" aria-label="Página de inicio de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegación principal"><a href="/blog/es/">Inicio</a><a href="/blog/es/about/">Acerca de</a><details class="language-switcher"><summary><span>ES</span><span class="sr-only">Seleccionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en">English</a><a href="/blog/pt-br/articles/gerando-xml-com-for-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/generar-xml-con-for-xml/" lang="es" aria-current="page">Español</a><a href="/blog/fr/articles/generer-du-xml-avec-for-xml/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermedio</p><h1>Generar XML con FOR XML en SQL Server</h1><p class="hero-copy">Genera XML con RAW, AUTO, EXPLICIT y PATH, incluidos null, binarios, esquemas y jerarquías probadas con Docker.</p><p>Un conjunto de filas puede ser una entrada interna útil, pero muchas integraciones necesitan atributos, elementos, jerarquías y un contrato XML estable. SQL Server permite producir ese formato directamente con <code>FOR XML</code>.</p>
+<p>El laboratorio actualiza los antiguos artículos sobre RAW, AUTO, EXPLICIT y PATH con SQL Server 2022. Crea datos deterministas, genera los formatos y verifica null, binarios, XML tipo, joins y limpieza.</p>
+<h2>Ejecuta la demostración</h2>
+<pre><code>npm run lab:test -- forxml
+</code></pre>
+<p>Las etapas están en <code>labs/sqlserver/topics/forxml</code>: setup, preparación, aserciones, demostración de modos, EXPLICIT y cleanup.</p>
+<h2>RAW</h2>
+<p>RAW crea un elemento por fila:</p>
+<pre><code>SELECT ProductId AS '@id', ProductName, CategoryId
+FROM dbo.ForXmlProduct
+FOR XML RAW('Product'), ROOT('Products'), TYPE;
+</code></pre>
+<p>Es predecible y útil para listas simples. <code>ELEMENTS</code> convierte valores en nodos, <code>ELEMENTS ABSENT</code> omite null y <code>ELEMENTS XSINIL</code> representa null explícitamente.</p>
+<h2>AUTO</h2>
+<p>AUTO infiere la jerarquía a partir de las tablas y joins:</p>
+<pre><code>SELECT C.CategoryName AS '@name', P.ProductName AS 'Product'
+FROM dbo.ForXmlCategory C
+JOIN dbo.ForXmlProduct P ON P.CategoryId = C.CategoryId
+FOR XML AUTO, ROOT('Catalog'), TYPE;
+</code></pre>
+<p>Es cómodo para modelos simples, pero no debe ser la única solución para contratos externos de estructura fija.</p>
+<h2>PATH</h2>
+<p>PATH relaciona aliases con rutas XML:</p>
+<pre><code>SELECT
+    P.ProductId AS '@id',
+    P.ProductName AS 'Name/text()',
+    C.CategoryName AS 'Category/text()'
+FROM dbo.ForXmlProduct P
+JOIN dbo.ForXmlCategory C ON C.CategoryId = P.CategoryId
+FOR XML PATH('Product'), ROOT('Products'), TYPE;
+</code></pre>
+<p><code>@</code> crea atributos y barras crean elementos anidados. PATH combina control, legibilidad y composición con subconsultas.</p>
+<h2>EXPLICIT</h2>
+<p>EXPLICIT permite definir manualmente etiquetas y padres. Es verboso, pero ofrece control total sobre estructuras excepcionales:</p>
+<pre><code>SELECT 1 AS Tag, NULL AS Parent,
+       C.CategoryId AS [Category!1!Id],
+       C.CategoryName AS [Category!1!Name]
+FROM dbo.ForXmlCategory C
+FOR XML EXPLICIT, ROOT('Catalog');
+</code></pre>
+<p>Para contratos nuevos, PATH suele ser más fácil de mantener.</p>
+<h2>Null y binarios</h2>
+<p><code>ELEMENTS XSINIL</code> conserva una representación nil. <code>BINARY BASE64</code> convierte binarios en texto dentro del XML:</p>
+<pre><code>SELECT ProductId, Thumbnail
+FROM dbo.ForXmlProduct
+WHERE Thumbnail IS NOT NULL
+FOR XML RAW('Product'), BINARY BASE64, TYPE;
+</code></pre>
+<p>Base64 aumenta el tamaño del payload. Para imágenes grandes, una URL o almacenamiento blob puede ser más adecuado.</p>
+<h2>XML Schema y HTML</h2>
+<p><code>XMLSCHEMA('Namespace')</code> añade una descripción XSD. Para una API estable, usa un schema versionado y revisado fuera del banco.</p>
+<p>PATH también crea tablas HTML separando cada TD. Asegura que dos columnas no se concatenen usando elementos separados o una subconsulta XML tipada.</p>
+<p>El laboratorio verifica RAW, AUTO, PATH, absent, XSINIL y base64. Limpia el entorno con <code>npm run lab:down</code>.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Datos, código, arquitectura y evidencia de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa del sitio</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

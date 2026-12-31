@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Service Broker : monologue, dialogue, activation et messages XML | SQL From Hell</title><meta name="description" content="Exécutez un laboratoire complet avec contrats XML, files, dialogues, procédures d’activation, traitement asynchrone et nettoyage."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker/"><meta property="og:type" content="article"><meta property="og:title" content="Service Broker : monologue, dialogue, activation et messages XML"><meta property="og:description" content="Exécutez un laboratoire complet avec contrats XML, files, dialogues, procédures d’activation, traitement asynchrone et nettoyage."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Service Broker : monologue, dialogue, activation et messages XML"><meta name="twitter:description" content="Exécutez un laboratoire complet avec contrats XML, files, dialogues, procédures d’activation, traitement asynchrone et nettoyage."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Service Broker : monologue, dialogue, activation et messages XML Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/monologo-de-service-broker-en-docker/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Service Broker : monologue, dialogue, activation et messages XML","headline":"Service Broker : monologue, dialogue, activation et messages XML","description":"Exécutez un laboratoire complet avec contrats XML, files, dialogues, procédures d’activation, traitement asynchrone et nettoyage.","url":"https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker/","inLanguage":"fr","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><a href="/blog/fr/">Accueil</a><a href="/blog/fr/about/">À propos</a><details class="language-switcher"><summary><span>FR</span><span class="sr-only">Sélectionner la langue</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/service-broker-monologue-in-docker/" lang="en">English</a><a href="/blog/pt-br/articles/monologo-do-service-broker-no-docker/" lang="pt-BR">Português</a><a href="/blog/es/articles/monologo-de-service-broker-en-docker/" lang="es">Español</a><a href="/blog/fr/articles/monologue-service-broker-dans-docker/" lang="fr" aria-current="page">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avancé</p><h1>Service Broker : monologue, dialogue, activation et messages XML</h1><p class="hero-copy">Exécutez un laboratoire complet avec contrats XML, files, dialogues, procédures d’activation, traitement asynchrone et nettoyage.</p><p>Service Broker fournit une messagerie asynchrone intégrée à SQL Server. Elle combine files, conversations, contrats, types XML ou binaires, activation et traitement transactionnel.</p>
+<p>Elle ne remplace pas automatiquement Kafka ou RabbitMQ. Elle est particulièrement utile lorsque le message appartient à SQL Server et que son traitement participe aux opérations locales. Le laboratoire reprend le monologue, les dialogues, les permissions et l’activation des anciennes séries.</p>
+<h2>Exécuter le laboratoire</h2>
+<pre><code>npm run lab:test -- service-broker
+</code></pre>
+<p>Les étapes sont dans <code>labs/sqlserver/topics/service-broker</code> : configuration, activation, affirmation, démonstration et nettoyage.</p>
+<h2>Objets principaux</h2>
+<p>Le type de message valide le XML, le contrat définit les directions autorisées, la file conserve les messages et le service associe la file au contrat :</p>
+<pre><code>CREATE MESSAGE TYPE SqlFromHellRequest VALIDATION = WELL_FORMED_XML;
+CREATE CONTRACT SqlFromHellContract
+(SqlFromHellRequest SENT BY INITIATOR);
+CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+</code></pre>
+<h2>Monologue et dialogue</h2>
+<p>Le monologue utilise le même service comme origine et destination :</p>
+<pre><code>BEGIN DIALOG CONVERSATION @Conversation
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract;
+
+SEND ON CONVERSATION @Conversation
+MESSAGE TYPE SqlFromHellRequest(N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+</code></pre>
+<p>Un dialogue réel peut séparer bases ou services. Les contrats et types doivent être compatibles. Les configurations inter-bases peuvent exiger routes, certificats, permissions limitées et parfois TRUSTWORTHY. Le laboratoire reste dans une base afin de démontrer le cycle sans élargir inutilement les droits.</p>
+<h2>Activation</h2>
+<pre><code>ALTER QUEUE dbo.SqlFromHellQueue
+WITH ACTIVATION
+(
+    STATUS = ON,
+    PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
+    MAX_QUEUE_READERS = 1,
+    EXECUTE AS OWNER
+);
+</code></pre>
+<p>La procédure reçoit XML, extrait OrderId et écrit une ligne de résultat. Le SEND ne garantit pas une exécution immédiate. L’activation doit gérer les lectures vides, erreurs, replays, conversations invalides et messages poisons.</p>
+<h2>Recevoir et fermer</h2>
+<pre><code>DECLARE @Message xml;
+DECLARE @Handle uniqueidentifier;
+RECEIVE TOP(1)
+    @Message = CAST(message_body AS xml),
+    @Handle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+</code></pre>
+<p>Fermez la conversation après traitement réussi. Si le message et l’effet métier doivent être cohérents, utilisez une transaction.</p>
+<h2>Exploitation</h2>
+<p>Surveillez Service Broker activé, readers, état des files, transmission_queue, conversations ouvertes et âge des messages. La livraison intégrée aux transactions ne remplace pas l’idempotence applicative.</p>
+<p>Nettoyez avec <code>npm run lab:down</code>.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves de terrain.</p><div><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

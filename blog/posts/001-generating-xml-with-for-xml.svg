@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">FOR XML output shapes</title>
+  <desc id="description">A SQL result set flows through RAW, AUTO, PATH, and EXPLICIT modes into XML documents.</desc>
+  <rect width="1200" height="675" fill="#171915"/>
+  <g fill="#e9eddf" font-family="system-ui,sans-serif">
+    <text x="70" y="95" font-size="44" font-weight="700">FOR XML</text>
+    <text x="70" y="145" font-size="24" fill="#aab29b">SQL rows become a controlled XML contract</text>
+  </g>
+  <rect x="70" y="220" width="250" height="220" rx="18" fill="#2a3024" stroke="#aab29b"/>
+  <text x="195" y="285" text-anchor="middle" fill="#e9eddf" font-family="monospace" font-size="28">RESULT SET</text>
+  <text x="195" y="340" text-anchor="middle" fill="#aab29b" font-family="monospace" font-size="20">rows + columns</text>
+  <g fill="#e9eddf" font-family="monospace" font-size="24">
+    <text x="390" y="275">RAW</text><text x="390" y="325">AUTO</text>
+    <text x="390" y="375">PATH</text><text x="390" y="425">EXPLICIT</text>
+  </g>
+  <path d="M320 330H370M520 330H760" stroke="#b8ef7d" stroke-width="6"/>
+  <rect x="760" y="220" width="370" height="220" rx="18" fill="#e9eddf"/>
+  <text x="945" y="285" text-anchor="middle" fill="#171915" font-family="monospace" font-size="30">&lt;Product&gt;</text>
+  <text x="945" y="340" text-anchor="middle" fill="#171915" font-family="monospace" font-size="22">&lt;Name&gt;Bike Rack&lt;/Name&gt;</text>
+  <text x="945" y="390" text-anchor="middle" fill="#171915" font-family="monospace" font-size="22">&lt;/Product&gt;</text>
+</svg>

@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Generating XML with FOR XML in SQL Server | SQL From Hell</title><meta name="description" content="Generate deterministic XML with RAW, AUTO, EXPLICIT, and PATH modes, including null, binary, schema, and hierarchy examples that run in Docker."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:type" content="article"><meta property="og:title" content="Generating XML with FOR XML in SQL Server"><meta property="og:description" content="Generate deterministic XML with RAW, AUTO, EXPLICIT, and PATH modes, including null, binary, schema, and hierarchy examples that run in Docker."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Generating XML with FOR XML in SQL Server"><meta name="twitter:description" content="Generate deterministic XML with RAW, AUTO, EXPLICIT, and PATH modes, including null, binary, schema, and hierarchy examples that run in Docker."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Generating XML with FOR XML in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/gerando-xml-com-for-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/generer-du-xml-avec-for-xml/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Generating XML with FOR XML in SQL Server","headline":"Generating XML with FOR XML in SQL Server","description":"Generate deterministic XML with RAW, AUTO, EXPLICIT, and PATH modes, including null, binary, schema, and hierarchy examples that run in Docker.","url":"https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><a href="/blog/en/">Home</a><a href="/blog/en/about/">About</a><details class="language-switcher"><summary><span>EN</span><span class="sr-only">Select language</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/gerando-xml-com-for-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/generar-xml-con-for-xml/" lang="es">Español</a><a href="/blog/fr/articles/generer-du-xml-avec-for-xml/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate</p><h1>Generating XML with FOR XML in SQL Server</h1><p class="hero-copy">Generate deterministic XML with RAW, AUTO, EXPLICIT, and PATH modes, including null, binary, schema, and hierarchy examples that run in Docker.</p><p><img src="/blog/posts/001-generating-xml-with-for-xml.svg" alt="FOR XML output shapes" /></p>
+<p>A SQL result set is convenient for application code, but it is not always the right wire format. Interfaces such as legacy SOAP messages, stored integration contracts, queue payloads, HTML fragments, XML exports, and Service Broker messages often need a hierarchy with controlled element names and attributes. SQL Server's <code>FOR XML</code> clause produces that shape directly from T-SQL.</p>
+<p>The old SQL From Hell series treated <code>FOR XML</code> as an art: one query could create a basic row set, a nested category hierarchy, an HTML table, a binary-safe document, or an XML Schema. The modern lab preserves that range without relying on screenshots or a hypothetical database. It starts a SQL Server 2022 container, builds deterministic tables, executes every shape, and asserts the result.</p>
+<h2>Run the complete demo</h2>
+<pre><code>npm run post:forxml -- test
+</code></pre>
+<p>The complete stages are stored under <code>labs/posts/forxml/demo/sql/</code>:</p>
+<ol>
+<li><code>001-generating-xml-with-for-xml-setup.sql</code> creates categories and products.</li>
+<li><code>002-generating-xml-with-for-xml-arrange.sql</code> generates RAW, AUTO, and PATH representations.</li>
+<li><code>003-generating-xml-with-for-xml-assert.sql</code> verifies null and binary behavior.</li>
+<li><code>004-generating-xml-with-for-xml-demo-modes.sql</code> prints the three principal XML shapes.</li>
+<li><code>005-generating-xml-with-for-xml-demo-explicit.sql</code> demonstrates manually controlled EXPLICIT hierarchy.</li>
+<li><code>009-generating-xml-with-for-xml-drop.sql</code> records the pass and removes demo objects.</li>
+</ol>
+<p>Run <code>009-generating-xml-with-for-xml-drop.sql</code> only after you have finished using the demonstrated tables. The normal lab runner removes the Docker volume when <code>npm run post:forxml -- down</code> is used.</p>
+<h2>The lab data</h2>
+<p>The setup creates one category table and one product table. Products belong to Accessories or Clothing and include a nullable middle name and a thumbnail binary value:</p>
+<pre><code>CREATE TABLE dbo.ForXmlProduct
+(
+    ProductId int NOT NULL CONSTRAINT PK_ForXmlProduct PRIMARY KEY,
+    CategoryId int NOT NULL,
+    ProductName nvarchar(50) NOT NULL,
+    MiddleName nvarchar(20) NULL,
+    Thumbnail varbinary(max) NULL,
+    CONSTRAINT FK_ForXmlProduct_Category FOREIGN KEY (CategoryId)
+        REFERENCES dbo.ForXmlCategory(CategoryId)
+);
+</code></pre>
+<p>This deliberately covers the cases that make XML generation more than an attribute shortcut: hierarchy, nulls, binary data, and explicit element paths.</p>
+<h2>RAW: one XML element per row</h2>
+<p><code>FOR XML RAW</code> produces one element for each result row. The default element name is <code>row</code>, but a name can be supplied:</p>
+<pre><code>SELECT ProductId AS '@id', ProductName, CategoryId
+FROM dbo.ForXmlProduct
+FOR XML RAW('Product'), ROOT('Products'), TYPE;
+</code></pre>
+<p>A representative fragment is:</p>
+<pre><code>&lt;Products&gt;
+  &lt;Product id="1" ProductName="Bike Rack" CategoryId="1" /&gt;
+  &lt;Product id="2" ProductName="Bike Stand" CategoryId="1" /&gt;
+&lt;/Products&gt;
+</code></pre>
+<p>RAW is useful when consumers expect a simple list of uniformly shaped records. It is predictable, but it gives the query author little control over deeply nested structures. <code>ELEMENTS</code> moves non-aliased values into child elements, and <code>ELEMENTS ABSENT</code> omits null values entirely.</p>
+<h2>AUTO: hierarchy inferred by table joins</h2>
+<p><code>FOR XML AUTO</code> infers nesting from the order and shape of joined tables:</p>
+<pre><code>SELECT C.CategoryName AS '@name', P.ProductName AS 'Product'
+FROM dbo.ForXmlCategory C
+JOIN dbo.ForXmlProduct P ON P.CategoryId = C.CategoryId
+FOR XML AUTO, ROOT('Catalog'), TYPE;
+</code></pre>
+<p>The result is organized around category nodes. If the join order changes, the generated hierarchy can change too. That is convenient for a simple table-model export, but it makes AUTO less suitable for contracts that require exact ordering independent of query plan choices.</p>
+<p>Use table aliases and explicit column aliases to make the result readable. If the XML contract is externally standardized, prefer PATH or EXPLICIT because they describe the shape without relying on join heuristic behavior.</p>
+<h2>PATH: the flexible, readable modern default</h2>
+<p><code>FOR XML PATH</code> maps column aliases to element paths. <code>@</code> declares an attribute, <code>/text()</code> declares text, and nested paths create child elements:</p>
+<pre><code>SELECT
+    P.ProductId AS '@id',
+    P.ProductName AS 'Name/text()',
+    C.CategoryName AS 'Category/text()'
+FROM dbo.ForXmlProduct P
+JOIN dbo.ForXmlCategory C ON C.CategoryId = P.CategoryId
+FOR XML PATH('Product'), ROOT('Products'), TYPE;
+</code></pre>
+<p>The result is:</p>
+<pre><code>&lt;Products&gt;
+  &lt;Product id="1"&gt;
+    &lt;Name&gt;Bike Rack&lt;/Name&gt;
+    &lt;Category&gt;Accessories&lt;/Category&gt;
+  &lt;/Product&gt;
+&lt;/Products&gt;
+</code></pre>
+<p>PATH is the most practical mode for modern T-SQL. It is easier to review than EXPLICIT, more controlled than AUTO, and can create attributes, elements, comments, wrappers, and mixed text structures. It can also be composed from subqueries and correlated expressions.</p>
+<h2>EXPLICIT: total control for unusual contracts</h2>
+<p><code>FOR XML EXPLICIT</code> requires a Tag and Parent rowset plus mapped element names. It is verbose, but it has no hidden heuristic about nesting:</p>
+<pre><code>SELECT
+    1 AS Tag,
+    NULL AS Parent,
+    C.CategoryId AS [Category!1!Id],
+    C.CategoryName AS [Category!1!Name],
+    NULL AS [Product!2!Id],
+    NULL AS [Product!2!Name]
+FROM dbo.ForXmlCategory C
+UNION ALL
+SELECT
+    2,
+    1,
+    C.CategoryId,
+    NULL,
+    P.ProductId,
+    P.ProductName
+FROM dbo.ForXmlCategory C
+JOIN dbo.ForXmlProduct P ON P.CategoryId = C.CategoryId
+ORDER BY [Category!1!Id], [Product!2!Id]
+FOR XML EXPLICIT, ROOT('Catalog');
+</code></pre>
+<p>Use EXPLICIT when a legacy consumer has unusual mixed-content or inheritance rules that cannot be expressed clearly in PATH. In most new work, nested PATH queries are easier to maintain.</p>
+<h2>Null values and binary values</h2>
+<p>By default, element output from <code>ELEMENTS</code> omits null nodes. <code>ELEMENTS ABSENT</code> makes that behavior explicit. <code>ELEMENTS XSINIL</code> adds namespace-qualified nil elements so the schema can distinguish an absent node from a node whose value is null:</p>
+<pre><code>SELECT ProductName, MiddleName
+FROM dbo.ForXmlProduct
+WHERE ProductId = 1
+FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE;
+</code></pre>
+<p>Binary values need explicit handling. RAW and EXPLICIT do not address binary column values as URLs; use <code>BINARY BASE64</code> when the XML payload should embed the bytes:</p>
+<pre><code>SELECT ProductId, Thumbnail
+FROM dbo.ForXmlProduct
+WHERE Thumbnail IS NOT NULL
+FOR XML RAW('Product'), BINARY BASE64, TYPE;
+</code></pre>
+<p>For binary image or document payloads, ask whether XML is the right transport. Base64 expands payload size and separates the consumer from the original binary content. A storage API or blob URL may be simpler and cheaper.</p>
+<h2>XML Schema output</h2>
+<p><code>FOR XML RAW(...), XMLSCHEMA('TargetNamespace')</code> returns an XSD description with the XML result. It is useful when a consumer needs to validate the shape and SQL types. <code>XMLDATA</code> is older and less suitable for modern contract work.</p>
+<p>In integrations, prefer a versioned schema that is stored and reviewed outside the database over generating a runtime schema for every response. Generate XML Schema from a data contract when available, then test that SQL output remains valid against it.</p>
+<h2>HTML table example</h2>
+<p>The old archive demonstrated repeated cells in an HTML table. With PATH, separate each <code>&lt;TD&gt;</code> explicitly:</p>
+<pre><code>SELECT
+    P.ProductName AS [TD],
+    NULL AS [text()],
+    C.CategoryName AS [TD]
+FROM dbo.ForXmlProduct P
+JOIN dbo.ForXmlCategory C ON C.CategoryId = P.CategoryId
+FOR XML PATH('TR'), ROOT('TABLE'), TYPE;
+</code></pre>
+<p>The empty <code>text()</code> column can prevent adjacent values from being concatenated. When stronger control is needed, a subquery can return a typed XML fragment for each cell:</p>
+<pre><code>(SELECT P.ProductName AS [text()] FOR XML PATH('TD'), TYPE)
+</code></pre>
+<h2>TYPE, output control, and validation</h2>
+<p>Always use <code>TYPE</code> when XML is consumed inside another T-SQL expression or assigned to an XML variable. It keeps an XML type instead of an encoded string and supports <code>.query()</code>, <code>.value()</code>, and <code>.exist()</code>.</p>
+<p>The lab's 003 assertion verifies that ELEMENTS ABSENT removes the null node, ELEMENTS XSINIL retains a nullable representation, and BINARY BASE64 produces a Thumbnail value. It is a deliberately small contract: it catches regressions in the shape without turning SQL output into a screenshot comparison.</p>
+<h2>Cleanup</h2>
+<p>Stop and remove the lab with:</p>
+<pre><code>npm run post:forxml -- down
+</code></pre>
+<p>The test scripts are designed for repeatable runs. Setup drops demo objects in dependency-safe order, arrangement creates the representations, assertions fail on missing behavior, demonstrations print the result, and 009 removes the tables and records the pass.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Data, code, architecture, and field evidence.</p><div><a href="/blog/llms.txt">AI index</a><a href="/blog/sitemap-index.xml">Sitemap</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>
