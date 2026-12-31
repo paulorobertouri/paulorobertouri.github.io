@@ -1,6 +1,6 @@
 # paulorobertouri.github.io
 
-Personal portfolio and live browser tools host for Paulo R. Pereira Jr.
+Personal portfolio and live browser tools host for Paulo R. Pereira Jr., Senior Full Stack Developer and AI Software Engineer.
 
 ## Local Preview & Validation
 
