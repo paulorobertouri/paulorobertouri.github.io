@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Consultar y modificar XML con XQuery en SQL Server | SQL From Hell</title><meta name="description" content="Lee XML con query, value, exist y nodes y luego modifica valores y estructuras con modify en un laboratorio Docker repetible."><link rel="canonical" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Consultar y modificar XML con XQuery en SQL Server"><meta property="og:description" content="Lee XML con query, value, exist y nodes y luego modifica valores y estructuras con modify en un laboratorio Docker repetible."><meta property="og:url" content="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Consultar y modificar XML con XQuery en SQL Server"><meta name="twitter:description" content="Lee XML con query, value, exist y nodes y luego modifica valores y estructuras con modify en un laboratorio Docker repetible."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/es/rss.xml"><link rel="alternate" type="text/markdown" title="Consultar y modificar XML con XQuery en SQL Server Markdown" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Consultar y modificar XML con XQuery en SQL Server","headline":"Consultar y modificar XML con XQuery en SQL Server","description":"Lee XML con query, value, exist y nodes y luego modifica valores y estructuras con modify en un laboratorio Docker repetible.","url":"https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/","inLanguage":"es","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Saltar al contenido</a><header class="site-header"><a href="/blog/es/" class="brand" aria-label="Página de inicio de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegación principal"><a href="/blog/es/">Inicio</a><a href="/blog/es/about/">Acerca de</a><details class="language-switcher"><summary><span>ES</span><span class="sr-only">Seleccionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en">English</a><a href="/blog/pt-br/articles/consultando-xml-com-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/consultar-xml-con-xquery/" lang="es" aria-current="page">Español</a><a href="/blog/fr/articles/interroger-du-xml-avec-xquery/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermedio</p><h1>Consultar y modificar XML con XQuery en SQL Server</h1><p class="hero-copy">Lee XML con query, value, exist y nodes y luego modifica valores y estructuras con modify en un laboratorio Docker repetible.</p><p>El tipo <code>xml</code> de SQL Server permite procesar documentos dentro de la base de datos. XQuery expone cinco operaciones principales: <code>query()</code> devuelve fragmentos XML, <code>value()</code> convierte un nodo a tipo T-SQL, <code>exist()</code> prueba una ruta, <code>nodes()</code> convierte nodos repetidos en filas y <code>modify()</code> cambia el documento.</p>
+<p>Estas operaciones no requieren una biblioteca externa. El mismo valor XML puede generarse con <code>FOR XML</code>, consultarse con XQuery, almacenarse en una columna, enviarse por Service Broker y devolverse a una API.</p>
+<h2>Ejecuta el laboratorio</h2>
+<pre><code>npm run lab:test -- xquery
+</code></pre>
+<p>Las etapas están en <code>labs/sqlserver/topics/xquery</code>: preparación, lectura, modificación, namespaces y limpieza. Los scripts usan <code>QUOTED_IDENTIFIER ON</code>, requerido por los métodos XML.</p>
+<h2>Lectura de XML</h2>
+<p><code>query()</code> conserva el resultado como XML:</p>
+<pre><code>SELECT @Xml.query('/note/to');
+</code></pre>
+<p><code>value()</code> convierte un escalar:</p>
+<pre><code>SELECT @Xml.value('(note/id)[1]', 'int');
+SELECT @Xml.value('(note/to)[1]/@mail', 'varchar(50)');
+SELECT @Xml.value('(note/date)[1]', 'date');
+</code></pre>
+<p>El <code>[1]</code> declara la intención escalar. Un nodo inexistente devuelve NULL. Una conversión incorrecta falla o puede rechazar datos incompatibles según el tipo solicitado.</p>
+<p><code>exist()</code> comprueba si existe al menos una coincidencia:</p>
+<pre><code>SELECT @Xml.exist('/note/date');
+</code></pre>
+<p>Devuelve <code>1</code> o <code>0</code>, por lo que funciona bien en filtros y reglas de validación.</p>
+<h2>Convertir nodos en filas</h2>
+<p><code>nodes()</code> es el puente entre XML jerárquico y el modelo relacional:</p>
+<pre><code>SELECT
+    N.value('id[1]', 'int') AS Id,
+    N.value('date[1]', 'date') AS EventDate,
+    N.value('from[1]/@mail', 'varchar(50)') AS Sender,
+    N.query('to') AS RecipientXml
+FROM @Xml.nodes('/note') AS T(N);
+</code></pre>
+<p>Cuando el XML vive en una columna, <code>CROSS APPLY</code> permite leer cada documento como una serie de nodos.</p>
+<h2>Modificar XML</h2>
+<p><code>modify()</code> admite insert, replace value of y delete:</p>
+<pre><code>DECLARE @Xml xml = N'&lt;Armario&gt;&lt;Producto Id="1"&gt;Nike&lt;/Producto&gt;&lt;Producto Id="2"&gt;Puma&lt;/Producto&gt;&lt;/Armario&gt;';
+SET @Xml.modify('replace value of (/Armario/Producto[1]/text())[1] with ("Adidas")');
+SET @Xml.modify('insert &lt;Producto Id="5"&gt;Reebok&lt;/Producto&gt; as last into (/Armario)[1]');
+SET @Xml.modify('delete (/Armario/Producto[2])[1]');
+</code></pre>
+<p>Para modificar una columna se usa <code>Payload.modify(...)</code> dentro de <code>UPDATE</code>. Una transacción debe abarcar cambios que deben aplicarse como una unidad.</p>
+<h2>Generar XML</h2>
+<p>XQuery puede construir elementos directamente:</p>
+<pre><code>SELECT @Xml.query('
+    element Estoque {
+        element Armario {
+            element Producto {
+                attribute Id { 1 },
+                text { "Nike" }
+            }
+        }
+    }
+');
+</code></pre>
+<p><code>sql:variable()</code> y <code>sql:column()</code> incorporan valores T-SQL. Para datos tabulares, <code>FOR XML</code> suele ser más sencillo de mantener.</p>
+<h2>Namespaces</h2>
+<p>Los namespaces deben declararse en <code>WITH XMLNAMESPACES</code> o dentro de la expresión XQuery:</p>
+<pre><code>;WITH XMLNAMESPACES
+(
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT E.value('ns2:Status[1]', 'varchar(25)')
+FROM @Xml.nodes('//ArrayOfDsItem/DsItem') AS N(E);
+</code></pre>
+<p>No elimines <code>xmlns</code> mediante reemplazo de texto. Conserva el namespace y usa prefijos o aliases compatibles.</p>
+<h2>Criterio de uso</h2>
+<p>XQuery resulta útil para documentos jerárquicos, modificaciones estructuradas y búsquedas con atributos. Para resultados planos, <code>FOR XML</code> suele ser más simple. La suite prueba lectura, modificación, namespaces y limpieza sin depender de un archivo de ejemplo externo.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Datos, código, arquitectura y evidencia de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa del sitio</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

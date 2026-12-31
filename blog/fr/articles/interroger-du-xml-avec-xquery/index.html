@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Interroger et modifier du XML avec XQuery dans SQL Server | SQL From Hell</title><meta name="description" content="Lisez du XML avec query, value, exist et nodes, puis modifiez valeurs et structures avec modify dans un laboratoire Docker reproductible."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Interroger et modifier du XML avec XQuery dans SQL Server"><meta property="og:description" content="Lisez du XML avec query, value, exist et nodes, puis modifiez valeurs et structures avec modify dans un laboratoire Docker reproductible."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Interroger et modifier du XML avec XQuery dans SQL Server"><meta name="twitter:description" content="Lisez du XML avec query, value, exist et nodes, puis modifiez valeurs et structures avec modify dans un laboratoire Docker reproductible."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Interroger et modifier du XML avec XQuery dans SQL Server Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Interroger et modifier du XML avec XQuery dans SQL Server","headline":"Interroger et modifier du XML avec XQuery dans SQL Server","description":"Lisez du XML avec query, value, exist et nodes, puis modifiez valeurs et structures avec modify dans un laboratoire Docker reproductible.","url":"https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/","inLanguage":"fr","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><a href="/blog/fr/">Accueil</a><a href="/blog/fr/about/">À propos</a><details class="language-switcher"><summary><span>FR</span><span class="sr-only">Sélectionner la langue</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en">English</a><a href="/blog/pt-br/articles/consultando-xml-com-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/consultar-xml-con-xquery/" lang="es">Español</a><a href="/blog/fr/articles/interroger-du-xml-avec-xquery/" lang="fr" aria-current="page">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermédiaire</p><h1>Interroger et modifier du XML avec XQuery dans SQL Server</h1><p class="hero-copy">Lisez du XML avec query, value, exist et nodes, puis modifiez valeurs et structures avec modify dans un laboratoire Docker reproductible.</p><p>Le type <code>xml</code> de SQL Server permet d’interpréter un document dans la base. XQuery fournit <code>query()</code> pour retourner des fragments, <code>value()</code> pour convertir un nœud, <code>exist()</code> pour tester une route, <code>nodes()</code> pour transformer les nœuds en lignes et <code>modify()</code> pour changer la structure.</p>
+<h2>Exécuter le laboratoire</h2>
+<pre><code>npm run lab:test -- xquery
+</code></pre>
+<p>Les étapes se trouvent sous <code>labs/sqlserver/topics/xquery</code> : préparation, lecture, modification, namespaces et nettoyage. Elles exigent <code>QUOTED_IDENTIFIER ON</code>.</p>
+<h2>query(), value(), exist() et nodes()</h2>
+<p><code>query()</code> conserve les nœuds XML :</p>
+<pre><code>SELECT @Xml.query('/note/to');
+</code></pre>
+<p><code>value()</code> convertit un scalaire :</p>
+<pre><code>SELECT @Xml.value('(note/id)[1]', 'int');
+SELECT @Xml.value('(note/to)[1]/@mail', 'varchar(50)');
+</code></pre>
+<p><code>exist()</code> renvoie <code>1</code> ou <code>0</code> selon la présence d’une correspondance. <code>nodes()</code> transforme les nœuds répétés en lignes :</p>
+<pre><code>SELECT
+    N.value('id[1]', 'int') AS Id,
+    N.value('date[1]', 'date') AS EventDate,
+    N.query('to') AS RecipientXml
+FROM @Xml.nodes('/note') AS T(N);
+</code></pre>
+<h2>modify()</h2>
+<p><code>modify()</code> accepte replace value of, insert et delete :</p>
+<pre><code>DECLARE @Xml xml = N'&lt;Armario&gt;&lt;Produit Id="1"&gt;Nike&lt;/Produit&gt;&lt;Produit Id="2"&gt;Puma&lt;/Produit&gt;&lt;/Armario&gt;';
+SET @Xml.modify('replace value of (/Armario/Produit[1]/text())[1] with ("Adidas")');
+SET @Xml.modify('insert &lt;Produit Id="5"&gt;Reebok&lt;/Produit&gt; as last into (/Armario)[1]');
+SET @Xml.modify('delete (/Armario/Produit[2])[1]');
+</code></pre>
+<p>Pour une colonne, utilisez <code>Payload.modify(...)</code> dans <code>UPDATE</code> et une transaction quand plusieurs changements forment une unité.</p>
+<h2>Générer du XML</h2>
+<p>XQuery construit des éléments avec des constructions directes :</p>
+<pre><code>SELECT @Xml.query('
+    element Estoque {
+        element Armario {
+            element Produit {
+                attribute Id { 1 },
+                text { "Nike" }
+            }
+        }
+    }
+');
+</code></pre>
+<p><code>sql:variable()</code> et <code>sql:column()</code> incorporent des valeurs T-SQL. Pour les données tabulaires, <code>FOR XML</code> reste souvent plus lisible.</p>
+<h2>Namespaces</h2>
+<p>Déclarez les namespaces dans <code>WITH XMLNAMESPACES</code> ou dans l’expression XQuery :</p>
+<pre><code>;WITH XMLNAMESPACES
+(
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT E.value('ns2:Status[1]', 'varchar(25)')
+FROM @Xml.nodes('//ArrayOfDsItem/DsItem') AS N(E);
+</code></pre>
+<p>Ne supprimez pas xmlns avec REPLACE. Les chemins namespace-aware restent corrects même si le préfixe change.</p>
+<p>Le laboratoire teste lecture, modification, namespaces et nettoyage. Nettoyez avec <code>npm run lab:down</code>.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves de terrain.</p><div><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

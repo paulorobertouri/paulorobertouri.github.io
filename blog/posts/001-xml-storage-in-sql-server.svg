@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">XML storage options</title>
+  <desc id="description">Typed XML is compared with primary and secondary XML indexes and a plain storage tradeoff.</desc>
+  <rect width="1200" height="675" fill="#171915"/>
+  <g fill="#e9eddf" font-family="system-ui,sans-serif">
+    <text x="70" y="95" font-size="44" font-weight="700">XML storage</text>
+    <text x="70" y="145" font-size="24" fill="#aab29b">Choose a schema only when validation is the feature</text>
+  </g>
+  <rect x="70" y="220" width="280" height="220" rx="18" fill="#e9eddf"/>
+  <text x="210" y="300" text-anchor="middle" fill="#171915" font-family="monospace" font-size="26">typed XML</text>
+  <text x="210" y="350" text-anchor="middle" fill="#171915" font-family="monospace" font-size="22">XSD validation</text>
+  <rect x="460" y="220" width="280" height="220" rx="18" fill="#2a3024" stroke="#aab29b"/>
+  <text x="600" y="300" text-anchor="middle" fill="#e9eddf" font-family="monospace" font-size="26">primary XML</text>
+  <text x="600" y="350" text-anchor="middle" fill="#aab29b" font-family="monospace" font-size="22">all nodes</text>
+  <rect x="850" y="220" width="280" height="220" rx="18" fill="#2a3024" stroke="#aab29b"/>
+  <text x="990" y="300" text-anchor="middle" fill="#e9eddf" font-family="monospace" font-size="26">secondary XML</text>
+  <text x="990" y="350" text-anchor="middle" fill="#aab29b" font-family="monospace" font-size="22">targeted paths</text>
+  <path d="M350 330H460M740 330H850" stroke="#b8ef7d" stroke-width="6"/>
+</svg>

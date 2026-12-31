@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>XML columns, primary XML indexes, and secondary XML indexes | SQL From Hell</title><meta name="description" content="Store XML safely in SQL Server, query it with typed values and nodes, create XML indexes, and verify the design in Docker."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><meta property="og:type" content="article"><meta property="og:title" content="XML columns, primary XML indexes, and secondary XML indexes"><meta property="og:description" content="Store XML safely in SQL Server, query it with typed values and nodes, create XML indexes, and verify the design in Docker."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="XML columns, primary XML indexes, and secondary XML indexes"><meta name="twitter:description" content="Store XML safely in SQL Server, query it with typed values and nodes, create XML indexes, and verify the design in Docker."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="XML columns, primary XML indexes, and secondary XML indexes Markdown" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/colunas-xml-e-indices-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/colonnes-xml-et-index-xml-primaires/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"XML columns, primary XML indexes, and secondary XML indexes","headline":"XML columns, primary XML indexes, and secondary XML indexes","description":"Store XML safely in SQL Server, query it with typed values and nodes, create XML indexes, and verify the design in Docker.","url":"https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><a href="/blog/en/">Home</a><a href="/blog/en/about/">About</a><details class="language-switcher"><summary><span>EN</span><span class="sr-only">Select language</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/xml-columns-and-primary-xml-indexes/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/colunas-xml-e-indices-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/columnas-xml-e-indices-xml-primarios/" lang="es">Español</a><a href="/blog/fr/articles/colonnes-xml-et-index-xml-primaires/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / advanced</p><h1>XML columns, primary XML indexes, and secondary XML indexes</h1><p class="hero-copy">Store XML safely in SQL Server, query it with typed values and nodes, create XML indexes, and verify the design in Docker.</p><p><img src="/blog/posts/001-xml-storage-in-sql-server.svg" alt="XML storage options" /></p>
+<p>An XML column belongs in a relational database when a document is genuinely hierarchical and SQL Server must validate or query the document itself. It is not a general replacement for normalized tables. Stable identifiers, foreign keys, monetary values, status codes, and search fields should remain typed relational columns. XML should hold the hierarchy, payload, configuration, or optional structure that would become painful to normalize into many tables.</p>
+<p>The SQL From Hell archive covered XML as data, generated XML, XQuery reads and changes, namespaces, and XML integration. The storage article completes the design by placing XML in a column and proving that XML indexes exist.</p>
+<h2>Run the lab</h2>
+<pre><code>npm run post:xml-storage -- test
+</code></pre>
+<p>The staged scripts are under <code>labs/posts/xml-storage/demo/sql/</code>:</p>
+<ol>
+<li><code>001-xml-storage-in-sql-server-setup.sql</code> creates two XML documents and a relational search key.</li>
+<li><code>002-xml-storage-in-sql-server-arrange.sql</code> creates primary and property XML indexes.</li>
+<li><code>003-xml-storage-in-sql-server-assert.sql</code> verifies XML predicates and index catalog entries.</li>
+<li><code>004-xml-storage-in-sql-server-demo-columns.sql</code> extracts values with <code>value()</code> and rows with <code>nodes()</code>.</li>
+<li><code>009-xml-storage-in-sql-server-drop.sql</code> records the pass and removes the table.</li>
+</ol>
+<h2>Untyped XML</h2>
+<p>Untyped XML stores well-formed XML without a schema collection:</p>
+<pre><code>CREATE TABLE dbo.XmlDocumentProbe
+(
+    DocumentId int NOT NULL PRIMARY KEY,
+    Payload xml NOT NULL,
+    SearchKey nvarchar(100) NOT NULL
+);
+</code></pre>
+<p>SQL Server still validates that the document is well formed. It does not validate local business rules or element meanings unless a schema collection is applied.</p>
+<p>Untyped XML is a good starting point when the schema is evolving or third-party documents vary. It is less suitable when every document must satisfy a stable domain contract and invalid data should be rejected at write time.</p>
+<h2>Typed XML and schema collections</h2>
+<p>A typed XML column validates content against an XML Schema Collection. The schema can constrain elements, attributes, cardinality, and SQL types. That is useful for stable service contracts and formats where malformed input must fail at the database boundary.</p>
+<p>A schema collection is not a substitute for application validation. It is a database-level contract and should be reviewed, versioned, and migrated carefully. Adding or replacing a schema collection can affect existing rows and application behavior.</p>
+<h2>Query XML by node</h2>
+<p>Use <code>value()</code> to return a scalar:</p>
+<pre><code>SELECT
+    Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+    Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName,
+    Payload.value('(Document/Total)[1]', 'decimal(10,2)') AS TotalAmount
+FROM dbo.XmlDocumentProbe;
+</code></pre>
+<p>Use <code>nodes()</code> to expose repeated XML nodes as rows:</p>
+<pre><code>SELECT
+    N.value('OrderId[1]', 'int') AS OrderId,
+    N.value('Status[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe
+CROSS APPLY Payload.nodes('/Document') AS T(N);
+</code></pre>
+<p>Keep the T-SQL type exact. A total can be <code>decimal(10,2)</code> rather than <code>float</code>, and an ID can be <code>int</code> rather than generic text. This preserves comparison and sorting behavior outside the XML parser.</p>
+<h2>Primary XML index</h2>
+<p>A primary XML index creates a tokenized and navigable representation of XML values:</p>
+<pre><code>CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+</code></pre>
+<p>A primary XML index is required before secondary XML indexes can be created. It supports XML methods and the internal XML index structure used to answer path and value searches.</p>
+<p>Do not add it without workload evidence. XML indexes consume storage and require maintenance whenever the XML column changes. Use it when XML queries are frequent and meaningful relative to normal row operations.</p>
+<h2>Secondary XML indexes</h2>
+<p>Secondary indexes target specific XML operations:</p>
+<ul>
+<li><code>PATH</code> improves path lookup and existence operations.</li>
+<li><code>VALUE</code> improves equality and range searches over known values.</li>
+<li><code>PROPERTY</code> improves retrieval of multiple properties from the same XML instance.</li>
+</ul>
+<p>The lab creates a property index:</p>
+<pre><code>CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PROPERTY;
+</code></pre>
+<p>Choose a secondary index after reviewing actual query shapes. <code>PROPERTY</code> is not an automatic answer for every XML workload. It only helps when retrieval matches that property-access pattern.</p>
+<h2>When to store XML</h2>
+<p>Choose XML when:</p>
+<ul>
+<li>the document has hierarchy or repeated nested structures;</li>
+<li>validation or XML methods are part of the contract;</li>
+<li>the complete payload must be preserved;</li>
+<li>query-by-XML is less frequent than relational work;</li>
+<li>the schema has legitimate optional or extensible fields.</li>
+</ul>
+<p>Avoid XML when:</p>
+<ul>
+<li>stable fields participate in joins, constraints, or reports;</li>
+<li>every field has a known type and lifetime;</li>
+<li>large binary documents need blob storage;</li>
+<li>XML is used only to hide poor relational design.</li>
+</ul>
+<h2>Query plans and evidence</h2>
+<p>Review execution plans for XML-heavy workloads. Check whether XML methods run on the XML index or a full document scan. Compare exact predicates, returned row counts, and index effects. XML storage is a data-model decision, not a way to make every XPath string fast.</p>
+<p>The lab's assertion verifies that <code>/Document/Status[.="Paid"]</code> exists and that both primary and property XML indexes are present in <code>sys.xml_indexes</code>. It is not evidence that every possible XML workload is optimized. It proves the exact storage contract used by the demonstration.</p>
+<p>Clean the lab with:</p>
+<pre><code>npm run post:xml-storage -- down
+</code></pre>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Data, code, architecture, and field evidence.</p><div><a href="/blog/llms.txt">AI index</a><a href="/blog/sitemap-index.xml">Sitemap</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Querying and modifying XML with XQuery in SQL Server | SQL From Hell</title><meta name="description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Querying and modifying XML with XQuery in SQL Server"><meta property="og:description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Querying and modifying XML with XQuery in SQL Server"><meta name="twitter:description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Querying and modifying XML with XQuery in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Querying and modifying XML with XQuery in SQL Server","headline":"Querying and modifying XML with XQuery in SQL Server","description":"Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab.","url":"https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><a href="/blog/en/">Home</a><a href="/blog/en/about/">About</a><details class="language-switcher"><summary><span>EN</span><span class="sr-only">Select language</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/consultando-xml-com-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/consultar-xml-con-xquery/" lang="es">Español</a><a href="/blog/fr/articles/interroger-du-xml-avec-xquery/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate</p><h1>Querying and modifying XML with XQuery in SQL Server</h1><p class="hero-copy">Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab.</p><p><img src="/blog/posts/001-xquery-in-sql-server.svg" alt="XQuery read and modify paths" /></p>
+<p>The SQL Server <code>xml</code> data type is useful only when the database can interpret content inside the document. XQuery provides that capability through XML methods: <code>query()</code> returns XML nodes, <code>value()</code> converts one node to a T-SQL value, <code>exist()</code> tests a path, <code>nodes()</code> exposes repeated nodes as rows, and <code>modify()</code> changes a document.</p>
+<p>These methods are local to SQL Server XML variables and columns. They do not require a separate engine, parser library, or application round trip. The same <code>xml</code> value can move between <code>FOR XML</code>, XQuery, joins, stored procedures, Service Broker, and external APIs.</p>
+<h2>Run the lab</h2>
+<pre><code>npm run post:xquery -- test
+</code></pre>
+<p>The staged scripts are in <code>labs/posts/xquery/demo/sql/</code>:</p>
+<ol>
+<li><code>001-xquery-in-sql-server-setup.sql</code> removes old demo objects.</li>
+<li><code>002-xquery-in-sql-server-arrange.sql</code> creates XML documents for read operations.</li>
+<li><code>003-xquery-in-sql-server-assert.sql</code> verifies <code>query()</code>, <code>value()</code>, and <code>exist()</code>.</li>
+<li><code>004-xquery-in-sql-server-demo-read.sql</code> demonstrates <code>query</code>, <code>value</code>, <code>exist</code>, and <code>nodes</code> together.</li>
+<li><code>005-xquery-in-sql-server-demo-modify.sql</code> replaces text and attributes, inserts nodes, and deletes nodes.</li>
+<li><code>006-xquery-in-sql-server-demo-namespaces.sql</code> demonstrates default and aliased namespaces.</li>
+<li><code>009-xquery-in-sql-server-drop.sql</code> records the pass and removes the table.</li>
+</ol>
+<p>The lab is repeatable. It uses <code>QUOTED_IDENTIFIER ON</code> because XML data type methods require the SQL Server session setting.</p>
+<h2>The XML document</h2>
+<p>The lab inserts two note documents. One begins:</p>
+<pre><code>&lt;note&gt;
+  &lt;id&gt;1&lt;/id&gt;
+  &lt;to mail="maria@example.com"&gt;maria&lt;/to&gt;
+  &lt;from mail="ana@example.com"&gt;ana&lt;/from&gt;
+  &lt;heading&gt;Reminder&lt;/heading&gt;
+  &lt;body&gt;Birthday&lt;/body&gt;
+  &lt;date&gt;2011-01-01&lt;/date&gt;
+&lt;/note&gt;
+</code></pre>
+<p>The path examples in this article are intentionally simple. Paths are evaluated in document order, and brackets select or filter nodes.</p>
+<h2>query(): return XML fragments</h2>
+<p><code>query()</code> returns the selected fragment while keeping XML type information:</p>
+<pre><code>DECLARE @Xml xml;
+SET @Xml = N'&lt;note&gt;&lt;to mail="maria@example.com"&gt;maria&lt;/to&gt;&lt;/note&gt;';
+
+SELECT @Xml.query('/note/to');
+</code></pre>
+<p>The result is one or more XML nodes, not a T-SQL string. This is appropriate when the next step also operates on XML.</p>
+<p>The lab uses <code>query()</code> from a stored column to return <code>/note/to</code> fragments. Filters can be based on text or attributes:</p>
+<pre><code>Payload.query('/note[from/text()="maria"]');
+Payload.query('/note[from/@mail="maria@example.com"]/to');
+</code></pre>
+<p>The quote syntax inside XQuery differs from T-SQL: string literals use doubled single quotes or the expression syntax shown in the lab.</p>
+<h2>value(): convert a scalar</h2>
+<p><code>value()</code> requires exactly one scalar expression in the first argument. It converts that expression to a specified T-SQL type:</p>
+<pre><code>SELECT @Xml.value('(note/id)[1]', 'int');
+SELECT @Xml.value('(note/to)[1]/@mail', 'varchar(50)');
+SELECT @Xml.value('(note/date)[1]', 'date');
+</code></pre>
+<p>The <code>[1]</code> is significant. It makes the scalar intent explicit even if the XML contains multiple nodes. Missing or ambiguous values do not silently become a useful application value. A missing node produces NULL for a value query, while the exact date and number conversions remain type-safe.</p>
+<h2>exist(): test paths</h2>
+<p><code>exist()</code> returns <code>1</code> when at least one matching node exists and <code>0</code> when it does not:</p>
+<pre><code>SELECT @Xml.exist('/note/date');
+SELECT @Xml.exist('(note/date)[3]');
+</code></pre>
+<p>This is more expressive than string searches. The lab verifies <code>/note/date</code> in the assertion and uses <code>exist()</code> in update and cleanup logic.</p>
+<h2>nodes(): turn XML into rows</h2>
+<p><code>nodes()</code> is the bridge between XML and relational result sets. It returns one XML node table alias for each match:</p>
+<pre><code>SELECT
+    N.value('id[1]', 'int') AS Id,
+    N.value('date[1]', 'date') AS EventDate,
+    N.value('from[1]/@mail', 'varchar(50)') AS Sender,
+    N.query('to') AS RecipientXml
+FROM @Xml.nodes('/note') AS T(N);
+</code></pre>
+<p><code>nodes()</code> is especially useful inside <code>CROSS APPLY</code> when XML is stored in a table. Each XML fragment can be passed to <code>value()</code>, <code>query()</code>, or <code>exist()</code> without converting the whole payload to text.</p>
+<h2>modify(): insert, replace, and delete</h2>
+<p><code>modify()</code> updates XML variables or XML columns. It accepts <code>insert</code>, <code>replace value of</code>, and <code>delete</code> XML DML instructions:</p>
+<pre><code>DECLARE @Xml xml = N'&lt;Armario&gt;
+  &lt;Produto Id="1"&gt;Nike&lt;/Produto&gt;
+  &lt;Produto Id="2"&gt;Puma&lt;/Produto&gt;
+  &lt;Produto Id="3"&gt;Freeway&lt;/Produto&gt;
+&lt;/Armario&gt;';
+
+SET @Xml.modify('replace value of (/Armario/Produto[1]/text())[1] with ("Adidas")');
+SET @Xml.modify('insert &lt;Produto Id="5"&gt;Reebok&lt;/Produto&gt; as last into (/Armario)[1]');
+SET @Xml.modify('delete (/Armario/Produto[2])[1]');
+</code></pre>
+<p><code>modify()</code> on a column uses <code>SET Payload.modify(...)</code> inside <code>UPDATE</code>. Use a transaction and a scoped predicate when modifying shared XML documents. The lab asserts that Adidas and Reebok exist and that Puma was removed.</p>
+<h2>Generating XML with XQuery</h2>
+<p>XQuery can also construct XML using direct XML syntax or <code>element</code>, <code>attribute</code>, and <code>text</code> constructors:</p>
+<pre><code>SELECT @Xml.query('
+    element Estoque {
+        element Armario {
+            element Produto {
+                attribute Id { 1 },
+                text { "Nike" }
+            }
+        }
+    }
+');
+</code></pre>
+<p>The old archive also used <code>sql:variable()</code> and <code>sql:column()</code> to incorporate T-SQL variables and query columns. Those bindings make XML construction possible inside SQL Server, but a set-based <code>FOR XML</code> is usually simpler for a tabular source.</p>
+<h2>Namespaces</h2>
+<p>Default namespaces and prefixed namespaces change path resolution. The lab contains a default <code>http://tempuri.org/</code> namespace and a secondary <code>http://tempuri2.org/</code> namespace:</p>
+<pre><code>;WITH XMLNAMESPACES
+(
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT
+    E.value('@Value', 'varchar(25)') AS StateName,
+    E.value('@Value2', 'char(2)') AS Abbreviation,
+    E.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @Xml.nodes('//ArrayOfDsItem/DsItem') AS N(E);
+</code></pre>
+<p>Inside XQuery expressions, namespaces can be declared with <code>declare namespace</code>. Never work around namespaces with text replacement unless the payload is known to be malformed. Namespace-aware paths remain correct when prefixes or formatting change.</p>
+<h2>When to use XQuery</h2>
+<p>Use XQuery when the XML shape is nested, variable, or integrated with XML indexes and XML columns. For a flat result set, <code>FOR XML</code> is often simpler to generate and <code>value()</code> is often sufficient to consume. Keep T-SQL/XML boundaries explicit, test missing nodes, and prefer typed scalar conversion instead of parsing XML strings in application code.</p>
+<p>Clean the lab with:</p>
+<pre><code>npm run post:xquery -- down
+</code></pre>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Data, code, architecture, and field evidence.</p><div><a href="/blog/llms.txt">AI index</a><a href="/blog/sitemap-index.xml">Sitemap</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

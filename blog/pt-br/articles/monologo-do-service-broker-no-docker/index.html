@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Service Broker: monólogo, diálogo, ativação e mensagens XML | SQL From Hell</title><meta name="description" content="Execute um laboratório completo com contratos XML, filas, diálogos, procedures de ativação, processamento assíncrono e cleanup."><link rel="canonical" href="https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/"><meta property="og:type" content="article"><meta property="og:title" content="Service Broker: monólogo, diálogo, ativação e mensagens XML"><meta property="og:description" content="Execute um laboratório completo com contratos XML, filas, diálogos, procedures de ativação, processamento assíncrono e cleanup."><meta property="og:url" content="https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Service Broker: monólogo, diálogo, ativação e mensagens XML"><meta name="twitter:description" content="Execute um laboratório completo com contratos XML, filas, diálogos, procedures de ativação, processamento assíncrono e cleanup."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Service Broker: monólogo, diálogo, ativação e mensagens XML Markdown" href="https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/monologo-de-service-broker-en-docker/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/monologue-service-broker-dans-docker/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Service Broker: monólogo, diálogo, ativação e mensagens XML","headline":"Service Broker: monólogo, diálogo, ativação e mensagens XML","description":"Execute um laboratório completo com contratos XML, filas, diálogos, procedures de ativação, processamento assíncrono e cleanup.","url":"https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/","inLanguage":"pt-BR","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><a href="/blog/pt-br/">Início</a><a href="/blog/pt-br/about/">Sobre</a><details class="language-switcher"><summary><span>PT</span><span class="sr-only">Selecionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/service-broker-monologue-in-docker/" lang="en">English</a><a href="/blog/pt-br/articles/monologo-do-service-broker-no-docker/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/articles/monologo-de-service-broker-en-docker/" lang="es">Español</a><a href="/blog/fr/articles/monologue-service-broker-dans-docker/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avançado</p><h1>Service Broker: monólogo, diálogo, ativação e mensagens XML</h1><p class="hero-copy">Execute um laboratório completo com contratos XML, filas, diálogos, procedures de ativação, processamento assíncrono e cleanup.</p><p><img src="/blog/posts/001-service-broker-dialog-lab.svg" alt="Fluxo de diálogo do Service Broker" /></p>
+<p>O Service Broker é o subsistema de mensagens assíncrono integrado ao SQL Server. Ele combina filas, diálogos, contratos, tipos de mensagem, activation procedures e processamento dentro de transações.</p>
+<p>Não é um substituto direto de Kafka ou RabbitMQ. Seu ponto forte é tornar a mensagem parte do ambiente SQL Server e permitir que efeitos locais participem de uma transação. Os artigos antigos do SQL From Hell cobriram monólogo, diálogo entre bancos, permissões e ativação de filas. Este laboratório atualiza esses conceitos com SQL Server 2022 em Docker.</p>
+<h2>Execute o laboratório</h2>
+<pre><code>npm run post:service-broker -- test
+</code></pre>
+<p>Os scripts ficam em <code>labs/posts/service-broker/demo/sql/</code>:</p>
+<ol>
+<li><code>001-service-broker-dialog-lab-setup.sql</code> habilita Broker, cria chave mestra e objetos de mensagem.</li>
+<li><code>002-service-broker-dialog-lab-arrange.sql</code> cria a procedure de ativação e ativa a fila.</li>
+<li><code>003-service-broker-dialog-lab-assert.sql</code> envia XML e confirma o processamento assíncrono.</li>
+<li><code>004-service-broker-dialog-lab-demo-dialog.sql</code> envia outro pedido e mostra o resultado ativado.</li>
+<li><code>009-service-broker-dialog-lab-drop.sql</code> desativa a fila, remove objetos e registra o pass.</li>
+</ol>
+<h2>Componentes</h2>
+<p>O tipo de mensagem define o conteúdo aceito:</p>
+<pre><code>CREATE MESSAGE TYPE SqlFromHellRequest VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<p>O contrato define quais mensagens o iniciador e o destino podem enviar:</p>
+<pre><code>CREATE CONTRACT SqlFromHellContract
+(
+    SqlFromHellRequest SENT BY INITIATOR
+);
+</code></pre>
+<p>A fila e o serviço finalizam o armazenamento e a associação:</p>
+<pre><code>CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+</code></pre>
+<h2>Monólogo e diálogo</h2>
+<p>O monólogo usa o mesmo serviço como origem e destino:</p>
+<pre><code>BEGIN DIALOG CONVERSATION @Conversation
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract;
+
+SEND ON CONVERSATION @Conversation
+MESSAGE TYPE SqlFromHellRequest(N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+</code></pre>
+<p>Um diálogo real pode separar serviços ou bancos. Cada banco precisa das definições compatíveis de contrato e tipo de mensagem. Integrações entre bancos podem exigir certificados, rotas, TRUSTWORTHY apenas quando necessário e permissões restritas.</p>
+<p>Os antigos artigos concediam CONTROL sobre filas a usuários limitados. Em projetos modernos, prefira roles por banco, send/receive grants específicos e execução de ativação com menor privilégio possível.</p>
+<h2>Recebendo mensagens</h2>
+<pre><code>DECLARE @Message xml;
+DECLARE @Handle uniqueidentifier;
+RECEIVE TOP(1)
+    @Message = CAST(message_body AS xml),
+    @Handle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+</code></pre>
+<p>Finalize a conversa somente depois de processar ou tratar a falha. RECEIVE e alteração de estado podem estar na mesma transação, fornecendo uma unidade de trabalho segura para a aplicação.</p>
+<h2>Ativação assíncrona</h2>
+<pre><code>ALTER QUEUE dbo.SqlFromHellQueue
+WITH ACTIVATION
+(
+    STATUS = ON,
+    PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
+    MAX_QUEUE_READERS = 1,
+    EXECUTE AS OWNER
+);
+</code></pre>
+<p>A activation procedure recebe XML, extrai OrderId e grava em uma tabela. Isso ocorre de forma assíncrona em relação ao SEND. Não use ativação como um gatilho instantâneo garantido: SQL Server inicia leitores conforme o volume da fila.</p>
+<h2>Confiabilidade</h2>
+<p>Monitore Service Broker habilitado no banco, estado da fila, leitores ativos, activation procedure, transmission_queue, conversas abertas, mensagens poisoned e tempo de espera. A entrega não substitui idempotência da aplicação. A mesma mensagem pode ser recebida novamente após falhas ou reexecuções.</p>
+<h2>Cleanup</h2>
+<pre><code>ALTER QUEUE dbo.SqlFromHellQueue
+WITH STATUS = OFF, ACTIVATION (STATUS = OFF);
+</code></pre>
+<p>O script de limpeza remove fila, contrato, tipo, procedure e tabela de resultados. <code>npm run post:service-broker -- down</code> remove o container e o volume.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>

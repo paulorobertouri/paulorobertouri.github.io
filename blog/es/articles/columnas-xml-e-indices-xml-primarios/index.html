@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Columnas XML e índices XML primarios y secundarios | SQL From Hell</title><meta name="description" content="Almacena XML en SQL Server, consulta valores y nodos, crea índices XML y verifica el diseño con Docker."><link rel="canonical" href="https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/"><meta property="og:type" content="article"><meta property="og:title" content="Columnas XML e índices XML primarios y secundarios"><meta property="og:description" content="Almacena XML en SQL Server, consulta valores y nodos, crea índices XML y verifica el diseño con Docker."><meta property="og:url" content="https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Columnas XML e índices XML primarios y secundarios"><meta name="twitter:description" content="Almacena XML en SQL Server, consulta valores y nodos, crea índices XML y verifica el diseño con Docker."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/es/rss.xml"><link rel="alternate" type="text/markdown" title="Columnas XML e índices XML primarios y secundarios Markdown" href="https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/colunas-xml-e-indices-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/colonnes-xml-et-index-xml-primaires/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Columnas XML e índices XML primarios y secundarios","headline":"Columnas XML e índices XML primarios y secundarios","description":"Almacena XML en SQL Server, consulta valores y nodos, crea índices XML y verifica el diseño con Docker.","url":"https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/","inLanguage":"es","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Saltar al contenido</a><header class="site-header"><a href="/blog/es/" class="brand" aria-label="Página de inicio de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegación principal"><a href="/blog/es/">Inicio</a><a href="/blog/es/about/">Acerca de</a><details class="language-switcher"><summary><span>ES</span><span class="sr-only">Seleccionar idioma</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/xml-columns-and-primary-xml-indexes/" lang="en">English</a><a href="/blog/pt-br/articles/colunas-xml-e-indices-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/columnas-xml-e-indices-xml-primarios/" lang="es" aria-current="page">Español</a><a href="/blog/fr/articles/colonnes-xml-et-index-xml-primaires/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avanzado</p><h1>Columnas XML e índices XML primarios y secundarios</h1><p class="hero-copy">Almacena XML en SQL Server, consulta valores y nodos, crea índices XML y verifica el diseño con Docker.</p><p>Una columna XML es apropiada cuando el documento es jerárquico y SQL Server debe validar o consultar esa estructura. Los identificadores, relaciones, importes, estados y campos buscables deben permanecer tipados en columnas relacionales. XML debe guardar el documento, payload o configuración que no conviene distribuir entre muchas tablas.</p>
+<h2>Ejecuta el laboratorio</h2>
+<pre><code>npm run lab:test -- xml-storage
+</code></pre>
+<p>Las etapas están en <code>labs/sqlserver/topics/xml-storage</code>: preparación, creación de índices, aserciones, extracción de valores y limpieza.</p>
+<h2>XML no tipado</h2>
+<p>XML no tipado valida que el documento esté bien formado, pero no aplica reglas de negocio:</p>
+<pre><code>CREATE TABLE dbo.XmlDocumentProbe
+(
+    DocumentId int NOT NULL PRIMARY KEY,
+    Payload xml NOT NULL,
+    SearchKey nvarchar(100) NOT NULL
+);
+</code></pre>
+<p>Para contratos estables, crea una XML Schema Collection y una columna XML tipada. El schema puede validar elementos, atributos, cardinalidad y tipos. Debe versionarse y probarse junto con las migraciones.</p>
+<h2>value() y nodes()</h2>
+<p><code>value()</code> convierte un nodo a tipo SQL:</p>
+<pre><code>Payload.value('(Document/OrderId)[1]', 'int')
+Payload.value('(Document/Status)[1]', 'nvarchar(20)')
+Payload.value('(Document/Total)[1]', 'decimal(10,2)')
+</code></pre>
+<p><code>nodes()</code> convierte elementos repetidos en filas:</p>
+<pre><code>SELECT N.value('OrderId[1]', 'int') AS OrderId
+FROM dbo.XmlDocumentProbe
+CROSS APPLY Payload.nodes('/Document') AS T(N);
+</code></pre>
+<h2>Índice XML primario y secundarios</h2>
+<p>El índice primario crea la representación navegable:</p>
+<pre><code>CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+</code></pre>
+<p>Los secundarios tienen objetivos distintos: PATH mejora rutas, VALUE mejora búsquedas por valores conocidos y PROPERTY mejora recuperación de propiedades. El laboratorio crea PROPERTY:</p>
+<pre><code>CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PROPERTY;
+</code></pre>
+<p>No agregues XML indexes por defecto. Evalúa almacenamiento, frecuencia de consultas y actualizaciones.</p>
+<h2>Criterio de diseño</h2>
+<p>Usa XML cuando el documento conserva una estructura jerárquica y necesita métodos XML. Evítalo para campos que participan en joins, restricciones o reportes. Revisa planes de ejecución y evita asumir que todo XPath será rápido.</p>
+<p>El laboratorio prueba el estado Paid y verifica el índice primario y PROPERTY. Limpia el entorno con <code>npm run lab:down</code>.</p>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Datos, código, arquitectura y evidencia de campo.</p><div><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa del sitio</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>
