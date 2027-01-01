@@ -38,31 +38,69 @@ MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/Cor
 <h2>Use Cases and Tradeoffs</h2>
 <p>Cross-database Service Broker dialogs fit controlled SQL Server topologies that need transactional, ordered, and asynchronous exchanges. They are a poor fit for internet-facing services, large payloads, or systems that require independently deployed APIs and durable external retries.</p>
 <p>For Azure SQL Database, use Azure Service Bus or Queue Storage with an explicit outbox. Azure SQL Managed Instance can support Service Broker, but network and route policy still require validation.</p>
-<h2>Short, Runnable Example</h2>
-<h3>Create one small result</h3>
+<h2>Define Matching Message Types</h2>
+<p>Both databases need matching request and response message types.</p>
+<pre><code class="language-sql">CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
+CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<h2>Define the Matching Contract</h2>
+<p>The target may send only <code>SfhResponse</code>; the initiator sends <code>SfhRequest</code>.</p>
+<pre><code class="language-sql">CREATE CONTRACT SfhDialogContract
+(
+  SfhRequest SENT BY INITIATOR,
+  SfhResponse SENT BY TARGET
+);
+</code></pre>
+<h2>Send the Request</h2>
+<p>The initiator opens the dialog and sends the correlation key.</p>
 <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
-ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
+FROM SERVICE SfhInitiatorService
+TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
+MESSAGE TYPE SfhRequest
+(N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Expected result:</p>
-<pre><code class="language-text">processed
-PASS: REQ-1001 response recorded.
-</code></pre>
-<h3>Verify the result</h3>
-<pre><code class="language-sql">DECLARE @Response XML;
+<h2>Receive the Request and Send a Response</h2>
+<p>The target reads the XML and replies on the same conversation handle.</p>
+<pre><code class="language-sql">DECLARE @Request XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 RECEIVE TOP (1)
-  @Response = CAST(message_body AS XML)
+  @Request = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhTargetQueue;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhResponse
+(N'&lt;Response&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;Status&gt;processed&lt;/Status&gt;&lt;/Response&gt;');
+</code></pre>
+<h2>Receive the Response and Close</h2>
+<p>The initiator records the matching response and closes the conversation.</p>
+<pre><code class="language-sql">DECLARE @Response XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
 FROM dbo.SfhInitiatorQueue;
 
 SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+END CONVERSATION @DialogHandle;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">runnable lab</a>.</p>
+<pre><code class="language-text">processed
+PASS: REQ-1001 response recorded.
+</code></pre>
+<p>The complete two-database setup, routes, assertions, and evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">cross-database lab</a>.</p>
+<h2>Related Articles</h2>
+<ul>
+<li><a href="/en/articles/service-broker-monologue-in-docker/">Service Broker Monologue</a></li>
+<li><a href="/en/articles/service-broker-queue-activation/">Service Broker Queue Activation</a></li>
+</ul>
 <h2>Conclusion and References</h2>
 <p>Use explicit request and response contracts, one conversation per logical operation, and observable conversation lifecycle handling. The lab verifies the full exchange against real SQL Server 2022 output.</p>
 <ul>

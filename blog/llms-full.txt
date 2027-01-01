@@ -71,41 +71,91 @@ For Azure SQL Database, use Azure Service Bus or Queue Storage with an explicit 
 
 
 
-## Short, Runnable Example
+## Define Matching Message Types
 
-### Create one small result
+Both databases need matching request and response message types.
+
+```sql
+CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
+CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
+```
+
+## Define the Matching Contract
+
+The target may send only `SfhResponse`; the initiator sends `SfhRequest`.
+
+```sql
+CREATE CONTRACT SfhDialogContract
+(
+  SfhRequest SENT BY INITIATOR,
+  SfhResponse SENT BY TARGET
+);
+```
+
+## Send the Request
+
+The initiator opens the dialog and sends the correlation key.
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
-ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
+FROM SERVICE SfhInitiatorService
+TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest (N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
+MESSAGE TYPE SfhRequest
+(N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
 ```
 
-Expected result:
+## Receive the Request and Send a Response
+
+The target reads the XML and replies on the same conversation handle.
+
+```sql
+DECLARE @Request XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Request = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhTargetQueue;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhResponse
+(N'<Response><CorrelationKey>REQ-1001</CorrelationKey><Status>processed</Status></Response>');
+```
+
+## Receive the Response and Close
+
+The initiator records the matching response and closes the conversation.
+
+```sql
+DECLARE @Response XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhInitiatorQueue;
+
+SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+END CONVERSATION @DialogHandle;
+```
 
 ```text
 processed
 PASS: REQ-1001 response recorded.
 ```
 
-### Verify the result
+The complete two-database setup, routes, assertions, and evidence are in the [cross-database lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
 
-```sql
-DECLARE @Response XML;
+## Related Articles
 
-RECEIVE TOP (1)
-  @Response = CAST(message_body AS XML)
-FROM dbo.SfhInitiatorQueue;
-
-SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
-```
-
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
+- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 
@@ -131,13 +181,25 @@ An activation procedure is that reader. It starts automatically when SQL Server 
 The queue activates a procedure by starting readers when messages arrive. Each reader processes one or more messages in short receive loops, commits only successful work, and returns when no messages remain.
 
 ```mermaid
-flowchart LR
-  Sender[Sender transaction] --> Queue[Service Broker queue]
-  Queue --> Reader[Activation reader]
-  Reader --> Receive[WAITFOR RECEIVE]
-  Receive --> Commit[Process and commit]
-  Receive --> EndDialog[EndDialog or Error]
-  Commit --> Queue
+sequenceDiagram
+  participant Sender as Sender transaction
+  participant Queue as Service Broker queue
+  participant Reader as Activation reader
+
+  Sender->>Queue: SEND XML message
+  Queue->>Reader: Wake activation reader
+  Reader->>Queue: WAITFOR RECEIVE
+
+  alt Application message
+    Reader->>Reader: Insert result and commit
+    Reader->>Queue: END CONVERSATION
+  else EndDialog or Error
+    Reader->>Queue: Close conversation handle
+  else Queue is empty
+    Reader->>Reader: Timeout, exit loop
+  end
+
+  Note over Queue,Reader: Repeat only for remaining messages
 ```
 
 ## Smallest Working Example
@@ -183,32 +245,48 @@ Use activation for bounded database work, keep external calls outside the SQL tr
 
 
 
-## Short, Runnable Example
+## Create the Queue
 
-### Create one small result
+The queue stores application messages and starts no worker until activation is enabled.
 
 ```sql
-DECLARE @Message XML, @MessageType SYSNAME;
+CREATE QUEUE dbo.SqlFromHellQueue;
 
-WAITFOR (
-  RECEIVE TOP (1)
-    @Message = CAST(message_body AS XML),
-    @MessageType = message_type_name
-  FROM dbo.SqlFromHellQueue
-), TIMEOUT 1000;
-
-SELECT @MessageType AS MessageType,
-       @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
 ```
 
-Expected result:
+## Create the Receive Procedure
 
-```text
-SqlFromHellRequest | 1001
-PASS: activation processed 1001.
+The procedure receives one message, reads its type, and records the order number.
+
+```sql
+CREATE PROCEDURE dbo.ServiceBrokerActivationProc
+AS
+BEGIN
+  DECLARE @Message XML;
+  DECLARE @Handle UNIQUEIDENTIFIER;
+  DECLARE @Type SYSNAME;
+
+  WAITFOR (
+    RECEIVE TOP (1)
+      @Message = CAST(message_body AS XML),
+      @Handle = conversation_handle,
+      @Type = message_type_name
+    FROM dbo.SqlFromHellQueue
+  ), TIMEOUT 1000;
+
+  IF @Type = N'SqlFromHellRequest'
+  BEGIN
+    INSERT dbo.ServiceBrokerActivationResult(OrderId, MessageTypeName)
+    VALUES (@Message.value('(Request/OrderId)[1]', 'INT'), @Type);
+  END;
+END;
 ```
 
-### Verify the result
+## Enable Activation
+
+`MAX_QUEUE_READERS` limits how many copies of the procedure can run.
 
 ```sql
 ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
@@ -220,7 +298,48 @@ ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
 );
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
+## Send a Message
+
+The sender does not call the procedure directly. It only sends the XML and lets activation run.
+
+```sql
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SqlFromHellRequest
+(N'<Request><OrderId>1001</OrderId></Request>');
+```
+
+## Verify the Asynchronous Result
+
+After activation has run, read the result table and queue depth:
+
+```sql
+SELECT OrderId, MessageTypeName
+FROM dbo.ServiceBrokerActivationResult;
+
+SELECT COUNT(*) AS PendingQueueMessages
+FROM dbo.SqlFromHellQueue;
+```
+
+```text
+1001 | SqlFromHellRequest
+0
+PASS: activation processed 1001 and drained the queue.
+```
+
+The complete procedure, queue activation, system-message handling, cleanup, and evidence are in the [queue activation lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
+
+## Related Articles
+
+- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
+- [Service Broker Cross-Database Dialog](/en/articles/service-broker-cross-database-dialog/)
 
 ## Conclusion and References
 
@@ -247,14 +366,14 @@ Each `FOR XML` mode trades brevity against explicit structural control:
 
 ```mermaid
 flowchart LR
-  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: one element per row]
-  Rows --> Auto[AUTO: join-inferred nesting]
-  Rows --> Path[PATH: explicit XPath aliases]
-  Rows --> Explicit[EXPLICIT: Tag/Parent universal table]
-  Raw --> Xml[Typed XML via TYPE]
-  Auto --> Xml
-  Path --> Xml
-  Explicit --> Xml
+  Query[ForXmlCategory + ForXmlProduct] --> Raw[RAW: one element per row]
+  Query --> Auto[AUTO: nested by joined tables]
+  Query --> Path[PATH: explicit attributes and elements]
+  Query --> Explicit[EXPLICIT: explicit Tag and Parent]
+  Raw --> Result[XML result plus TYPE]
+  Auto --> Result
+  Path --> Result
+  Explicit --> Result
 ```
 
 - **RAW** emits one flat element per row (attributes by default, or child elements with `ELEMENTS`).
@@ -483,6 +602,11 @@ For a real file or image, object storage and a signed URL are usually more pract
 
 The complete setup, every mode, assertions, and captured output are in the [FOR XML lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml).
 
+## Related Articles
+
+- [Querying XML with XQuery](/en/articles/querying-xml-with-xquery/)
+- [XML Columns and Primary XML Indexes](/en/articles/xml-columns-and-primary-xml-indexes/)
+
 ## Conclusion and References
 
 Default to `FOR XML PATH` with `TYPE` for readable, contract-safe XML generation in SQL Server. Use `RAW` for simple flat exports, keep `EXPLICIT` only for legacy contracts that cannot be expressed cleanly in `PATH`, and guard every contract with XPath assertions in a disposable Docker lab.
@@ -535,34 +659,163 @@ flowchart LR
 
 
 
-## Short, Runnable Example
+## Reuse Two XML Notes
 
-### Create one small result
+The examples use one reusable document in `dbo.XQueryDocumentProbe`:
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+SELECT DocumentId, Payload, CategoryName
+FROM dbo.XQueryDocumentProbe;
 ```
 
-Expected result:
+The first note has `id=1`, `heading=Reminder`, and `date=2026-01-15`. The second has `id=2` and `heading=Reply`. That is enough to test reading, filtering, shredding, and mutation.
 
 ```text
-1 | Bike Rack
-PASS: matching Product was found.
+Document 1: Reminder
+Document 2: Reply
 ```
 
-### Verify the result
+## value(): Extract One Typed Scalar
+
+Use `[1]` when the XQuery path should return one value. The result is cast directly to a T-SQL type.
+
+```sql
+SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+DocumentId  NoteId  Heading
+1           1       Reminder
+2           2       Reply
+```
+
+## value(): Read an Attribute
+
+Attribute paths use `@mail` instead of a child-element path.
+
+```sql
+SELECT
+    noteNode.value('from[1]/@mail', 'varchar(50)') AS SenderMail,
+    noteNode.value('to[1]/@mail', 'varchar(50)') AS RecipientMail
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+ana@example.com | maria@example.com
+maria@example.com | ana@example.com
+```
+
+## exist(): Test Whether a Path Exists
+
+Use `exist()` for filtering. It returns `1`, `0`, or `NULL`, without forcing one XML value into a scalar column.
+
+```sql
+SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
+```
+
+```text
+DocumentId
+2
+```
+
+## nodes(): Shred Repeating Elements into Rows
+
+Use `nodes()` when one XML document should produce one or more relational rows.
+
+```sql
+SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+1 | 1 | 2026-01-15
+2 | 2 | 2026-01-16
+```
+
+## query(): Return an XML Fragment
+
+Use `query()` when the consumer needs an XML fragment rather than a scalar value.
 
 ```sql
 DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
 
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+SELECT @Xml.query('/Catalog/Product[@Id=1]') AS MatchingProduct;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+```text
+<Product Id="1"><Name>Bike Rack</Name></Product>
+```
+
+## modify(): Replace Text and an Attribute
+
+XML DML is atomic and uses `modify()` for replace, insert, and delete operations.
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="4">Adidas</Product></Wardrobe>
+```
+
+## modify(): Insert and Delete Nodes
+
+Each `modify()` call performs one focused XML DML action.
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+
+SET @Xml.modify('insert <Product Id="5">Reebok</Product> as last into (/Wardrobe)[1]');
+SET @Xml.modify('delete (/Wardrobe/Product[1])[1]');
+
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="5">Reebok</Product></Wardrobe>
+```
+
+## WITH XMLNAMESPACES: Read Default and Prefixed Namespaces
+
+A namespace mismatch returns no rows without necessarily raising an error. Declare every namespace used by the XPath expression.
+
+```sql
+WITH XMLNAMESPACES (
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT regionNode.value('@Name', 'varchar(25)') AS StateName,
+       regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+```
+
+```text
+Parana | Active
+```
+
+The complete setup, mutations, namespace scenario, assertions, and full evidence are in the [XQuery lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+
+## Related Articles
+
+- [Generating XML with FOR XML](/en/articles/generating-xml-with-for-xml/)
+- [XML Columns and Primary XML Indexes](/en/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusion and References
 
@@ -634,41 +887,92 @@ Expected result: one XML row containing `1001`, followed by a drained queue.
 
 
 
-## Short, Runnable Example
+## Define the Message Type
 
-### Create one small result
+A message type describes what is allowed inside a message.
+
+```sql
+CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+```
+
+This type accepts XML, but rejects malformed XML:
+
+```text
+WELL_FORMED_XML: valid XML accepted
+malformed XML: rejected
+```
+
+## Define the Contract
+
+The contract tells Service Broker who may send each message type.
+
+```sql
+CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+```
+
+In this monologue, only the initiator sends `SqlFromHellRequest`.
+
+## Create the Queue and Service
+
+The queue stores messages. The service binds that queue to the contract.
+
+```sql
+CREATE QUEUE dbo.SqlFromHellQueue;
+
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+```
+
+## Open a Dialog and Send
+
+A dialog handle correlates the send and receive operations.
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+MESSAGE TYPE SqlFromHellRequest
+(N'<Request><OrderId>1001</OrderId></Request>');
 ```
 
-Expected result:
+## Receive and Close
+
+Receive the XML body, extract the order number, and close both the conversation and dialog.
+
+```sql
+DECLARE @Message XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
+```
 
 ```text
 1001
 PASS: monologue delivered and drained.
 ```
 
-### Verify the result
+The complete setup, activation procedure, assertions, and output are in the [monologue lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
 
-```sql
-DECLARE @Message XML;
+## Related Articles
 
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
-FROM dbo.SqlFromHellQueue;
-
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-```
-
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
+- [Service Broker Cross-Database Dialog](/en/articles/service-broker-cross-database-dialog/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 
@@ -715,31 +1019,64 @@ This separation keeps the blog publication completely independent from the runna
 
 
 
-## Short, Runnable Example
+## Start the Container
 
-### Create one small result
+The compose command builds the image and waits for the SQL Server healthcheck.
+
+```bash
+docker compose up -d --build --wait
+```
+
+A running container is not enough. The lab also verifies that `sqlcmd` accepts a real query.
+
+## Check the Engine
 
 ```sql
 SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 ```
 
-Expected result:
+```text
+Microsoft SQL Server 2022
+SqlFromHellLab
+```
+
+## Run the Setup and Demo
+
+The runner executes SQL files by stage, keeping setup separate from verification:
+
+```bash
+node run.mjs run
+```
+
+The demonstration SQL creates a small sample table, inserts deterministic rows, and prints real output. The complete setup is kept in `src/02-setup.sql`.
+
+## Run the Assertions
+
+```bash
+node run.mjs test
+```
+
+The test stage compares exact results instead of relying on screenshots:
 
 ```text
-SQL Server 2022 | SqlFromHellLab
-PASS: environment and assertions verified.
+PASS: SQL Server 2022 is reachable.
+PASS: SqlFromHellLab database was created.
+PASS: demonstration rows are valid.
 ```
 
-### Verify the result
+## Clean Everything
 
-```sql
-SELECT COUNT(*) AS CurrentUserDatabases
-FROM sys.databases
-WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
+```bash
+./run.sh down
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+This removes the container and disposable volume. The complete lifecycle scripts are in the [Docker lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+
+## Related Articles
+
+- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 
@@ -766,10 +1103,11 @@ SQL Server's XML indexing hierarchy requires a clustered primary key on the base
 
 ```mermaid
 flowchart TD
-  Table[(dbo.XmlDocumentProbe + Clustered PK)] --> Primary[Primary XML Index: all nodes]
-  Primary --> Prop[Secondary FOR PROPERTY: multi-value reads]
-  Primary --> Path[Secondary FOR PATH: exist() path predicates]
-  Primary --> Val[Secondary FOR VALUE: wildcard value lookups]
+  Table[dbo.XmlDocumentProbe + Clustered PK] --> Primary[PRIMARY XML Index]
+  Primary --> Property[Secondary FOR PROPERTY]
+  Primary --> Path[Secondary FOR PATH]
+  Property --> Reads[value() for known properties]
+  Path --> Filters[exist() for status paths]
 ```
 
 - **Primary XML Index**: prerequisite for every secondary XML index; indexes every node in the XML column.
@@ -787,33 +1125,130 @@ flowchart TD
 
 
 
-## Short, Runnable Example
+## Reuse One XML Document Table
 
-### Create one small result
+The lab uses three documents with stable `DocumentId` and `SearchKey` columns:
 
 ```sql
-CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
-ON dbo.XmlDocumentProbe(DocumentXml);
+SELECT DocumentId, SearchKey
+FROM dbo.XmlDocumentProbe;
 ```
 
-Expected result:
+Each `Payload` contains `OrderId`, `Status`, and `Total`:
 
 ```text
-Primary index: 1
-Secondary PROPERTY index: 1
-PASS: XML indexes verified.
+1 | 1001 | Paid | 49.90
+2 | 1002 | Pending | 89.90
+3 | 1003 | Paid | 125.00
 ```
 
-### Verify the result
+## Create the Primary XML Index
+
+The primary index builds the internal node table for all XML paths and values.
 
 ```sql
-CREATE XML INDEX IX_XmlDocument_Property
-ON dbo.XmlDocumentProbe(DocumentXml)
-USING XML INDEX IX_XmlDocument_Primary
+CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+```
+
+It is required before creating any secondary XML index:
+
+```text
+IX_XmlDocumentProbe_Payload | PRIMARY_XML
+```
+
+## Read Typed Scalar Properties
+
+Use `value()` to project XML elements into typed T-SQL columns.
+
+```sql
+SELECT
+  DocumentId,
+  Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+  Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe;
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+## Filter with exist() and a Secondary PATH Index
+
+Create a PATH index for repeated path predicates:
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PATH;
+```
+
+Then filter rows with `exist()`:
+
+```sql
+SELECT DocumentId
+FROM dbo.XmlDocumentProbe
+WHERE Payload.exist('/Document/Status[.= "Paid"]') = 1;
+```
+
+```text
+1
+3
+```
+
+## Shred Documents with nodes()
+
+Use `nodes()` when one XML document should become one or more relational rows.
+
+```sql
+SELECT
+  doc.DocumentId,
+  node.value('OrderId[1]', 'int') AS OrderId,
+  node.value('Status[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe AS doc
+CROSS APPLY doc.Payload.nodes('/Document') AS shredded(node);
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+## Create a Secondary PROPERTY Index
+
+Use `FOR PROPERTY` when a known base row needs multiple XML property values.
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
 FOR PROPERTY;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+Inspect all XML indexes in `sys.xml_indexes`:
+
+```sql
+SELECT name, xml_index_type_description, secondary_type_desc
+FROM sys.xml_indexes
+WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe');
+```
+
+```text
+IX_XmlDocumentProbe_Payload        | PRIMARY_XML | NULL
+IX_XmlDocumentProbe_Payload_Path   | SECONDARY_XML | PATH
+IX_XmlDocumentProbe_Payload_Property | SECONDARY_XML | PROPERTY
+```
+
+The complete setup, scalar reads, filtering, shredding, and index verification are in the [XML index lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+
+## Related Articles
+
+- [Generating XML with FOR XML](/en/articles/generating-xml-with-for-xml/)
+- [Querying XML with XQuery](/en/articles/querying-xml-with-xquery/)
 
 ## Conclusion and References
 

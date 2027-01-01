@@ -38,31 +38,44 @@ MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/Cor
 <h2>Cas d'Usage et Compromis</h2>
 <p>Les dialogues inter-bases conviennent aux topologies SQL Server contrôlées qui exigent des échanges transactionnels, ordonnés et asynchrones. Ils conviennent mal aux API exposées sur Internet, aux gros payloads ou aux systèmes exigeant des retries externes durables.</p>
 <p>Pour Azure SQL Database, utilisez Azure Service Bus ou Queue Storage avec une outbox explicite. Azure SQL Managed Instance peut supporter Service Broker, mais le réseau et les routes doivent être validés.</p>
-<h2>Exemple Court Exécutable</h2>
-<h3>Créer un petit résultat</h3>
+<h2>Types de Messages Correspondants</h2>
+<pre><code class="language-sql">CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
+CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<h2>Contrat Correspondant</h2>
+<pre><code class="language-sql">CREATE CONTRACT SfhDialogContract
+(
+  SfhRequest SENT BY INITIATOR,
+  SfhResponse SENT BY TARGET
+);
+</code></pre>
+<h2>Envoyer la Requête</h2>
 <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
-
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
 ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
-
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
+MESSAGE TYPE SfhRequest
+(N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Résultat attendu:</p>
+<h2>Répondre dans la Base Cible</h2>
+<pre><code class="language-sql">RECEIVE TOP (1) @Request = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhTargetQueue;
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhResponse
+(N'&lt;Response&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;Status&gt;processed&lt;/Status&gt;&lt;/Response&gt;');
+</code></pre>
+<h2>Recevoir la Réponse et Fermer</h2>
 <pre><code class="language-text">processed
 PASS: REQ-1001 response recorded.
 </code></pre>
-<h3>Vérifier le résultat</h3>
-<pre><code class="language-sql">DECLARE @Response XML;
-
-RECEIVE TOP (1)
-  @Response = CAST(message_body AS XML)
-FROM dbo.SfhInitiatorQueue;
-
-SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
-</code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">runnable lab</a>.</p>
+<p>La configuration complète est disponible dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">laboratoire cross-database</a>.</p>
+<h2>Articles Connexes</h2>
+<ul>
+<li><a href="/fr/articles/service-broker-monologue-in-docker/">Monologue Service Broker</a></li>
+<li><a href="/fr/articles/service-broker-queue-activation/">Activation de File Service Broker</a></li>
+</ul>
 <h2>Conclusion et Références</h2>
 <p>Utilisez des contrats explicites de requête-réponse, une conversation par opération logique et une observation complète du cycle de vie. Le laboratoire vérifie cet échange sur SQL Server 2022.</p>
 <ul>

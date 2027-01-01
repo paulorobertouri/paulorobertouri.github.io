@@ -24,14 +24,14 @@ Cada modo de `FOR XML` equilibra concisão e controle explícito de hierarquia:
 
 ```mermaid
 flowchart LR
-  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: um elemento por linha]
-  Rows --> Auto[AUTO: hierarquia inferida por JOIN]
-  Rows --> Path[PATH: caminhos XPath explícitos]
-  Rows --> Explicit[EXPLICIT: tabela universal Tag/Parent]
-  Raw --> Xml[XML tipado com TYPE]
-  Auto --> Xml
-  Path --> Xml
-  Explicit --> Xml
+  Query[ForXmlCategory + ForXmlProduct] --> Raw[RAW: one element per row]
+  Query --> Auto[AUTO: nested by joined tables]
+  Query --> Path[PATH: explicit attributes and elements]
+  Query --> Explicit[EXPLICIT: explicit Tag and Parent]
+  Raw --> Result[XML result plus TYPE]
+  Auto --> Result
+  Path --> Result
+  Explicit --> Result
 ```
 
 - **RAW** gera um elemento por linha (atributos por padrão, ou elementos filhos com `ELEMENTS`).
@@ -237,6 +237,11 @@ FOR XML RAW('Product'), BINARY BASE64, TYPE;
 Para arquivos maiores, object storage e uma URL assinada normalmente são uma opção melhor.
 
 A configuração completa, os seis formatos, as asserções e toda a evidência estão no [laboratório de FOR XML](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml).
+
+## Artigos Relacionados
+
+- [Consultando XML com XQuery](/pt-br/articles/querying-xml-with-xquery/)
+- [Colunas XML e Índices XML](/pt-br/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusão e Referências
 

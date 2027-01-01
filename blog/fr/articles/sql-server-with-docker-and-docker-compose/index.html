@@ -29,21 +29,37 @@ node run.mjs test
 <li><strong>Mémoire et ports</strong> : SQL Server sous Linux exige au moins 2 Go de RAM ; définissez <code>SQLSERVER_PORT=14331</code> si le port <code>1433</code> est déjà utilisé.</li>
 <li><strong>Différences Azure SQL</strong> : Azure SQL Database restreint les instructions <code>USE</code> inter-bases et plusieurs paramètres au niveau serveur.</li>
 </ul>
-<h2>Exemple Court Exécutable</h2>
-<h3>Créer un petit résultat</h3>
+<h2>Démarrer le Conteneur</h2>
+<p>Compose construit l'image et attend le healthcheck réel de SQL Server:</p>
+<pre><code class="language-bash">docker compose up -d --build --wait
+</code></pre>
+<h2>Vérifier le Moteur</h2>
 <pre><code class="language-sql">SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 </code></pre>
-<p>Résultat attendu:</p>
-<pre><code class="language-text">SQL Server 2022 | SqlFromHellLab
-PASS: environment and assertions verified.
+<pre><code class="language-text">Microsoft SQL Server 2022
+SqlFromHellLab
 </code></pre>
-<h3>Vérifier le résultat</h3>
-<pre><code class="language-sql">SELECT COUNT(*) AS CurrentUserDatabases
-FROM sys.databases
-WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
+<h2>Exécuter la Préparation et la Démonstration</h2>
+<pre><code class="language-bash">node run.mjs run
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose">runnable lab</a>.</p>
+<p>Les scripts créent des données déterministes et affichent la sortie réelle. Toute la préparation est dans <code>src/02-setup.sql</code>.</p>
+<h2>Exécuter les Assertions</h2>
+<pre><code class="language-bash">node run.mjs test
+</code></pre>
+<pre><code class="language-text">PASS: SQL Server 2022 est accessible.
+PASS: la base SqlFromHellLab a été créée.
+PASS: les lignes démontrées sont valides.
+</code></pre>
+<h2>Supprimer Tous les Éléments</h2>
+<pre><code class="language-bash">./run.sh down
+</code></pre>
+<p>Cette commande supprime le conteneur et le volume jetable. Tous les scripts sont dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose">laboratoire Docker</a>.</p>
+<h2>Articles Connexes</h2>
+<ul>
+<li><a href="/fr/articles/service-broker-monologue-in-docker/">Monologue Service Broker</a></li>
+<li><a href="/fr/articles/service-broker-queue-activation/">Activation de File Service Broker</a></li>
+</ul>
 <h2>Conclusion et Références</h2>
 <p>Traitez vos instances locales SQL Server comme une infrastructure jetable. Réunir préparation, démonstration, assertions et nettoyage dans un dossier Docker Compose autonome transforme des extraits fragiles en preuves reproductibles.</p>
 <ul>

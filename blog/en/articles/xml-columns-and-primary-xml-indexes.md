@@ -24,10 +24,11 @@ SQL Server's XML indexing hierarchy requires a clustered primary key on the base
 
 ```mermaid
 flowchart TD
-  Table[(dbo.XmlDocumentProbe + Clustered PK)] --> Primary[Primary XML Index: all nodes]
-  Primary --> Prop[Secondary FOR PROPERTY: multi-value reads]
-  Primary --> Path[Secondary FOR PATH: exist() path predicates]
-  Primary --> Val[Secondary FOR VALUE: wildcard value lookups]
+  Table[dbo.XmlDocumentProbe + Clustered PK] --> Primary[PRIMARY XML Index]
+  Primary --> Property[Secondary FOR PROPERTY]
+  Primary --> Path[Secondary FOR PATH]
+  Property --> Reads[value() for known properties]
+  Path --> Filters[exist() for status paths]
 ```
 
 - **Primary XML Index**: prerequisite for every secondary XML index; indexes every node in the XML column.
@@ -45,33 +46,130 @@ flowchart TD
 
 
 
-## Short, Runnable Example
+## Reuse One XML Document Table
 
-### Create one small result
+The lab uses three documents with stable `DocumentId` and `SearchKey` columns:
 
 ```sql
-CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
-ON dbo.XmlDocumentProbe(DocumentXml);
+SELECT DocumentId, SearchKey
+FROM dbo.XmlDocumentProbe;
 ```
 
-Expected result:
+Each `Payload` contains `OrderId`, `Status`, and `Total`:
 
 ```text
-Primary index: 1
-Secondary PROPERTY index: 1
-PASS: XML indexes verified.
+1 | 1001 | Paid | 49.90
+2 | 1002 | Pending | 89.90
+3 | 1003 | Paid | 125.00
 ```
 
-### Verify the result
+## Create the Primary XML Index
+
+The primary index builds the internal node table for all XML paths and values.
 
 ```sql
-CREATE XML INDEX IX_XmlDocument_Property
-ON dbo.XmlDocumentProbe(DocumentXml)
-USING XML INDEX IX_XmlDocument_Primary
+CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+```
+
+It is required before creating any secondary XML index:
+
+```text
+IX_XmlDocumentProbe_Payload | PRIMARY_XML
+```
+
+## Read Typed Scalar Properties
+
+Use `value()` to project XML elements into typed T-SQL columns.
+
+```sql
+SELECT
+  DocumentId,
+  Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+  Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe;
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+## Filter with exist() and a Secondary PATH Index
+
+Create a PATH index for repeated path predicates:
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PATH;
+```
+
+Then filter rows with `exist()`:
+
+```sql
+SELECT DocumentId
+FROM dbo.XmlDocumentProbe
+WHERE Payload.exist('/Document/Status[.= "Paid"]') = 1;
+```
+
+```text
+1
+3
+```
+
+## Shred Documents with nodes()
+
+Use `nodes()` when one XML document should become one or more relational rows.
+
+```sql
+SELECT
+  doc.DocumentId,
+  node.value('OrderId[1]', 'int') AS OrderId,
+  node.value('Status[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe AS doc
+CROSS APPLY doc.Payload.nodes('/Document') AS shredded(node);
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+## Create a Secondary PROPERTY Index
+
+Use `FOR PROPERTY` when a known base row needs multiple XML property values.
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
 FOR PROPERTY;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+Inspect all XML indexes in `sys.xml_indexes`:
+
+```sql
+SELECT name, xml_index_type_description, secondary_type_desc
+FROM sys.xml_indexes
+WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe');
+```
+
+```text
+IX_XmlDocumentProbe_Payload        | PRIMARY_XML | NULL
+IX_XmlDocumentProbe_Payload_Path   | SECONDARY_XML | PATH
+IX_XmlDocumentProbe_Payload_Property | SECONDARY_XML | PROPERTY
+```
+
+The complete setup, scalar reads, filtering, shredding, and index verification are in the [XML index lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+
+## Related Articles
+
+- [Generating XML with FOR XML](/en/articles/generating-xml-with-for-xml/)
+- [Querying XML with XQuery](/en/articles/querying-xml-with-xquery/)
 
 ## Conclusion and References
 

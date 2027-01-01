@@ -51,34 +51,87 @@ flowchart LR
 
 
 
-## Exemplo Curto Executável
+## Reutilize Dois Documentos XML
 
-### Criar um pequeno resultado
+Os exemplos usam `dbo.XQueryDocumentProbe`: o documento 1 tem `Heading=Reminder` e o documento 2 tem `Heading=Reply`.
+
+## value(): Extraia um Escalar Tipado
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+SELECT
+  probe.DocumentId,
+  noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
 ```
-
-Resultado esperado:
 
 ```text
-1 | Bike Rack
-PASS: matching Product was found.
+1 | Reminder
+2 | Reply
 ```
 
-### Verificar o resultado
+## exist(): Teste se o Caminho Existe
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+```text
+DocumentId
+2
+```
+
+## nodes(): Transforme Nós em Linhas
+
+```sql
+SELECT
+  probe.DocumentId,
+  noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+1 | 2026-01-15
+2 | 2026-01-16
+```
+
+## modify(): Substitua Texto e Atributo
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="4">Adidas</Product></Wardrobe>
+```
+
+## WITH XMLNAMESPACES: Leia Namespaces
+
+Declare o namespace padrão e os prefixados antes do XPath:
+
+```sql
+WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/',
+                    'http://tempuri2.org/' AS ns2)
+SELECT regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+```
+
+```text
+Active
+```
+
+A configuração completa, os testes e todas as evidências estão no [laboratório de XQuery](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+
+## Artigos Relacionados
+
+- [Gerando XML com FOR XML](/pt-br/articles/generating-xml-with-for-xml/)
+- [Colunas XML e Índices XML](/pt-br/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusão e Referências
 

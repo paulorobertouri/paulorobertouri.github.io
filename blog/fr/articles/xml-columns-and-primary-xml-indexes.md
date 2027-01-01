@@ -22,10 +22,11 @@ L'objectif est un modèle hybride : conserver les clés stables (`DocumentId`, `
 
 ```mermaid
 flowchart TD
-  Table[(dbo.XmlDocumentProbe + PK Clustered)] --> Primary[Index XML primaire : tous les nœuds]
-  Primary --> Prop[Secondaire FOR PROPERTY : lectures multiples]
-  Primary --> Path[Secondaire FOR PATH : filtres exist() par chemin]
-  Primary --> Val[Secondaire FOR VALUE : recherche par valeur]
+  Table[dbo.XmlDocumentProbe + Clustered PK] --> Primary[PRIMARY XML Index]
+  Primary --> Property[Secondary FOR PROPERTY]
+  Primary --> Path[Secondary FOR PATH]
+  Property --> Reads[value() for known properties]
+  Path --> Filters[exist() for status paths]
 ```
 
 - **Index XML primaire** : prérequis pour tout index XML secondaire.
@@ -41,33 +42,78 @@ flowchart TD
 
 
 
-## Exemple Court Exécutable
-
-### Créer un petit résultat
+## Réutiliser les Trois Mêmes Documents
 
 ```sql
-CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
-ON dbo.XmlDocumentProbe(DocumentXml);
+SELECT DocumentId, SearchKey
+FROM dbo.XmlDocumentProbe;
 ```
-
-Résultat attendu:
 
 ```text
-Primary index: 1
-Secondary PROPERTY index: 1
-PASS: XML indexes verified.
+1 | 1001 | Paid | 49.90
+2 | 1002 | Pending | 89.90
+3 | 1003 | Paid | 125.00
 ```
 
-### Vérifier le résultat
+## PRIMARY: Créer l'Index XML Principal
 
 ```sql
-CREATE XML INDEX IX_XmlDocument_Property
-ON dbo.XmlDocumentProbe(DocumentXml)
-USING XML INDEX IX_XmlDocument_Primary
+CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+```
+
+```text
+IX_XmlDocumentProbe_Payload | PRIMARY_XML
+```
+
+## PROPERTY: Créer un Index Secondaire par Propriété
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
 FOR PROPERTY;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+## PATH: Filtrer avec exist()
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PATH;
+
+SELECT DocumentId
+FROM dbo.XmlDocumentProbe
+WHERE Payload.exist('/Document/Status[.="Paid"]') = 1;
+```
+
+```text
+1
+3
+```
+
+## value(): Lire des Valeurs Typées
+
+```sql
+SELECT DocumentId,
+       Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+       Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe;
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+La configuration complète et toutes les preuves sont disponibles dans le [laboratoire des index XML](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+
+## Articles Connexes
+
+- [Générer du XML avec FOR XML](/fr/articles/generating-xml-with-for-xml/)
+- [Interroger du XML avec XQuery](/fr/articles/querying-xml-with-xquery/)
 
 ## Conclusion et Références
 

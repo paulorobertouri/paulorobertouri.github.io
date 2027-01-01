@@ -28,24 +28,59 @@
 <li><strong>Escopo de <code>.modify()</code></strong>: Cada chamada executa apenas uma operação XML DML por vez. Para transformações estruturais pesadas em documentos grandes, reconstrua o XML na aplicação ou com <code>FOR XML</code>.</li>
 <li><strong>Azure SQL</strong>: Todos os métodos XQuery e <code>WITH XMLNAMESPACES</code> funcionam de forma idêntica no SQL Server 2022 e no Azure SQL Database.</li>
 </ul>
-<h2>Exemplo Curto Executável</h2>
-<h3>Criar um pequeno resultado</h3>
-<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
-
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+<h2>Reutilize Dois Documentos XML</h2>
+<p>Os exemplos usam <code>dbo.XQueryDocumentProbe</code>: o documento 1 tem <code>Heading=Reminder</code> e o documento 2 tem <code>Heading=Reply</code>.</p>
+<h2>value(): Extraia um Escalar Tipado</h2>
+<pre><code class="language-sql">SELECT
+  probe.DocumentId,
+  noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
 </code></pre>
-<p>Resultado esperado:</p>
-<pre><code class="language-text">1 | Bike Rack
-PASS: matching Product was found.
+<pre><code class="language-text">1 | Reminder
+2 | Reply
 </code></pre>
-<h3>Verificar o resultado</h3>
-<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
-
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+<h2>exist(): Teste se o Caminho Existe</h2>
+<pre><code class="language-sql">SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">runnable lab</a>.</p>
+<pre><code class="language-text">DocumentId
+2
+</code></pre>
+<h2>nodes(): Transforme Nós em Linhas</h2>
+<pre><code class="language-sql">SELECT
+  probe.DocumentId,
+  noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+</code></pre>
+<pre><code class="language-text">1 | 2026-01-15
+2 | 2026-01-16
+</code></pre>
+<h2>modify(): Substitua Texto e Atributo</h2>
+<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Wardrobe&gt;&lt;Product Id="1"&gt;Nike&lt;/Product&gt;&lt;/Wardrobe&gt;';
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+SELECT @Xml;
+</code></pre>
+<pre><code class="language-text">&lt;Wardrobe&gt;&lt;Product Id="4"&gt;Adidas&lt;/Product&gt;&lt;/Wardrobe&gt;
+</code></pre>
+<h2>WITH XMLNAMESPACES: Leia Namespaces</h2>
+<p>Declare o namespace padrão e os prefixados antes do XPath:</p>
+<pre><code class="language-sql">WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/',
+                    'http://tempuri2.org/' AS ns2)
+SELECT regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+</code></pre>
+<pre><code class="language-text">Active
+</code></pre>
+<p>A configuração completa, os testes e todas as evidências estão no <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">laboratório de XQuery</a>.</p>
+<h2>Artigos Relacionados</h2>
+<ul>
+<li><a href="/pt-br/articles/generating-xml-with-for-xml/">Gerando XML com FOR XML</a></li>
+<li><a href="/pt-br/articles/xml-columns-and-primary-xml-indexes/">Colunas XML e Índices XML</a></li>
+</ul>
 <h2>Conclusão e Referências</h2>
 <p>Combine <code>nodes()</code> e <code>value()</code> para extração tipada, <code>exist()</code> para filtros, <code>modify()</code> para ajustes pontuais e <code>WITH XMLNAMESPACES</code> sempre que houver URIs no documento. Automatizar essas asserções em Docker elimina surpresas silenciosas com caminhos XPath.</p>
 <ul>

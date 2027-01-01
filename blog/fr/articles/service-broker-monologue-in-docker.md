@@ -56,41 +56,67 @@ Résultat attendu: un message XML avec `OrderId` égal à `1001`.
 
 
 
-## Exemple Court Exécutable
+## Type de Message
 
-### Créer un petit résultat
+Un type de message valide le contenu envoyé:
+
+```sql
+CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+```
+
+## Contrat
+
+```sql
+CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+```
+
+## File et Service
+
+```sql
+CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+```
+
+## Ouvrir le Dialogue et Envoyer
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
-
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
 ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
-
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+MESSAGE TYPE SqlFromHellRequest
+(N'<Request><OrderId>1001</OrderId></Request>');
 ```
 
-Résultat attendu:
+## Recevoir et Fermer
+
+```sql
+DECLARE @Message XML, @DialogHandle UNIQUEIDENTIFIER;
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
+```
 
 ```text
 1001
 PASS: monologue delivered and drained.
 ```
 
-### Vérifier le résultat
+La configuration complète est disponible dans le [laboratoire monologue](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
 
-```sql
-DECLARE @Message XML;
+## Articles Connexes
 
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
-FROM dbo.SqlFromHellQueue;
-
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-```
-
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
+- [Dialogue Cross-Database Service Broker](/fr/articles/service-broker-cross-database-dialog/)
+- [Activation de File Service Broker](/fr/articles/service-broker-queue-activation/)
 
 ## Conclusion et Références
 

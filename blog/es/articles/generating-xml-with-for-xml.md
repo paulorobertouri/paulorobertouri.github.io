@@ -22,14 +22,14 @@ La cláusula `FOR XML` de SQL Server resuelve el escape, la tipificación, los n
 
 ```mermaid
 flowchart LR
-  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: un elemento por fila]
-  Rows --> Auto[AUTO: jerarquía inferida por JOIN]
-  Rows --> Path[PATH: rutas XPath explícitas]
-  Rows --> Explicit[EXPLICIT: tabla universal Tag/Parent]
-  Raw --> Xml[XML tipado con TYPE]
-  Auto --> Xml
-  Path --> Xml
-  Explicit --> Xml
+  Query[ForXmlCategory + ForXmlProduct] --> Raw[RAW: one element per row]
+  Query --> Auto[AUTO: nested by joined tables]
+  Query --> Path[PATH: explicit attributes and elements]
+  Query --> Explicit[EXPLICIT: explicit Tag and Parent]
+  Raw --> Result[XML result plus TYPE]
+  Auto --> Result
+  Path --> Result
+  Explicit --> Result
 ```
 
 - **RAW** emite un elemento plano por fila.
@@ -230,6 +230,11 @@ FOR XML RAW('Product'), BINARY BASE64, TYPE;
 Para archivos grandes, el almacenamiento de objetos y una URL firmada suelen ser mejores.
 
 La configuración completa, los formatos, las pruebas y las evidencias están en el [laboratorio de FOR XML](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml).
+
+## Artículos Relacionados
+
+- [Consultar XML con XQuery](/es/articles/querying-xml-with-xquery/)
+- [Columnas XML e Índices XML](/es/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusión y Referencias
 

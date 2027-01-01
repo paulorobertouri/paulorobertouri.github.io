@@ -23,13 +23,25 @@ A procedure de ativação é esse leitor. Ela começa automaticamente quando o S
 A fila ativa uma procedure iniciando leitores quando chegam mensagens. Cada leitor processa uma ou várias mensagens em loops curtos, confirma somente o trabalho bem-sucedido e retorna quando não há mensagens restantes.
 
 ```mermaid
-flowchart LR
-  Sender[Transação de origem] --> Queue[Fila do Service Broker]
-  Queue --> Reader[Leitor de ativação]
-  Reader --> Receive[WAITFOR RECEIVE]
-  Receive --> Commit[Processar e confirmar]
-  Receive --> EndDialog[EndDialog ou Error]
-  Commit --> Queue
+sequenceDiagram
+  participant Sender as Transação de origem
+  participant Queue as Fila do Service Broker
+  participant Reader as Leitor de ativação
+
+  Sender->>Queue: Envia mensagem XML
+  Queue->>Reader: Ativa o leitor
+  Reader->>Queue: WAITFOR RECEIVE
+
+  alt Mensagem da aplicação
+    Reader->>Reader: Insere o resultado e confirma
+    Reader->>Queue: END CONVERSATION
+  else EndDialog ou Error
+    Reader->>Queue: Fecha o handle da conversa
+  else Fila vazia
+    Reader->>Reader: Timeout e sai do loop
+  end
+
+  Note over Queue,Reader: Repete apenas para mensagens restantes
 ```
 
 ## Exemplo Mínimo
@@ -75,44 +87,63 @@ Use ativação para trabalho limitado no banco, mantenha chamadas externas fora 
 
 
 
-## Exemplo Curto Executável
-
-### Criar um pequeno resultado
+## Crie a Fila
 
 ```sql
-DECLARE @Message XML, @MessageType SYSNAME;
-
-WAITFOR (
-  RECEIVE TOP (1)
-    @Message = CAST(message_body AS XML),
-    @MessageType = message_type_name
-  FROM dbo.SqlFromHellQueue
-), TIMEOUT 1000;
-
-SELECT @MessageType AS MessageType,
-       @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
 ```
 
-Resultado esperado:
+## Crie a Procedure de Recebimento
 
-```text
-SqlFromHellRequest | 1001
-PASS: activation processed 1001.
+```sql
+CREATE PROCEDURE dbo.ServiceBrokerActivationProc
+AS
+BEGIN
+  DECLARE @Message XML, @Handle UNIQUEIDENTIFIER, @Type SYSNAME;
+  WAITFOR (
+    RECEIVE TOP (1) @Message = CAST(message_body AS XML),
+      @Handle = conversation_handle, @Type = message_type_name
+    FROM dbo.SqlFromHellQueue
+  ), TIMEOUT 1000;
+END;
 ```
 
-### Verificar o resultado
+## Habilite a Ativação
 
 ```sql
 ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
-(
-  STATUS = ON,
-  PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
-  MAX_QUEUE_READERS = 1,
-  EXECUTE AS OWNER
-);
+(STATUS = ON, PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
+ MAX_QUEUE_READERS = 1, EXECUTE AS OWNER);
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
+## Envie uma Mensagem
+
+```sql
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SqlFromHellRequest
+(N'<Request><OrderId>1001</OrderId></Request>');
+```
+
+## Verifique o Resultado Assíncrono
+
+```text
+1001 | SqlFromHellRequest
+0
+PASS: activation processed 1001 and drained the queue.
+```
+
+A configuração completa está no [laboratório de ativação](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
+
+## Artigos Relacionados
+
+- [Monólogo do Service Broker](/pt-br/articles/service-broker-monologue-in-docker/)
+- [Diálogo Cross-Database do Service Broker](/pt-br/articles/service-broker-cross-database-dialog/)
 
 ## Conclusão e Referências
 

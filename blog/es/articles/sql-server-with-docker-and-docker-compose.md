@@ -44,31 +44,58 @@ Esta separación mantiene el blog independiente de los archivos ejecutables: pue
 
 
 
-## Ejemplo Corto Ejecutable
+## Inicia el Contenedor
 
-### Crear un resultado pequeño
+Compose crea la imagen y espera el healthcheck real de SQL Server:
+
+```bash
+docker compose up -d --build --wait
+```
+
+## Comprueba el Motor
 
 ```sql
 SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 ```
 
-Resultado esperado:
+```text
+Microsoft SQL Server 2022
+SqlFromHellLab
+```
+
+## Ejecuta Configuración y Demo
+
+```bash
+node run.mjs run
+```
+
+Los scripts crean datos deterministas e imprimen la salida real. El setup completo está en `src/02-setup.sql`.
+
+## Ejecuta las Aserciones
+
+```bash
+node run.mjs test
+```
 
 ```text
-SQL Server 2022 | SqlFromHellLab
-PASS: environment and assertions verified.
+PASS: SQL Server 2022 está accesible.
+PASS: la base SqlFromHellLab fue creada.
+PASS: las filas demostradas son válidas.
 ```
 
-### Verificar el resultado
+## Elimina Todo
 
-```sql
-SELECT COUNT(*) AS CurrentUserDatabases
-FROM sys.databases
-WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
+```bash
+./run.sh down
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+Este comando elimina el contenedor y el volumen descartable. Los scripts completos están en el [laboratorio Docker](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+
+## Artículos Relacionados
+
+- [Monólogo de Service Broker](/es/articles/service-broker-monologue-in-docker/)
+- [Activación de Cola de Service Broker](/es/articles/service-broker-queue-activation/)
 
 ## Conclusión y Referencias
 

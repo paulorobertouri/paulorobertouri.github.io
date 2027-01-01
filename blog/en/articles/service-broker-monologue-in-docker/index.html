@@ -40,31 +40,66 @@ END CONVERSATION @DialogHandle;
 <li><strong>Single-database vs. cross-instance</strong>: <code>WITH ENCRYPTION = OFF</code> is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.</li>
 <li><strong>Azure SQL compatibility warning</strong>: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and <strong>Azure SQL Managed Instance</strong>, but is <strong>not</strong> supported in single-database <strong>Azure SQL Database</strong>. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.</li>
 </ul>
-<h2>Short, Runnable Example</h2>
-<h3>Create one small result</h3>
+<h2>Define the Message Type</h2>
+<p>A message type describes what is allowed inside a message.</p>
+<pre><code class="language-sql">CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<p>This type accepts XML, but rejects malformed XML:</p>
+<pre><code class="language-text">WELL_FORMED_XML: valid XML accepted
+malformed XML: rejected
+</code></pre>
+<h2>Define the Contract</h2>
+<p>The contract tells Service Broker who may send each message type.</p>
+<pre><code class="language-sql">CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+</code></pre>
+<p>In this monologue, only the initiator sends <code>SqlFromHellRequest</code>.</p>
+<h2>Create the Queue and Service</h2>
+<p>The queue stores messages. The service binds that queue to the contract.</p>
+<pre><code class="language-sql">CREATE QUEUE dbo.SqlFromHellQueue;
+
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+</code></pre>
+<h2>Open a Dialog and Send</h2>
+<p>A dialog handle correlates the send and receive operations.</p>
 <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+MESSAGE TYPE SqlFromHellRequest
+(N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Expected result:</p>
-<pre><code class="language-text">1001
-PASS: monologue delivered and drained.
-</code></pre>
-<h3>Verify the result</h3>
+<h2>Receive and Close</h2>
+<p>Receive the XML body, extract the order number, and close both the conversation and dialog.</p>
 <pre><code class="language-sql">DECLARE @Message XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
 FROM dbo.SqlFromHellQueue;
 
 SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">runnable lab</a>.</p>
+<pre><code class="language-text">1001
+PASS: monologue delivered and drained.
+</code></pre>
+<p>The complete setup, activation procedure, assertions, and output are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">monologue lab</a>.</p>
+<h2>Related Articles</h2>
+<ul>
+<li><a href="/en/articles/service-broker-cross-database-dialog/">Service Broker Cross-Database Dialog</a></li>
+<li><a href="/en/articles/service-broker-queue-activation/">Service Broker Queue Activation</a></li>
+</ul>
 <h2>Conclusion and References</h2>
 <p>Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (<code>EndDialog</code>), poison-message handling, and <code>sys.transmission_queue</code> monitoring as non-optional parts of the design.</p>
 <ul>

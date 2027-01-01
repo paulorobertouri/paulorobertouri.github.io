@@ -31,31 +31,49 @@ MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderI
 <li><strong>Banco único vs. entre instâncias</strong>: <code>WITH ENCRYPTION = OFF</code> atende diálogos locais no mesmo banco; comunicação entre servidores requer endpoints, certificados, rotas e Database Master Key.</li>
 <li><strong>Diferença crítica no Azure SQL</strong>: O Service Broker é suportado no SQL Server (local, VM, Docker) e no <strong>Azure SQL Managed Instance</strong>, mas <strong>não</strong> existe no <strong>Azure SQL Database</strong> (banco individual). Nesse caso, prefira tabela outbox transacional integrada ao Azure Service Bus ou Azure Queue Storage.</li>
 </ul>
-<h2>Exemplo Curto Executável</h2>
-<h3>Criar um pequeno resultado</h3>
+<h2>Tipo de Mensagem</h2>
+<p>Um tipo de mensagem valida o conteúdo enviado:</p>
+<pre><code class="language-sql">CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<h2>Contrato</h2>
+<pre><code class="language-sql">CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+</code></pre>
+<h2>Fila e Serviço</h2>
+<pre><code class="language-sql">CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+</code></pre>
+<h2>Abrir Diálogo e Enviar</h2>
 <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
-
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
 ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
-
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+MESSAGE TYPE SqlFromHellRequest
+(N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Resultado esperado:</p>
+<h2>Receber e Fechar</h2>
+<pre><code class="language-sql">DECLARE @Message XML, @DialogHandle UNIQUEIDENTIFIER;
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
+</code></pre>
 <pre><code class="language-text">1001
 PASS: monologue delivered and drained.
 </code></pre>
-<h3>Verificar o resultado</h3>
-<pre><code class="language-sql">DECLARE @Message XML;
-
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
-FROM dbo.SqlFromHellQueue;
-
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-</code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">runnable lab</a>.</p>
+<p>A configuração completa está no <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">laboratório de monólogo</a>.</p>
+<h2>Artigos Relacionados</h2>
+<ul>
+<li><a href="/pt-br/articles/service-broker-cross-database-dialog/">Diálogo Cross-Database do Service Broker</a></li>
+<li><a href="/pt-br/articles/service-broker-queue-activation/">Ativação de Fila do Service Broker</a></li>
+</ul>
 <h2>Conclusão e Referências</h2>
 <p>O Service Broker é excelente quando você precisa de processamento assíncrono estritamente transacional e ordenado dentro do SQL Server ou Azure SQL Managed Instance. Trate fechamento de diálogos (<code>EndDialog</code>), poison messages e monitoramento da <code>sys.transmission_queue</code> desde o primeiro dia.</p>
 <ul>

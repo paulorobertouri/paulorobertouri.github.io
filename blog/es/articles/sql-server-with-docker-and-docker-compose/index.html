@@ -19,21 +19,37 @@
 <li><strong>Memoria y puertos</strong>: SQL Server en Linux requiere al menos 2 GB de RAM; si el puerto <code>1433</code> está ocupado, define <code>SQLSERVER_PORT=14331</code>.</li>
 <li><strong>Diferencias con Azure SQL</strong>: Azure SQL Database restringe <code>USE</code> entre bases de datos y opciones a nivel de servidor.</li>
 </ul>
-<h2>Ejemplo Corto Ejecutable</h2>
-<h3>Crear un resultado pequeño</h3>
+<h2>Inicia el Contenedor</h2>
+<p>Compose crea la imagen y espera el healthcheck real de SQL Server:</p>
+<pre><code class="language-bash">docker compose up -d --build --wait
+</code></pre>
+<h2>Comprueba el Motor</h2>
 <pre><code class="language-sql">SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 </code></pre>
-<p>Resultado esperado:</p>
-<pre><code class="language-text">SQL Server 2022 | SqlFromHellLab
-PASS: environment and assertions verified.
+<pre><code class="language-text">Microsoft SQL Server 2022
+SqlFromHellLab
 </code></pre>
-<h3>Verificar el resultado</h3>
-<pre><code class="language-sql">SELECT COUNT(*) AS CurrentUserDatabases
-FROM sys.databases
-WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
+<h2>Ejecuta Configuración y Demo</h2>
+<pre><code class="language-bash">node run.mjs run
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose">runnable lab</a>.</p>
+<p>Los scripts crean datos deterministas e imprimen la salida real. El setup completo está en <code>src/02-setup.sql</code>.</p>
+<h2>Ejecuta las Aserciones</h2>
+<pre><code class="language-bash">node run.mjs test
+</code></pre>
+<pre><code class="language-text">PASS: SQL Server 2022 está accesible.
+PASS: la base SqlFromHellLab fue creada.
+PASS: las filas demostradas son válidas.
+</code></pre>
+<h2>Elimina Todo</h2>
+<pre><code class="language-bash">./run.sh down
+</code></pre>
+<p>Este comando elimina el contenedor y el volumen descartable. Los scripts completos están en el <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose">laboratorio Docker</a>.</p>
+<h2>Artículos Relacionados</h2>
+<ul>
+<li><a href="/es/articles/service-broker-monologue-in-docker/">Monólogo de Service Broker</a></li>
+<li><a href="/es/articles/service-broker-queue-activation/">Activación de Cola de Service Broker</a></li>
+</ul>
 <h2>Conclusión y Referencias</h2>
 <p>Trata las instancias locales de SQL Server como infraestructura desechable. Empaquetar configuración, demostración, pruebas y limpieza en una carpeta Docker Compose independiente convierte ejemplos de blog en evidencia verificable.</p>
 <ul>

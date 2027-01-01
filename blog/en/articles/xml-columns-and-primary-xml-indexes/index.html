@@ -3,11 +3,12 @@
 <p>The bounded design goal is a hybrid schema: keep stable lookup keys (<code>DocumentId</code>, <code>SearchKey</code>) in typed relational columns while storing the hierarchical payload in an <code>xml</code> column backed by a Primary XML Index and targeted Secondary XML Indexes (<code>PROPERTY</code> and <code>PATH</code>).</p>
 <h2>Solution and Architecture</h2>
 <p>SQL Server's XML indexing hierarchy requires a clustered primary key on the base table, followed by one Primary XML Index (which shreds all tags, values, and paths into an internal node table), and then optional Secondary XML Indexes specialized per query pattern:</p>
-<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 842 394" width="842" height="394" role="img" class="mermaid-svg"><title>Diagram: dbo.XmlDocumentProbe + Clustered PK -&gt; Primary XML Index: all nodes -&gt; Secondary FOR PROPERTY: multi-value reads -&gt; Secondary FOR PATH: exist() path predicates -&gt; Secondary FOR VALUE: wildcard value lookups</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="842" height="394" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 421 100 C 421 132, 421 132, 421 164" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 421 230 C 421 262, 149 262, 149 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 421 230 C 421 262, 421 262, 421 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 421 230 C 421 262, 693 262, 693 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="306" y="34" width="230" height="66" rx="12" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="421" y="64" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">dbo.XmlDocumentProbe +</text><text x="421" y="80" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Clustered PK</text></g><g><rect x="306" y="164" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="421" y="194" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Primary XML Index: all</text><text x="421" y="210" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">nodes</text></g><g><rect x="34" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="149" y="324" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PROPERTY:</text><text x="149" y="340" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">multi-value reads</text></g><g><rect x="306" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="421" y="324" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PATH:</text><text x="421" y="340" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">exist() path predicates</text></g><g><rect x="578" y="294" width="230" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="693" y="324" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR VALUE:</text><text x="693" y="340" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">wildcard value lookups</text></g></svg></div><details class="diagram-source"><summary>View Mermaid source</summary><pre><code class="language-mermaid">flowchart TD
-  Table[(dbo.XmlDocumentProbe + Clustered PK)] --&gt; Primary[Primary XML Index: all nodes]
-  Primary --&gt; Prop[Secondary FOR PROPERTY: multi-value reads]
-  Primary --&gt; Path[Secondary FOR PATH: exist() path predicates]
-  Primary --&gt; Val[Secondary FOR VALUE: wildcard value lookups]</code></pre></details></figure>
+<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 524" width="570" height="524" role="img" class="mermaid-svg"><title>Diagram: dbo.XmlDocumentProbe + Clustered PK -&gt; PRIMARY XML Index -&gt; Secondary FOR PROPERTY -&gt; Secondary FOR PATH -&gt; value() for known properties -&gt; exist() for status paths</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="570" height="524" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 285 100 C 285 132, 285 132, 285 164" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 285 230 C 285 262, 149 262, 149 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 285 230 C 285 262, 421 262, 421 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 149 360 C 149 392, 149 392, 149 424" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 421 360 C 421 392, 421 392, 421 424" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="170" y="34" width="230" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="285" y="64" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">dbo.XmlDocumentProbe +</text><text x="285" y="80" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Clustered PK</text></g><g><rect x="170" y="164" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="285" y="202" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">PRIMARY XML Index</text></g><g><rect x="34" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="149" y="332" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PROPERTY</text></g><g><rect x="306" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="421" y="332" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PATH</text></g><g><rect x="34" y="424" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="149" y="454" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">value() for known</text><text x="149" y="470" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">properties</text></g><g><rect x="306" y="424" width="230" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="421" y="462" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">exist() for status paths</text></g></svg></div><details class="diagram-source"><summary>View Mermaid source</summary><pre><code class="language-mermaid">flowchart TD
+  Table[dbo.XmlDocumentProbe + Clustered PK] --&gt; Primary[PRIMARY XML Index]
+  Primary --&gt; Property[Secondary FOR PROPERTY]
+  Primary --&gt; Path[Secondary FOR PATH]
+  Property --&gt; Reads[value() for known properties]
+  Path --&gt; Filters[exist() for status paths]</code></pre></details></figure>
 <ul>
 <li><strong>Primary XML Index</strong>: prerequisite for every secondary XML index; indexes every node in the XML column.</li>
 <li><strong>Secondary <code>FOR PROPERTY</code></strong>: accelerates reading multiple properties from a document when the base row is known (<code>Payload.value(...)</code>).</li>
@@ -22,23 +23,86 @@
 <li><strong>Typed XML (XSD collections)</strong>: Bind an XML Schema Collection only when schema validation inside the database is a hard requirement; evolving bound XSD schemas on large tables requires careful migration planning.</li>
 <li><strong>Azure SQL compatibility</strong>: Primary and secondary XML indexes (as well as selective XML indexes) are supported in both SQL Server 2022 and Azure SQL Database.</li>
 </ul>
-<h2>Short, Runnable Example</h2>
-<h3>Create one small result</h3>
-<pre><code class="language-sql">CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
-ON dbo.XmlDocumentProbe(DocumentXml);
+<h2>Reuse One XML Document Table</h2>
+<p>The lab uses three documents with stable <code>DocumentId</code> and <code>SearchKey</code> columns:</p>
+<pre><code class="language-sql">SELECT DocumentId, SearchKey
+FROM dbo.XmlDocumentProbe;
 </code></pre>
-<p>Expected result:</p>
-<pre><code class="language-text">Primary index: 1
-Secondary PROPERTY index: 1
-PASS: XML indexes verified.
+<p>Each <code>Payload</code> contains <code>OrderId</code>, <code>Status</code>, and <code>Total</code>:</p>
+<pre><code class="language-text">1 | 1001 | Paid | 49.90
+2 | 1002 | Pending | 89.90
+3 | 1003 | Paid | 125.00
 </code></pre>
-<h3>Verify the result</h3>
-<pre><code class="language-sql">CREATE XML INDEX IX_XmlDocument_Property
-ON dbo.XmlDocumentProbe(DocumentXml)
-USING XML INDEX IX_XmlDocument_Primary
+<h2>Create the Primary XML Index</h2>
+<p>The primary index builds the internal node table for all XML paths and values.</p>
+<pre><code class="language-sql">CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+</code></pre>
+<p>It is required before creating any secondary XML index:</p>
+<pre><code class="language-text">IX_XmlDocumentProbe_Payload | PRIMARY_XML
+</code></pre>
+<h2>Read Typed Scalar Properties</h2>
+<p>Use <code>value()</code> to project XML elements into typed T-SQL columns.</p>
+<pre><code class="language-sql">SELECT
+  DocumentId,
+  Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+  Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe;
+</code></pre>
+<pre><code class="language-text">1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+</code></pre>
+<h2>Filter with exist() and a Secondary PATH Index</h2>
+<p>Create a PATH index for repeated path predicates:</p>
+<pre><code class="language-sql">CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PATH;
+</code></pre>
+<p>Then filter rows with <code>exist()</code>:</p>
+<pre><code class="language-sql">SELECT DocumentId
+FROM dbo.XmlDocumentProbe
+WHERE Payload.exist('/Document/Status[.= "Paid"]') = 1;
+</code></pre>
+<pre><code class="language-text">1
+3
+</code></pre>
+<h2>Shred Documents with nodes()</h2>
+<p>Use <code>nodes()</code> when one XML document should become one or more relational rows.</p>
+<pre><code class="language-sql">SELECT
+  doc.DocumentId,
+  node.value('OrderId[1]', 'int') AS OrderId,
+  node.value('Status[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe AS doc
+CROSS APPLY doc.Payload.nodes('/Document') AS shredded(node);
+</code></pre>
+<pre><code class="language-text">1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+</code></pre>
+<h2>Create a Secondary PROPERTY Index</h2>
+<p>Use <code>FOR PROPERTY</code> when a known base row needs multiple XML property values.</p>
+<pre><code class="language-sql">CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
 FOR PROPERTY;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes">runnable lab</a>.</p>
+<p>Inspect all XML indexes in <code>sys.xml_indexes</code>:</p>
+<pre><code class="language-sql">SELECT name, xml_index_type_description, secondary_type_desc
+FROM sys.xml_indexes
+WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe');
+</code></pre>
+<pre><code class="language-text">IX_XmlDocumentProbe_Payload        | PRIMARY_XML | NULL
+IX_XmlDocumentProbe_Payload_Path   | SECONDARY_XML | PATH
+IX_XmlDocumentProbe_Payload_Property | SECONDARY_XML | PROPERTY
+</code></pre>
+<p>The complete setup, scalar reads, filtering, shredding, and index verification are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes">XML index lab</a>.</p>
+<h2>Related Articles</h2>
+<ul>
+<li><a href="/en/articles/generating-xml-with-for-xml/">Generating XML with FOR XML</a></li>
+<li><a href="/en/articles/querying-xml-with-xquery/">Querying XML with XQuery</a></li>
+</ul>
 <h2>Conclusion and References</h2>
 <p>Keep stable filter keys in relational columns, reserve <code>xml</code> columns for genuinely hierarchical payloads, and add Primary plus targeted Secondary XML Indexes only after measuring the query pattern and storage overhead.</p>
 <ul>

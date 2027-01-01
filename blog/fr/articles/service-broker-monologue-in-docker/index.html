@@ -28,31 +28,49 @@ MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderI
 <li><strong>Messages empoisonnés</strong> : Cinq rollbacks consécutifs désactivent automatiquement la file (<code>STATUS = OFF</code>).</li>
 <li><strong>Différence Azure SQL</strong> : Service Broker est pris en charge dans SQL Server et <strong>Azure SQL Managed Instance</strong>, mais <strong>pas</strong> dans <strong>Azure SQL Database</strong>.</li>
 </ul>
-<h2>Exemple Court Exécutable</h2>
-<h3>Créer un petit résultat</h3>
+<h2>Type de Message</h2>
+<p>Un type de message valide le contenu envoyé:</p>
+<pre><code class="language-sql">CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+</code></pre>
+<h2>Contrat</h2>
+<pre><code class="language-sql">CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+</code></pre>
+<h2>File et Service</h2>
+<pre><code class="language-sql">CREATE QUEUE dbo.SqlFromHellQueue;
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+</code></pre>
+<h2>Ouvrir le Dialogue et Envoyer</h2>
 <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
-
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
 ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
-
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+MESSAGE TYPE SqlFromHellRequest
+(N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Résultat attendu:</p>
+<h2>Recevoir et Fermer</h2>
+<pre><code class="language-sql">DECLARE @Message XML, @DialogHandle UNIQUEIDENTIFIER;
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
+</code></pre>
 <pre><code class="language-text">1001
 PASS: monologue delivered and drained.
 </code></pre>
-<h3>Vérifier le résultat</h3>
-<pre><code class="language-sql">DECLARE @Message XML;
-
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
-FROM dbo.SqlFromHellQueue;
-
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-</code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">runnable lab</a>.</p>
+<p>La configuration complète est disponible dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker">laboratoire monologue</a>.</p>
+<h2>Articles Connexes</h2>
+<ul>
+<li><a href="/fr/articles/service-broker-cross-database-dialog/">Dialogue Cross-Database Service Broker</a></li>
+<li><a href="/fr/articles/service-broker-queue-activation/">Activation de File Service Broker</a></li>
+</ul>
 <h2>Conclusion et Références</h2>
 <p>Service Broker reste un excellent choix pour un traitement asynchrone transactionnel natif dans SQL Server ou Azure SQL Managed Instance, à condition de gérer rigoureusement <code>EndDialog</code>, les erreurs et la surveillance des files.</p>
 <ul>

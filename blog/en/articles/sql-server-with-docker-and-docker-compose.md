@@ -44,31 +44,64 @@ This separation keeps the blog publication completely independent from the runna
 
 
 
-## Short, Runnable Example
+## Start the Container
 
-### Create one small result
+The compose command builds the image and waits for the SQL Server healthcheck.
+
+```bash
+docker compose up -d --build --wait
+```
+
+A running container is not enough. The lab also verifies that `sqlcmd` accepts a real query.
+
+## Check the Engine
 
 ```sql
 SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 ```
 
-Expected result:
+```text
+Microsoft SQL Server 2022
+SqlFromHellLab
+```
+
+## Run the Setup and Demo
+
+The runner executes SQL files by stage, keeping setup separate from verification:
+
+```bash
+node run.mjs run
+```
+
+The demonstration SQL creates a small sample table, inserts deterministic rows, and prints real output. The complete setup is kept in `src/02-setup.sql`.
+
+## Run the Assertions
+
+```bash
+node run.mjs test
+```
+
+The test stage compares exact results instead of relying on screenshots:
 
 ```text
-SQL Server 2022 | SqlFromHellLab
-PASS: environment and assertions verified.
+PASS: SQL Server 2022 is reachable.
+PASS: SqlFromHellLab database was created.
+PASS: demonstration rows are valid.
 ```
 
-### Verify the result
+## Clean Everything
 
-```sql
-SELECT COUNT(*) AS CurrentUserDatabases
-FROM sys.databases
-WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
+```bash
+./run.sh down
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+This removes the container and disposable volume. The complete lifecycle scripts are in the [Docker lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
+
+## Related Articles
+
+- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 

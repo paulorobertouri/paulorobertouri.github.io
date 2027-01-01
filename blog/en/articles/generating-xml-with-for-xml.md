@@ -24,14 +24,14 @@ Each `FOR XML` mode trades brevity against explicit structural control:
 
 ```mermaid
 flowchart LR
-  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: one element per row]
-  Rows --> Auto[AUTO: join-inferred nesting]
-  Rows --> Path[PATH: explicit XPath aliases]
-  Rows --> Explicit[EXPLICIT: Tag/Parent universal table]
-  Raw --> Xml[Typed XML via TYPE]
-  Auto --> Xml
-  Path --> Xml
-  Explicit --> Xml
+  Query[ForXmlCategory + ForXmlProduct] --> Raw[RAW: one element per row]
+  Query --> Auto[AUTO: nested by joined tables]
+  Query --> Path[PATH: explicit attributes and elements]
+  Query --> Explicit[EXPLICIT: explicit Tag and Parent]
+  Raw --> Result[XML result plus TYPE]
+  Auto --> Result
+  Path --> Result
+  Explicit --> Result
 ```
 
 - **RAW** emits one flat element per row (attributes by default, or child elements with `ELEMENTS`).
@@ -259,6 +259,11 @@ For a real file or image, object storage and a signed URL are usually more pract
 - Use `BINARY BASE64` only for small binary values that the consumer explicitly expects.
 
 The complete setup, every mode, assertions, and captured output are in the [FOR XML lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml).
+
+## Related Articles
+
+- [Querying XML with XQuery](/en/articles/querying-xml-with-xquery/)
+- [XML Columns and Primary XML Indexes](/en/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusion and References
 

@@ -28,24 +28,108 @@
 <li><strong>Mutation scope</strong>: Each <code>.modify()</code> call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via <code>FOR XML</code>.</li>
 <li><strong>Azure SQL compatibility</strong>: All five XQuery methods and <code>WITH XMLNAMESPACES</code> behave identically in SQL Server 2022 and Azure SQL Database.</li>
 </ul>
-<h2>Short, Runnable Example</h2>
-<h3>Create one small result</h3>
+<h2>Reuse Two XML Notes</h2>
+<p>The examples use one reusable document in <code>dbo.XQueryDocumentProbe</code>:</p>
+<pre><code class="language-sql">SELECT DocumentId, Payload, CategoryName
+FROM dbo.XQueryDocumentProbe;
+</code></pre>
+<p>The first note has <code>id=1</code>, <code>heading=Reminder</code>, and <code>date=2026-01-15</code>. The second has <code>id=2</code> and <code>heading=Reply</code>. That is enough to test reading, filtering, shredding, and mutation.</p>
+<pre><code class="language-text">Document 1: Reminder
+Document 2: Reply
+</code></pre>
+<h2>value(): Extract One Typed Scalar</h2>
+<p>Use <code>[1]</code> when the XQuery path should return one value. The result is cast directly to a T-SQL type.</p>
+<pre><code class="language-sql">SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+</code></pre>
+<pre><code class="language-text">DocumentId  NoteId  Heading
+1           1       Reminder
+2           2       Reply
+</code></pre>
+<h2>value(): Read an Attribute</h2>
+<p>Attribute paths use <code>@mail</code> instead of a child-element path.</p>
+<pre><code class="language-sql">SELECT
+    noteNode.value('from[1]/@mail', 'varchar(50)') AS SenderMail,
+    noteNode.value('to[1]/@mail', 'varchar(50)') AS RecipientMail
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+</code></pre>
+<pre><code class="language-text">ana@example.com | maria@example.com
+maria@example.com | ana@example.com
+</code></pre>
+<h2>exist(): Test Whether a Path Exists</h2>
+<p>Use <code>exist()</code> for filtering. It returns <code>1</code>, <code>0</code>, or <code>NULL</code>, without forcing one XML value into a scalar column.</p>
+<pre><code class="language-sql">SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
+</code></pre>
+<pre><code class="language-text">DocumentId
+2
+</code></pre>
+<h2>nodes(): Shred Repeating Elements into Rows</h2>
+<p>Use <code>nodes()</code> when one XML document should produce one or more relational rows.</p>
+<pre><code class="language-sql">SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+</code></pre>
+<pre><code class="language-text">1 | 1 | 2026-01-15
+2 | 2 | 2026-01-16
+</code></pre>
+<h2>query(): Return an XML Fragment</h2>
+<p>Use <code>query()</code> when the consumer needs an XML fragment rather than a scalar value.</p>
 <pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
 
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+SELECT @Xml.query('/Catalog/Product[@Id=1]') AS MatchingProduct;
 </code></pre>
-<p>Expected result:</p>
-<pre><code class="language-text">1 | Bike Rack
-PASS: matching Product was found.
+<pre><code class="language-text">&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;
 </code></pre>
-<h3>Verify the result</h3>
-<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
+<h2>modify(): Replace Text and an Attribute</h2>
+<p>XML DML is atomic and uses <code>modify()</code> for replace, insert, and delete operations.</p>
+<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Wardrobe&gt;&lt;Product Id="1"&gt;Nike&lt;/Product&gt;&lt;/Wardrobe&gt;';
 
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+
+SELECT @Xml;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">runnable lab</a>.</p>
+<pre><code class="language-text">&lt;Wardrobe&gt;&lt;Product Id="4"&gt;Adidas&lt;/Product&gt;&lt;/Wardrobe&gt;
+</code></pre>
+<h2>modify(): Insert and Delete Nodes</h2>
+<p>Each <code>modify()</code> call performs one focused XML DML action.</p>
+<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Wardrobe&gt;&lt;Product Id="1"&gt;Nike&lt;/Product&gt;&lt;/Wardrobe&gt;';
+
+SET @Xml.modify('insert &lt;Product Id="5"&gt;Reebok&lt;/Product&gt; as last into (/Wardrobe)[1]');
+SET @Xml.modify('delete (/Wardrobe/Product[1])[1]');
+
+SELECT @Xml;
+</code></pre>
+<pre><code class="language-text">&lt;Wardrobe&gt;&lt;Product Id="5"&gt;Reebok&lt;/Product&gt;&lt;/Wardrobe&gt;
+</code></pre>
+<h2>WITH XMLNAMESPACES: Read Default and Prefixed Namespaces</h2>
+<p>A namespace mismatch returns no rows without necessarily raising an error. Declare every namespace used by the XPath expression.</p>
+<pre><code class="language-sql">WITH XMLNAMESPACES (
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT regionNode.value('@Name', 'varchar(25)') AS StateName,
+       regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+</code></pre>
+<pre><code class="language-text">Parana | Active
+</code></pre>
+<p>The complete setup, mutations, namespace scenario, assertions, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">XQuery lab</a>.</p>
+<h2>Related Articles</h2>
+<ul>
+<li><a href="/en/articles/generating-xml-with-for-xml/">Generating XML with FOR XML</a></li>
+<li><a href="/en/articles/xml-columns-and-primary-xml-indexes/">XML Columns and Primary XML Indexes</a></li>
+</ul>
 <h2>Conclusion and References</h2>
 <p>Use <code>nodes()</code> with <code>value()</code> for structured extraction, <code>exist()</code> for filtering, <code>modify()</code> for targeted updates, and <code>WITH XMLNAMESPACES</code> whenever a document declares default or prefixed URIs. Verify every path in Docker so silent empty results never reach production.</p>
 <ul>
