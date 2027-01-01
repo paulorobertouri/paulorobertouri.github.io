@@ -1,0 +1,20 @@
+SET NOCOUNT ON;
+USE master;
+GO
+
+IF DB_ID(N'SfhInitiator') IS NULL
+BEGIN
+    CREATE DATABASE SfhInitiator;
+END;
+IF DB_ID(N'SfhTarget') IS NULL
+BEGIN
+    CREATE DATABASE SfhTarget;
+END;
+GO
+
+ALTER DATABASE SfhInitiator SET ENABLE_BROKER WITH ROLLBACK IMMEDIATE;
+ALTER DATABASE SfhTarget SET ENABLE_BROKER WITH ROLLBACK IMMEDIATE;
+GO
+
+PRINT 'Bootstrap ready: initiator and target databases are online.';
+GO

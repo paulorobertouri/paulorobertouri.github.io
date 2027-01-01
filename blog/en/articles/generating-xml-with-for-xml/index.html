@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Generating XML with FOR XML in SQL Server | SQL From Hell</title><meta name="description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:type" content="article"><meta property="og:title" content="Generating XML with FOR XML in SQL Server"><meta property="og:description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Generating XML with FOR XML in SQL Server"><meta name="twitter:description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Generating XML with FOR XML in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Generating XML with FOR XML in SQL Server","headline":"Generating XML with FOR XML in SQL Server","description":"Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.","url":"https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/en/" aria-current="page">Blog</a></div></details><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Select language"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/generating-xml-with-for-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/generating-xml-with-for-xml/" lang="es">Español</a><a href="/blog/fr/articles/generating-xml-with-for-xml/" lang="fr">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate / Runnable Docker Lab</p><h1>Generating XML with FOR XML in SQL Server</h1><p class="hero-copy">Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.</p><div class="article-meta"><span>By Paulo R. Pereira Jr.</span><span>Published: <time datetime="2026-12-31">2026-12-31</time></span><span>Updated: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/en/articles/generating-xml-with-for-xml.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg" alt="Flow diagram showing SQL result sets transformed by RAW, AUTO, PATH, and EXPLICIT into XML." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Reproducible Lab Bundle / <code>generating-xml-with-for-xml</code></p><h2 id="lab-panel-heading">Run this article locally with Docker</h2><p class="lab-panel-intro">All source files, tests, Docker setup, scripts, and captured outputs are published in an independent folder on GitHub so you can inspect or re-run every test in your own environment.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Verified output: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/README.md" target="_blank" rel="noopener noreferrer">Lab README</a></div></section><h2>Problem</h2>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Generating XML with FOR XML in SQL Server | SQL From Hell</title><meta name="description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:type" content="article"><meta property="og:title" content="Generating XML with FOR XML in SQL Server"><meta property="og:description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Generating XML with FOR XML in SQL Server"><meta name="twitter:description" content="Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Generating XML with FOR XML in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Generating XML with FOR XML in SQL Server","headline":"Generating XML with FOR XML in SQL Server","description":"Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.","url":"https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/en/" aria-current="page">Blog</a></div></details><a href="/blog/en/articles/">Articles</a><a href="/blog/en/about/">About</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Select language"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/generating-xml-with-for-xml/" lang="pt-BR">Português</a><a href="/blog/es/articles/generating-xml-with-for-xml/" lang="es">Español</a><a href="/blog/fr/articles/generating-xml-with-for-xml/" lang="fr">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate / Runnable Docker Lab</p><h1>Generating XML with FOR XML in SQL Server</h1><p class="hero-copy">Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.</p><div class="article-meta"><span>By Paulo R. Pereira Jr.</span><span>Published: <time datetime="2026-12-31">2026-12-31</time></span><span>Updated: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/en/articles/generating-xml-with-for-xml.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg" alt="Flow diagram showing SQL result sets transformed by RAW, AUTO, PATH, and EXPLICIT into XML." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Reproducible Lab Bundle / <code>generating-xml-with-for-xml</code></p><h2 id="lab-panel-heading">Run this article locally with Docker</h2><p class="lab-panel-intro">All source files, tests, Docker setup, scripts, and captured outputs are published in an independent folder on GitHub so you can inspect or re-run every test in your own environment.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Verified output: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/README.md" target="_blank" rel="noopener noreferrer">Lab README</a></div></section><h2>Problem</h2>
 <p>Relational result sets work well inside application layers, but many integration boundaries still require strict XML contracts: SOAP payloads, fiscal documents (such as Brazilian NF-e exports), legacy ERP feeds, and Service Broker messages. Building XML by concatenating strings in T-SQL breaks on special characters (<code>&lt;</code>, <code>&amp;</code>, <code>"</code>), drops null semantics, and fails silently when schema shapes evolve.</p>
 <p>SQL Server's <code>FOR XML</code> clause handles escaping, typing, null encoding, and binary Base64 directly inside the database engine. The challenge is choosing the right mode (<code>RAW</code>, <code>AUTO</code>, <code>PATH</code>, or <code>EXPLICIT</code>) without falling into silent shape regressions.</p>
 <h2>Solution and Architecture</h2>
@@ -27,6 +27,205 @@
 <li><strong>Binary payloads</strong>: <code>BINARY BASE64</code> expands payload size by roughly 33 percent. For large files or images, store blobs in object storage and emit a signed URL or identifier instead of embedding raw bytes in XML.</li>
 <li><strong>Azure SQL compatibility</strong>: <code>FOR XML RAW</code>, <code>AUTO</code>, <code>PATH</code>, <code>EXPLICIT</code>, <code>TYPE</code>, <code>XSINIL</code>, and <code>BINARY BASE64</code> behave consistently across SQL Server 2022 and Azure SQL Database.</li>
 </ul>
+<h2>Verified Lab Example</h2>
+<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-modes.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/src/03-demo-modes.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/src/03-demo-modes.sql">Raw</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+PRINT '-- 1. FOR XML RAW --';
+DECLARE @RawXml xml =
+(
+    SELECT ProductId AS id, ProductName, CategoryId
+    FROM dbo.ForXmlProduct
+    ORDER BY ProductId
+    FOR XML RAW('Product'), ROOT('Products'), TYPE
+);
+PRINT CAST(@RawXml AS nvarchar(max));
+
+PRINT '-- 2. FOR XML AUTO --';
+DECLARE @AutoXml xml =
+(
+    SELECT
+        category.CategoryName AS name,
+        product.ProductName AS Product
+    FROM dbo.ForXmlCategory AS category
+    INNER JOIN dbo.ForXmlProduct AS product
+        ON product.CategoryId = category.CategoryId
+    ORDER BY category.CategoryId, product.ProductId
+    FOR XML AUTO, ROOT('Catalog'), TYPE
+);
+PRINT CAST(@AutoXml AS nvarchar(max));
+
+PRINT '-- 3. FOR XML PATH --';
+DECLARE @PathXml xml =
+(
+    SELECT
+        product.ProductId AS '@id',
+        product.ProductName AS 'Name/text()',
+        category.CategoryName AS 'Category/text()'
+    FROM dbo.ForXmlProduct AS product
+    INNER JOIN dbo.ForXmlCategory AS category
+        ON category.CategoryId = product.CategoryId
+    ORDER BY product.ProductId
+    FOR XML PATH('Product'), ROOT('Products'), TYPE
+);
+PRINT CAST(@PathXml AS nvarchar(max));
+
+PRINT '-- 4. FOR XML EXPLICIT --';
+DECLARE @ExplicitXml xml =
+(
+    SELECT
+        Tag,
+        Parent,
+        [Category!1!Id],
+        [Category!1!Name],
+        [Product!2!Id],
+        [Product!2!Name]
+    FROM
+    (
+        SELECT
+            1 AS Tag,
+            NULL AS Parent,
+            category.CategoryId AS [Category!1!Id],
+            category.CategoryName AS [Category!1!Name],
+            NULL AS [Product!2!Id],
+            NULL AS [Product!2!Name]
+        FROM dbo.ForXmlCategory AS category
+        UNION ALL
+        SELECT
+            2,
+            1,
+            category.CategoryId,
+            NULL,
+            product.ProductId,
+            product.ProductName
+        FROM dbo.ForXmlCategory AS category
+        INNER JOIN dbo.ForXmlProduct AS product
+            ON product.CategoryId = category.CategoryId
+    ) AS explicitRows
+    ORDER BY [Category!1!Id], [Product!2!Id]
+    FOR XML EXPLICIT, ROOT('Catalog'), TYPE
+);
+PRINT CAST(@ExplicitXml AS nvarchar(max));
+
+PRINT '-- 5. ELEMENTS XSINIL and BINARY BASE64 --';
+DECLARE @XsiNilXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
+);
+PRINT CAST(@XsiNilXml AS nvarchar(max));
+
+DECLARE @Base64Xml xml =
+(
+    SELECT ProductId, Thumbnail
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), BINARY BASE64, TYPE
+);
+PRINT CAST(@Base64Xml AS nvarchar(max));
+GO</code></pre></figure>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/tests/01-verify.sql">Raw</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @RawXml xml =
+(
+    SELECT ProductId AS id, ProductName
+    FROM dbo.ForXmlProduct
+    ORDER BY ProductId
+    FOR XML RAW('Product'), ROOT('Products'), TYPE
+);
+
+DECLARE @PathXml xml =
+(
+    SELECT
+        product.ProductId AS '@id',
+        product.ProductName AS 'Name/text()',
+        category.CategoryName AS 'Category/text()'
+    FROM dbo.ForXmlProduct AS product
+    INNER JOIN dbo.ForXmlCategory AS category
+        ON category.CategoryId = product.CategoryId
+    ORDER BY product.ProductId
+    FOR XML PATH('Product'), ROOT('Products'), TYPE
+);
+
+DECLARE @AbsentXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS ABSENT, TYPE
+);
+
+DECLARE @XsiNilXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
+);
+
+DECLARE @Base64Xml xml =
+(
+    SELECT ProductId, Thumbnail
+    FROM dbo.ForXmlProduct
+    WHERE Thumbnail IS NOT NULL
+    ORDER BY ProductId
+    FOR XML RAW('Product'), BINARY BASE64, TYPE
+);
+
+IF @RawXml.exist('/Products/Product[@id=&quot;1&quot; and @ProductName=&quot;Bike Rack&quot;]') &lt;&gt; 1
+    THROW 50101, 'FAIL: FOR XML RAW did not produce expected Product attribute shape.', 1;
+
+IF @PathXml.exist('/Products/Product[@id=&quot;1&quot;]/Name[.=&quot;Bike Rack&quot;]') &lt;&gt; 1
+   OR @PathXml.exist('/Products/Product[@id=&quot;1&quot;]/Category[.=&quot;Accessories&quot;]') &lt;&gt; 1
+    THROW 50102, 'FAIL: FOR XML PATH did not produce expected nested element shape.', 1;
+
+IF CONVERT(nvarchar(max), @AbsentXml) LIKE '%MiddleName%'
+    THROW 50103, 'FAIL: ELEMENTS ABSENT unexpectedly emitted NULL MiddleName element.', 1;
+
+IF CONVERT(nvarchar(max), @XsiNilXml) NOT LIKE '%xsi:nil=&quot;true&quot;%'
+    THROW 50104, 'FAIL: ELEMENTS XSINIL did not emit xsi:nil=&quot;true&quot; for NULL MiddleName.', 1;
+
+IF @Base64Xml.value('count(/Product)', 'int') &lt;&gt; 2
+   OR CONVERT(nvarchar(max), @Base64Xml) NOT LIKE '%R0lGODlh%'
+    THROW 50105, 'FAIL: BINARY BASE64 did not encode expected GIF header bytes (R0lGODlh).', 1;
+
+PRINT 'PASS: FOR XML RAW shape verified.';
+PRINT 'PASS: FOR XML PATH nested elements verified.';
+PRINT 'PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil=&quot;true&quot;.';
+PRINT 'PASS: BINARY BASE64 encodes varbinary payloads deterministically.';
+GO</code></pre></figure>
+<h2>Captured Result</h2>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/output/demo.txt">Raw</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.ForXmlCategory (2 rows) and dbo.ForXmlProduct (3 rows) created.
+
+=== src/03-demo-modes.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. FOR XML RAW --
+&lt;Products&gt;&lt;Product id=&quot;1&quot; ProductName=&quot;Bike Rack&quot; CategoryId=&quot;1&quot;/&gt;&lt;Product id=&quot;2&quot; ProductName=&quot;Bike Stand&quot; CategoryId=&quot;1&quot;/&gt;&lt;Product id=&quot;3&quot; ProductName=&quot;Road Helmet&quot; CategoryId=&quot;2&quot;/&gt;&lt;/Products&gt;
+-- 2. FOR XML AUTO --
+&lt;Catalog&gt;&lt;category name=&quot;Accessories&quot;&gt;&lt;product Product=&quot;Bike Rack&quot;/&gt;&lt;product Product=&quot;Bike Stand&quot;/&gt;&lt;/category&gt;&lt;category name=&quot;Clothing&quot;&gt;&lt;product Product=&quot;Road Helmet&quot;/&gt;&lt;/category&gt;&lt;/Catalog&gt;
+-- 3. FOR XML PATH --
+&lt;Products&gt;&lt;Product id=&quot;1&quot;&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;&lt;/Product&gt;&lt;Product id=&quot;2&quot;&gt;&lt;Name&gt;Bike Stand&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;&lt;/Product&gt;&lt;Product id=&quot;3&quot;&gt;&lt;Name&gt;Road Helmet&lt;/Name&gt;&lt;Category&gt;Clothing&lt;/Category&gt;&lt;/Product&gt;&lt;/Products&gt;
+-- 4. FOR XML EXPLICIT --
+&lt;Catalog&gt;&lt;Category Id=&quot;1&quot; Name=&quot;Accessories&quot;&gt;&lt;Product Id=&quot;1&quot; Name=&quot;Bike Rack&quot;/&gt;&lt;Product Id=&quot;2&quot; Name=&quot;Bike Stand&quot;/&gt;&lt;/Category&gt;&lt;Category Id=&quot;2&quot; Name=&quot;Clothing&quot;&gt;&lt;Product Id=&quot;3&quot; Name=&quot;Road Helmet&quot;/&gt;&lt;/Category&gt;&lt;/Catalog&gt;
+-- 5. ELEMENTS XSINIL and BINARY BASE64 --
+&lt;Product xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&gt;&lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;&lt;MiddleName xsi:nil=&quot;true&quot;/&gt;&lt;/Product&gt;
+&lt;Product ProductId=&quot;1&quot; Thumbnail=&quot;R0lGODlh&quot;/&gt;</code></pre></figure>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/output/tests.txt">Raw</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: FOR XML RAW shape verified.
+PASS: FOR XML PATH nested elements verified.
+PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil=&quot;true&quot;.
+PASS: BINARY BASE64 encodes varbinary payloads deterministically.</code></pre></figure>
 <h2>Conclusion and References</h2>
 <p>Default to <code>FOR XML PATH</code> with <code>TYPE</code> for readable, contract-safe XML generation in SQL Server. Use <code>RAW</code> for simple flat exports, keep <code>EXPLICIT</code> only for legacy contracts that cannot be expressed cleanly in <code>PATH</code>, and guard every contract with XPath assertions in a disposable Docker lab.</p>
 <ul>

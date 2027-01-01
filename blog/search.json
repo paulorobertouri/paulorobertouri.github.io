@@ -1,6 +1,42 @@
 [
   {
     "language": "en",
+    "slug": "service-broker-cross-database-dialog",
+    "title": "Service Broker Cross-Database Request and Response Dialogs",
+    "description": "Design a request and response conversation between two SQL Server databases, with explicit contracts, routes, permissions, and failure handling.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "SQL Server",
+      "Dialog",
+      "Docker"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/en/articles/service-broker-cross-database-dialog/",
+    "markdownUrl": "/blog/en/articles/service-broker-cross-database-dialog.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+  },
+  {
+    "language": "en",
+    "slug": "service-broker-queue-activation",
+    "title": "Service Broker Queue Activation for Asynchronous Processing",
+    "description": "Process Service Broker messages asynchronously with activation procedures, bounded receive loops, poison message protection, and observable results.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "Queue Activation",
+      "Asynchronous",
+      "SQL Server"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/en/articles/service-broker-queue-activation/",
+    "markdownUrl": "/blog/en/articles/service-broker-queue-activation.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation"
+  },
+  {
+    "language": "en",
     "slug": "generating-xml-with-for-xml",
     "title": "Generating XML with FOR XML in SQL Server",
     "description": "Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.",
@@ -88,6 +124,42 @@
     "url": "/blog/en/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/en/articles/xml-columns-and-primary-xml-indexes.md",
     "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
+  },
+  {
+    "language": "pt-br",
+    "slug": "service-broker-cross-database-dialog",
+    "title": "Service Broker: diálogos de requisição e resposta entre bancos",
+    "description": "Projete uma conversa entre dois bancos SQL Server com contratos, rotas, permissões e tratamento de falhas explícitos.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "SQL Server",
+      "Diálogo",
+      "Docker"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/pt-br/articles/service-broker-cross-database-dialog/",
+    "markdownUrl": "/blog/pt-br/articles/service-broker-cross-database-dialog.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+  },
+  {
+    "language": "pt-br",
+    "slug": "service-broker-queue-activation",
+    "title": "Ativação de filas do Service Broker para processamento assíncrono",
+    "description": "Processe mensagens assincronamente com procedures de ativação, loops bounded, proteção contra poison messages e resultados observáveis.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "Ativação de fila",
+      "Assíncrono",
+      "SQL Server"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/pt-br/articles/service-broker-queue-activation/",
+    "markdownUrl": "/blog/pt-br/articles/service-broker-queue-activation.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation"
   },
   {
     "language": "pt-br",
@@ -181,6 +253,42 @@
   },
   {
     "language": "es",
+    "slug": "service-broker-cross-database-dialog",
+    "title": "Service Broker: diálogos de solicitud y respuesta entre bases de datos",
+    "description": "Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "SQL Server",
+      "Diálogo",
+      "Docker"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/es/articles/service-broker-cross-database-dialog/",
+    "markdownUrl": "/blog/es/articles/service-broker-cross-database-dialog.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+  },
+  {
+    "language": "es",
+    "slug": "service-broker-queue-activation",
+    "title": "Activación de colas del Service Broker para procesamiento asincrónico",
+    "description": "Procesa mensajes de forma asincrónica con procedimientos de activación, ciclos acotados, poison messages y resultados observables.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "Activación",
+      "Asincrónico",
+      "SQL Server"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/es/articles/service-broker-queue-activation/",
+    "markdownUrl": "/blog/es/articles/service-broker-queue-activation.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation"
+  },
+  {
+    "language": "es",
     "slug": "generating-xml-with-for-xml",
     "title": "Generar XML con FOR XML en SQL Server",
     "description": "Genera XML determinista en SQL Server 2022 con RAW, AUTO, PATH, EXPLICIT, XSINIL y BINARY BASE64, con laboratorio Docker independiente y evidencias reales.",
@@ -268,6 +376,42 @@
     "url": "/blog/es/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/es/articles/xml-columns-and-primary-xml-indexes.md",
     "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
+  },
+  {
+    "language": "fr",
+    "slug": "service-broker-cross-database-dialog",
+    "title": "Service Broker : dialogues requête-réponse entre bases",
+    "description": "Concevez une conversation entre deux bases SQL Server avec contrats, routes, autorisations et gestion des erreurs explicites.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "SQL Server",
+      "Dialogue",
+      "Docker"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/fr/articles/service-broker-cross-database-dialog/",
+    "markdownUrl": "/blog/fr/articles/service-broker-cross-database-dialog.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+  },
+  {
+    "language": "fr",
+    "slug": "service-broker-queue-activation",
+    "title": "Activation des files Service Broker pour le traitement asynchrone",
+    "description": "Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "Service Broker",
+      "Activation",
+      "Asynchrone",
+      "SQL Server"
+    ],
+    "publishedAt": "2027-01-01",
+    "url": "/blog/fr/articles/service-broker-queue-activation/",
+    "markdownUrl": "/blog/fr/articles/service-broker-queue-activation.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation"
   },
   {
     "language": "fr",

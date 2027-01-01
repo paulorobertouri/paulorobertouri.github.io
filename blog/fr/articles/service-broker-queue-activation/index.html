@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Activation des files Service Broker pour le traitement asynchrone | SQL From Hell</title><meta name="description" content="Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/"><meta property="og:type" content="article"><meta property="og:title" content="Activation des files Service Broker pour le traitement asynchrone"><meta property="og:description" content="Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-queue-activation/images/001-service-broker-queue-activation.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Activation des files Service Broker pour le traitement asynchrone"><meta name="twitter:description" content="Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-queue-activation/images/001-service-broker-queue-activation.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Activation des files Service Broker pour le traitement asynchrone Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-queue-activation/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/service-broker-queue-activation/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/service-broker-queue-activation/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-queue-activation/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Activation des files Service Broker pour le traitement asynchrone","headline":"Activation des files Service Broker pour le traitement asynchrone","description":"Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables.","url":"https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/","inLanguage":"fr","datePublished":"2027-01-01T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/fr/" aria-current="page">Blog</a></div></details><a href="/blog/fr/articles/">Articles</a><a href="/blog/fr/about/">À propos</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Sélectionner la langue"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/service-broker-queue-activation/" lang="en">English</a><a href="/blog/pt-br/articles/service-broker-queue-activation/" lang="pt-BR">Português</a><a href="/blog/es/articles/service-broker-queue-activation/" lang="es">Español</a><a href="/blog/fr/articles/service-broker-queue-activation/" lang="fr" aria-current="page">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avancé / Laboratoire Docker</p><h1>Activation des files Service Broker pour le traitement asynchrone</h1><p class="hero-copy">Traitez les messages de façon asynchrone avec des procédures d&#39;activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables.</p><div class="article-meta"><span>Par Paulo R. Pereira Jr.</span><span>Publié: <time datetime="2027-01-01">2027-01-01</time></span><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/fr/articles/service-broker-queue-activation.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/service-broker-queue-activation/images/001-service-broker-queue-activation.svg" alt="Diagramme d'une activation de file recevant des messages et mettant à jour une table de résultats." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratoire Reproductible / <code>service-broker-queue-activation</code></p><h2 id="lab-panel-heading">Exécutez cet article localement avec Docker</h2><p class="lab-panel-intro">Tous les fichiers source, tests, fichiers Docker, scripts et sorties capturées sont publiés dans un dossier autonome sur GitHub afin que vous puissiez inspecter ou relancer chaque test.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Sortie vérifiée: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/README.md" target="_blank" rel="noopener noreferrer">README du lab</a></div></section><h2>Problème</h2>
+<p>Une base peut envoyer du travail dans une file sans attendre son traitement aval. Cette file exige un lecteur contrôlé qui reçoit les messages hors de la transaction initiatrice, met à jour l'état applicatif et ferme correctement chaque conversation.</p>
+<p>Une procédure d'activation joue ce rôle. Elle démarre automatiquement lorsque SQL Server détecte des messages. Elle doit recevoir un nombre borné de messages, sortir lorsque la file est vide et s'arrêter après des échecs répétés.</p>
+<h2>Cycle de Vie de l'Activation</h2>
+<p>La file active une procédure en démarrant des lecteurs lorsque des messages arrivent. Chaque lecteur traite un ou plusieurs messages dans une boucle courte, valide seulement le travail réussi et retourne quand la file est vide.</p>
+<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 542" width="510" height="542" role="img" class="mermaid-svg"><title>Diagram: Transaction émettrice -&gt; File Service Broker -&gt; Lecteur activé -&gt; WAITFOR RECEIVE -&gt; Traiter et valider -&gt; EndDialog ou Error</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="510" height="542" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 219 271 C 255 271, 255 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 67 C 383.5 67, 383.5 169, 291 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 169 C 383.5 169, 383.5 271, 291 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 271 C 383.5 271, 383.5 373, 291 373" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 271 C 383.5 271, 383.5 475, 291 475" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 373 C 383.5 373, 383.5 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="34" y="238" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="126.5" y="268" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Transaction</text><text x="126.5" y="284" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">émettrice</text></g><g><rect x="291" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="72" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">File Service Broker</text></g><g><rect x="291" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="174" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Lecteur activé</text></g><g><rect x="291" y="238" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="276" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">WAITFOR RECEIVE</text></g><g><rect x="291" y="340" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="378" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Traiter et valider</text></g><g><rect x="291" y="442" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="383.5" y="480" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">EndDialog ou Error</text></g></svg></div><details class="diagram-source"><summary>Voir la source Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+  Sender[Transaction émettrice] --&gt; Queue[File Service Broker]
+  Queue --&gt; Reader[Lecteur activé]
+  Reader --&gt; Receive[WAITFOR RECEIVE]
+  Receive --&gt; Commit[Traiter et valider]
+  Receive --&gt; EndDialog[EndDialog ou Error]
+  Commit --&gt; Queue</code></pre></details></figure>
+<h2>Exemple Minimal</h2>
+<p>Cette boucle traite un message XML puis quitte lorsque la file ne contient plus d'élément:</p>
+<pre><code class="language-sql">DECLARE @MessageBody XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+DECLARE @MessageType SYSNAME;
+
+WAITFOR (
+  RECEIVE TOP (1)
+    @MessageBody = CAST(message_body AS XML),
+    @DialogHandle = conversation_handle,
+    @MessageType = message_type_name
+  FROM dbo.SqlFromHellQueue
+), TIMEOUT 1000;
+
+SELECT @MessageType AS MessageType,
+       @MessageBody.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+</code></pre>
+<p>Résultat attendu: <code>SqlFromHellRequest</code> et l'<code>OrderId</code> demandé.</p>
+<h2>Boucle de Réception</h2>
+<p>Utilisez <code>WAITFOR (RECEIVE ...)</code> avec un timeout court afin de ne pas conserver les lecteurs indéfiniment. Branchez sur <code>message_type_name</code>, car <code>EndDialog</code> et <code>Error</code> sont des types de système.</p>
+<p>Gardez la boucle bornée. Fermer une conversation après le traitement de sa requête n'est pas équivalent à vider toutes les files sans politique. Limitez les lecteurs et surveillez CPU, I/O, verrouillages et profondeur de file.</p>
+<h2>Messages Empoisonnés et Idempotence</h2>
+<p>Un rollback peut remettre le même message dans la file. La procédure d'activation doit rendre ses effets latéraux idempotents et rejeter les payloads malformés avant d'écrire les données applicatives.</p>
+<p>SQL Server désactive une file après des rollbacks répétés de messages empoisonnés. Surveillez l'état de la file et <code>sys.transmission_queue</code>, journalisez les erreurs, déplacez les messages invalides vers une politique dead-letter explicite et redémarrez après correction.</p>
+<h2>Compromis et Pannes</h2>
+<p>L'activation convient à un travail local dans SQL Server qui bénéficie d'une livraison ordonnée et d'une mise en file transactionnelle. Elle ne remplace pas une flotte externe résiliente et ne doit pas appeler une API lente dans la transaction de réception.</p>
+<p>Utilisez l'activation pour un travail borné dans SQL, gardez les appels externes hors transaction et stockez les identifiants de corrélation afin que retries et doublons restent observables. Azure SQL Database ne prend pas Service Broker en charge; utilisez Azure Queue Storage ou Azure Service Bus.</p>
+<h2>Verified Lab Example</h2>
+<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-dialog.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/src/03-demo-dialog.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/src/03-demo-dialog.sql">Brut</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+TRUNCATE TABLE dbo.ServiceBrokerActivationResult;
+
+DECLARE @FirstDialog uniqueidentifier;
+DECLARE @SecondDialog uniqueidentifier;
+
+BEGIN DIALOG CONVERSATION @FirstDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @FirstDialog
+MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
+
+BEGIN DIALOG CONVERSATION @SecondDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @SecondDialog
+MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;2002&lt;/OrderId&gt;&lt;/Request&gt;');
+
+WAITFOR DELAY '00:00:03';
+
+PRINT '-- Processed messages recorded by internal activation --';
+SELECT
+    ResultId,
+    OrderId,
+    MessageTypeName
+FROM dbo.ServiceBrokerActivationResult
+ORDER BY ResultId;
+
+PRINT '-- Remaining messages in queue (expected 0) --';
+SELECT COUNT(*) AS PendingQueueMessages
+FROM dbo.SqlFromHellQueue;
+GO</code></pre></figure>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/tests/01-verify.sql">Brut</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @ProcessedCount int = (SELECT COUNT(*) FROM dbo.ServiceBrokerActivationResult);
+DECLARE @PendingQueueCount int = (SELECT COUNT(*) FROM dbo.SqlFromHellQueue);
+
+IF @ProcessedCount &lt;&gt; 2
+    THROW 50401, 'FAIL: Expected 2 messages processed by activation procedure.', 1;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 1001)
+   OR NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 2002)
+    THROW 50402, 'FAIL: Expected OrderId 1001 and 2002 in activation results.', 1;
+
+IF @PendingQueueCount &lt;&gt; 0
+    THROW 50403, 'FAIL: Queue is not drained after activation.', 1;
+
+PRINT 'PASS: Service Broker dialog delivered 2 XML messages asynchronously.';
+PRINT 'PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.';
+GO</code></pre></figure>
+<h2>Captured Result</h2>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/output/demo.txt">Brut</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SqlFromHellLab'.
+Setup complete: Service Broker enabled with queue, contract, service, and activation procedure.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- Processed messages recorded by internal activation --
+ResultId OrderId MessageTypeName
+-------- ------- ---------------
+1 1001 SqlFromHellRequest
+2 2002 SqlFromHellRequest
+-- Remaining messages in queue (expected 0) --
+PendingQueueMessages
+--------------------
+0</code></pre></figure>
+<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/output/tests.txt">Brut</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: Service Broker dialog delivered 2 XML messages asynchronously.
+PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.</code></pre></figure>
+<h2>Conclusion et Références</h2>
+<p>Utilisez l'activation pour un traitement asynchrone contrôlé dans SQL Server, pas comme worker sans limite. Le laboratoire vérifie la vidange de la file, l'enregistrement des résultats et la fermeture des conversations.</p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-internal-activation">Microsoft Learn: Activation interne</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/activation-stored-procedure">Microsoft Learn: Procedures d'activation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling">Microsoft Learn: Poison Message Handling</a></li>
+</ul>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves reproductibles sous Docker.</p><div><a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>

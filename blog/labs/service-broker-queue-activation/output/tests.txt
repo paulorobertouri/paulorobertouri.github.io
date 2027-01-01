@@ -1,0 +1,4 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: Service Broker dialog delivered 2 XML messages asynchronously.
+PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.

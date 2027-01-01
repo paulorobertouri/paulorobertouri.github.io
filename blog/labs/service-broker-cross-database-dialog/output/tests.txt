@@ -1,0 +1,5 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SfhInitiator'.
+PASS: Target database queue exists.
+PASS: Cross-database request and response conversation completed.
+PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.

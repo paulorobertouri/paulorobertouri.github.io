@@ -6,6 +6,20 @@
     <description>Notes pratiques sur les données, le logiciel, l&apos;IA, le cloud et la production, accompagnées de laboratoires Docker autonomes et de preuves réelles d&apos;exécution.</description>
     <language>fr</language>
     <item>
+      <title>Service Broker : dialogues requête-réponse entre bases</title>
+      <link>https://paulorobertouri.github.io/blog/fr/articles/service-broker-cross-database-dialog/</link>
+      <guid>https://paulorobertouri.github.io/blog/fr/articles/service-broker-cross-database-dialog/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Concevez une conversation entre deux bases SQL Server avec contrats, routes, autorisations et gestion des erreurs explicites.</description>
+    </item>
+    <item>
+      <title>Activation des files Service Broker pour le traitement asynchrone</title>
+      <link>https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/</link>
+      <guid>https://paulorobertouri.github.io/blog/fr/articles/service-broker-queue-activation/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Traitez les messages de façon asynchrone avec des procédures d&apos;activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables.</description>
+    </item>
+    <item>
       <title>Générer du XML avec FOR XML dans SQL Server</title>
       <link>https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/</link>
       <guid>https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/</guid>

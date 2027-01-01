@@ -6,6 +6,20 @@
     <description>Practical field notes on data, software, AI, cloud, and production systems, paired with standalone Docker labs and real execution evidence.</description>
     <language>en</language>
     <item>
+      <title>Service Broker Cross-Database Request and Response Dialogs</title>
+      <link>https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/</link>
+      <guid>https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Design a request and response conversation between two SQL Server databases, with explicit contracts, routes, permissions, and failure handling.</description>
+    </item>
+    <item>
+      <title>Service Broker Queue Activation for Asynchronous Processing</title>
+      <link>https://paulorobertouri.github.io/blog/en/articles/service-broker-queue-activation/</link>
+      <guid>https://paulorobertouri.github.io/blog/en/articles/service-broker-queue-activation/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Process Service Broker messages asynchronously with activation procedures, bounded receive loops, poison message protection, and observable results.</description>
+    </item>
+    <item>
       <title>Generating XML with FOR XML in SQL Server</title>
       <link>https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/</link>
       <guid>https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/</guid>

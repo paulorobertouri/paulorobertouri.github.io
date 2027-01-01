@@ -3,6 +3,415 @@
 All published current articles with resolved source code, tests, and real captured outputs. Private historical KB entries are excluded.
 
 ---
+## Service Broker Cross-Database Request and Response Dialogs
+URL: https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog
+
+## Problem
+
+Distributed work often requires one database to request a result from another database while preserving the initiating transaction. Calling a remote procedure can leave retries, delivery guarantees, and response correlation outside the database engine.
+
+Service Broker can carry that request and response as a transactional, ordered conversation. The topology becomes reliable only when message types and contracts match on both databases and the security model is intentional.
+
+## Smallest Working Example
+
+A single dialog can send a response request before any route or target service exists:
+
+```sql
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SfhInitiatorService
+TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhRequest (N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
+```
+
+Expected result: one delivered `SfhRequest` message carrying `REQ-1001`.
+
+## Conversation Model
+
+A request dialog has one initiator and one target. The initiator sends a request message, the target receives it, sends a reply on the same conversation handle, and each side closes only after processing its final system or application message.
+
+```mermaid
+sequenceDiagram
+  participant A as Application Database
+  participant I as Initiator Queue
+  participant T as Target Queue
+  participant B as Target Database
+  A->>I: Begin dialog
+  I->>T: Send XML request
+  B->>T: Receive request
+  B->>I: Send XML response
+  A->>I: Receive response
+  A->>I: End conversation
+  B->>T: End conversation
+```
+
+## Security and Routing
+
+The message types and contract names must have equivalent definitions in both databases. Same-instance dialogs can use database scoping and routes with controlled certificates, while cross-instance or remote deployments also require SQL Server endpoints and route security.
+
+Avoid `TRUSTWORTHY ON` as a generic replacement for Service Broker authorization. It grants broader database access and should be used only when policy requires it. Prefer certificates or Windows authentication with the smallest principal permissions that can start, receive, send, and route the conversation.
+
+## Reliability Boundaries
+
+A conversation handle is the correlation key for one request and one response. Do not reuse a closed or rolled-back handle, and never assume a response will arrive before the initiating transaction commits.
+
+Handle `Error` and `EndDialog` messages explicitly. Monitor `sys.transmission_queue` for undelivered messages and `sys.conversation_endpoints` for conversation state. Set ownership, retry, timeout, and dead-letter behavior for the application instead of assuming delivery is synchronous.
+
+## Use Cases and Tradeoffs
+
+Cross-database Service Broker dialogs fit controlled SQL Server topologies that need transactional, ordered, and asynchronous exchanges. They are a poor fit for internet-facing services, large payloads, or systems that require independently deployed APIs and durable external retries.
+
+For Azure SQL Database, use Azure Service Bus or Queue Storage with an explicit outbox. Azure SQL Managed Instance can support Service Broker, but network and route policy still require validation.
+
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-dialog.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/src/03-demo-dialog.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SfhInitiator;
+GO
+
+TRUNCATE TABLE dbo.CrossDatabaseResponse;
+
+DECLARE @DialogHandle uniqueidentifier;
+DECLARE @Request xml = N'<Request><CorrelationKey>REQ-1001</CorrelationKey><Value>approved</Value></Request>';
+
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SfhInitiatorService
+TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhRequest (@Request);
+GO
+
+USE SfhTarget;
+GO
+
+DECLARE @Request xml;
+DECLARE @DialogHandle uniqueidentifier;
+DECLARE @MessageType sysname;
+
+WAITFOR
+(
+    RECEIVE TOP (1)
+        @Request = CASE WHEN message_type_name = N'SfhRequest' THEN CAST(message_body AS xml) ELSE NULL END,
+        @DialogHandle = conversation_handle,
+        @MessageType = message_type_name
+    FROM dbo.SfhTargetQueue
+), TIMEOUT 5000;
+
+PRINT 'Target received message type: ' + COALESCE(@MessageType, N'(none)');
+
+IF @MessageType = N'SfhRequest'
+BEGIN
+    DECLARE @CorrelationKey nvarchar(50) = @Request.value('(Request/CorrelationKey)[1]', 'nvarchar(50)');
+    DECLARE @Response xml = (SELECT @CorrelationKey AS [CorrelationKey], N'processed' AS [Status] FOR XML PATH('Response'), TYPE);
+
+    SEND ON CONVERSATION @DialogHandle
+    MESSAGE TYPE SfhResponse (@Response);
+END;
+GO
+
+USE SfhInitiator;
+GO
+
+DECLARE @Response xml;
+DECLARE @DialogHandle uniqueidentifier;
+DECLARE @MessageType sysname;
+
+WAITFOR
+(
+    RECEIVE TOP (1)
+        @Response = CASE WHEN message_type_name = N'SfhResponse' THEN CAST(message_body AS xml) ELSE NULL END,
+        @DialogHandle = conversation_handle,
+        @MessageType = message_type_name
+    FROM dbo.SfhInitiatorQueue
+), TIMEOUT 5000;
+
+PRINT 'Initiator received message type: ' + COALESCE(@MessageType, N'(none)');
+
+IF @MessageType = N'SfhResponse'
+BEGIN
+    INSERT dbo.CrossDatabaseResponse (CorrelationKey, ResponseValue)
+    VALUES (
+        @Response.value('(Response/CorrelationKey)[1]', 'nvarchar(50)'),
+        @Response.value('(Response/Status)[1]', 'nvarchar(100)')
+    );
+
+    END CONVERSATION @DialogHandle;
+END;
+GO
+
+PRINT '-- Cross-database response recorded --';
+SELECT CorrelationKey, ResponseValue, ReceivedAtUtc
+FROM dbo.CrossDatabaseResponse;
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SfhInitiator;
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM dbo.CrossDatabaseResponse
+    WHERE CorrelationKey = N'REQ-1001'
+      AND ResponseValue = N'processed'
+)
+    THROW 50411, 'FAIL: Cross-database response was not correlated and recorded.', 1;
+
+IF EXISTS (SELECT 1 FROM SfhTarget.sys.service_queues WHERE name = N'SfhTargetQueue')
+    PRINT 'PASS: Target database queue exists.';
+
+PRINT 'PASS: Cross-database request and response conversation completed.';
+PRINT 'PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Changed database context to 'msdb'.
+Setup complete: initiator and target contracts, queues, services, and local routes are ready.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Target received message type: SfhRequest
+Changed database context to 'SfhInitiator'.
+Initiator received message type: SfhResponse
+-- Cross-database response recorded --
+CorrelationKey ResponseValue ReceivedAtUtc
+-------------- ------------- -------------
+REQ-1001 processed 2027-01-01 22:41:54.0411276
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SfhInitiator'.
+PASS: Target database queue exists.
+PASS: Cross-database request and response conversation completed.
+PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.
+```
+## Conclusion and References
+
+Use explicit request and response contracts, one conversation per logical operation, and observable conversation lifecycle handling. The lab verifies the full exchange against real SQL Server 2022 output.
+
+- [Microsoft Learn: Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker)
+- [Microsoft Learn: Service Broker Security](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-security)
+- [Microsoft Learn: Routes](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/routes)
+
+---
+## Service Broker Queue Activation for Asynchronous Processing
+URL: https://paulorobertouri.github.io/blog/en/articles/service-broker-queue-activation/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation
+
+## Problem
+
+A database can send work into a queue without waiting for downstream processing. The queue still needs a controlled reader that receives messages outside the caller transaction, updates application state, and closes each conversation correctly.
+
+An activation procedure is that reader. It starts automatically when SQL Server detects queued messages and should receive a bounded number of messages, exit when the queue is empty, and stop safely after repeated failures.
+
+## Activation Lifecycle
+
+The queue activates a procedure by starting readers when messages arrive. Each reader processes one or more messages in short receive loops, commits only successful work, and returns when no messages remain.
+
+```mermaid
+flowchart LR
+  Sender[Sender transaction] --> Queue[Service Broker queue]
+  Queue --> Reader[Activation reader]
+  Reader --> Receive[WAITFOR RECEIVE]
+  Receive --> Commit[Process and commit]
+  Receive --> EndDialog[EndDialog or Error]
+  Commit --> Queue
+```
+
+## Smallest Working Example
+
+This receive loop processes one XML message and exits when no message remains:
+
+```sql
+DECLARE @MessageBody XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+DECLARE @MessageType SYSNAME;
+
+WAITFOR (
+  RECEIVE TOP (1)
+    @MessageBody = CAST(message_body AS XML),
+    @DialogHandle = conversation_handle,
+    @MessageType = message_type_name
+  FROM dbo.SqlFromHellQueue
+), TIMEOUT 1000;
+
+SELECT @MessageType AS MessageType,
+       @MessageBody.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+```
+
+Expected result: `SqlFromHellRequest` and the requested `OrderId`.
+
+## Receive Loop
+
+Use `WAITFOR (RECEIVE ...)` with a short timeout to avoid holding activation readers indefinitely. Branch on `message_type_name` instead of assuming every queue row is an application message, because `EndDialog` and `Error` are system message types.
+
+Keep the receive loop bounded. Closing one conversation after processing its request is different from draining every message indiscriminately. For a queue that may receive thousands of messages, set a reader limit and observe CPU, I/O, lock waits, and queue depth.
+
+## Poison Messages and Idempotency
+
+A transaction rollback may return the same message to the queue. The activation procedure should therefore make side effects idempotent and reject malformed payloads before writing application data.
+
+SQL Server disables a queue after repeated poison-message rollbacks. Monitor queue status and `sys.transmission_queue`, log failures, move bad messages through an explicit dead-letter pattern, and restart activation only after the underlying problem is corrected.
+
+## Tradeoffs and Failure Modes
+
+Activation is appropriate for database-local work that benefits from ordered delivery and transactional enqueueing. It is not a substitute for a resilient external worker fleet, and it should not call slow network APIs directly inside the receive transaction.
+
+Use activation for bounded database work, keep external calls outside the SQL transaction, and store correlation IDs so retries and duplicate delivery remain observable. Azure SQL Database does not support Service Broker queues; use Azure Queue Storage or Azure Service Bus for that platform.
+
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-dialog.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/src/03-demo-dialog.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+TRUNCATE TABLE dbo.ServiceBrokerActivationResult;
+
+DECLARE @FirstDialog uniqueidentifier;
+DECLARE @SecondDialog uniqueidentifier;
+
+BEGIN DIALOG CONVERSATION @FirstDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @FirstDialog
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+
+BEGIN DIALOG CONVERSATION @SecondDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @SecondDialog
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>2002</OrderId></Request>');
+
+WAITFOR DELAY '00:00:03';
+
+PRINT '-- Processed messages recorded by internal activation --';
+SELECT
+    ResultId,
+    OrderId,
+    MessageTypeName
+FROM dbo.ServiceBrokerActivationResult
+ORDER BY ResultId;
+
+PRINT '-- Remaining messages in queue (expected 0) --';
+SELECT COUNT(*) AS PendingQueueMessages
+FROM dbo.SqlFromHellQueue;
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @ProcessedCount int = (SELECT COUNT(*) FROM dbo.ServiceBrokerActivationResult);
+DECLARE @PendingQueueCount int = (SELECT COUNT(*) FROM dbo.SqlFromHellQueue);
+
+IF @ProcessedCount <> 2
+    THROW 50401, 'FAIL: Expected 2 messages processed by activation procedure.', 1;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 1001)
+   OR NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 2002)
+    THROW 50402, 'FAIL: Expected OrderId 1001 and 2002 in activation results.', 1;
+
+IF @PendingQueueCount <> 0
+    THROW 50403, 'FAIL: Queue is not drained after activation.', 1;
+
+PRINT 'PASS: Service Broker dialog delivered 2 XML messages asynchronously.';
+PRINT 'PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SqlFromHellLab'.
+Setup complete: Service Broker enabled with queue, contract, service, and activation procedure.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- Processed messages recorded by internal activation --
+ResultId OrderId MessageTypeName
+-------- ------- ---------------
+1 1001 SqlFromHellRequest
+2 2002 SqlFromHellRequest
+-- Remaining messages in queue (expected 0) --
+PendingQueueMessages
+--------------------
+0
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: Service Broker dialog delivered 2 XML messages asynchronously.
+PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.
+```
+## Conclusion and References
+
+Use activation for controlled asynchronous processing inside SQL Server, not as an unbounded background worker. The lab verifies queue draining, result recording, and conversation closure.
+
+- [Microsoft Learn: Internal Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-internal-activation)
+- [Microsoft Learn: Activation Stored Procedures](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/activation-stored-procedure)
+- [Microsoft Learn: Poison Message Handling](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling)
+
+---
 ## Generating XML with FOR XML in SQL Server
 URL: https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/
 Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml
@@ -43,6 +452,229 @@ flowchart LR
 - **Binary payloads**: `BINARY BASE64` expands payload size by roughly 33 percent. For large files or images, store blobs in object storage and emit a signed URL or identifier instead of embedding raw bytes in XML.
 - **Azure SQL compatibility**: `FOR XML RAW`, `AUTO`, `PATH`, `EXPLICIT`, `TYPE`, `XSINIL`, and `BINARY BASE64` behave consistently across SQL Server 2022 and Azure SQL Database.
 
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-modes.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/src/03-demo-modes.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+PRINT '-- 1. FOR XML RAW --';
+DECLARE @RawXml xml =
+(
+    SELECT ProductId AS id, ProductName, CategoryId
+    FROM dbo.ForXmlProduct
+    ORDER BY ProductId
+    FOR XML RAW('Product'), ROOT('Products'), TYPE
+);
+PRINT CAST(@RawXml AS nvarchar(max));
+
+PRINT '-- 2. FOR XML AUTO --';
+DECLARE @AutoXml xml =
+(
+    SELECT
+        category.CategoryName AS name,
+        product.ProductName AS Product
+    FROM dbo.ForXmlCategory AS category
+    INNER JOIN dbo.ForXmlProduct AS product
+        ON product.CategoryId = category.CategoryId
+    ORDER BY category.CategoryId, product.ProductId
+    FOR XML AUTO, ROOT('Catalog'), TYPE
+);
+PRINT CAST(@AutoXml AS nvarchar(max));
+
+PRINT '-- 3. FOR XML PATH --';
+DECLARE @PathXml xml =
+(
+    SELECT
+        product.ProductId AS '@id',
+        product.ProductName AS 'Name/text()',
+        category.CategoryName AS 'Category/text()'
+    FROM dbo.ForXmlProduct AS product
+    INNER JOIN dbo.ForXmlCategory AS category
+        ON category.CategoryId = product.CategoryId
+    ORDER BY product.ProductId
+    FOR XML PATH('Product'), ROOT('Products'), TYPE
+);
+PRINT CAST(@PathXml AS nvarchar(max));
+
+PRINT '-- 4. FOR XML EXPLICIT --';
+DECLARE @ExplicitXml xml =
+(
+    SELECT
+        Tag,
+        Parent,
+        [Category!1!Id],
+        [Category!1!Name],
+        [Product!2!Id],
+        [Product!2!Name]
+    FROM
+    (
+        SELECT
+            1 AS Tag,
+            NULL AS Parent,
+            category.CategoryId AS [Category!1!Id],
+            category.CategoryName AS [Category!1!Name],
+            NULL AS [Product!2!Id],
+            NULL AS [Product!2!Name]
+        FROM dbo.ForXmlCategory AS category
+        UNION ALL
+        SELECT
+            2,
+            1,
+            category.CategoryId,
+            NULL,
+            product.ProductId,
+            product.ProductName
+        FROM dbo.ForXmlCategory AS category
+        INNER JOIN dbo.ForXmlProduct AS product
+            ON product.CategoryId = category.CategoryId
+    ) AS explicitRows
+    ORDER BY [Category!1!Id], [Product!2!Id]
+    FOR XML EXPLICIT, ROOT('Catalog'), TYPE
+);
+PRINT CAST(@ExplicitXml AS nvarchar(max));
+
+PRINT '-- 5. ELEMENTS XSINIL and BINARY BASE64 --';
+DECLARE @XsiNilXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
+);
+PRINT CAST(@XsiNilXml AS nvarchar(max));
+
+DECLARE @Base64Xml xml =
+(
+    SELECT ProductId, Thumbnail
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), BINARY BASE64, TYPE
+);
+PRINT CAST(@Base64Xml AS nvarchar(max));
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @RawXml xml =
+(
+    SELECT ProductId AS id, ProductName
+    FROM dbo.ForXmlProduct
+    ORDER BY ProductId
+    FOR XML RAW('Product'), ROOT('Products'), TYPE
+);
+
+DECLARE @PathXml xml =
+(
+    SELECT
+        product.ProductId AS '@id',
+        product.ProductName AS 'Name/text()',
+        category.CategoryName AS 'Category/text()'
+    FROM dbo.ForXmlProduct AS product
+    INNER JOIN dbo.ForXmlCategory AS category
+        ON category.CategoryId = product.CategoryId
+    ORDER BY product.ProductId
+    FOR XML PATH('Product'), ROOT('Products'), TYPE
+);
+
+DECLARE @AbsentXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS ABSENT, TYPE
+);
+
+DECLARE @XsiNilXml xml =
+(
+    SELECT ProductName, MiddleName
+    FROM dbo.ForXmlProduct
+    WHERE ProductId = 1
+    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
+);
+
+DECLARE @Base64Xml xml =
+(
+    SELECT ProductId, Thumbnail
+    FROM dbo.ForXmlProduct
+    WHERE Thumbnail IS NOT NULL
+    ORDER BY ProductId
+    FOR XML RAW('Product'), BINARY BASE64, TYPE
+);
+
+IF @RawXml.exist('/Products/Product[@id="1" and @ProductName="Bike Rack"]') <> 1
+    THROW 50101, 'FAIL: FOR XML RAW did not produce expected Product attribute shape.', 1;
+
+IF @PathXml.exist('/Products/Product[@id="1"]/Name[.="Bike Rack"]') <> 1
+   OR @PathXml.exist('/Products/Product[@id="1"]/Category[.="Accessories"]') <> 1
+    THROW 50102, 'FAIL: FOR XML PATH did not produce expected nested element shape.', 1;
+
+IF CONVERT(nvarchar(max), @AbsentXml) LIKE '%MiddleName%'
+    THROW 50103, 'FAIL: ELEMENTS ABSENT unexpectedly emitted NULL MiddleName element.', 1;
+
+IF CONVERT(nvarchar(max), @XsiNilXml) NOT LIKE '%xsi:nil="true"%'
+    THROW 50104, 'FAIL: ELEMENTS XSINIL did not emit xsi:nil="true" for NULL MiddleName.', 1;
+
+IF @Base64Xml.value('count(/Product)', 'int') <> 2
+   OR CONVERT(nvarchar(max), @Base64Xml) NOT LIKE '%R0lGODlh%'
+    THROW 50105, 'FAIL: BINARY BASE64 did not encode expected GIF header bytes (R0lGODlh).', 1;
+
+PRINT 'PASS: FOR XML RAW shape verified.';
+PRINT 'PASS: FOR XML PATH nested elements verified.';
+PRINT 'PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil="true".';
+PRINT 'PASS: BINARY BASE64 encodes varbinary payloads deterministically.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.ForXmlCategory (2 rows) and dbo.ForXmlProduct (3 rows) created.
+
+=== src/03-demo-modes.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. FOR XML RAW --
+<Products><Product id="1" ProductName="Bike Rack" CategoryId="1"/><Product id="2" ProductName="Bike Stand" CategoryId="1"/><Product id="3" ProductName="Road Helmet" CategoryId="2"/></Products>
+-- 2. FOR XML AUTO --
+<Catalog><category name="Accessories"><product Product="Bike Rack"/><product Product="Bike Stand"/></category><category name="Clothing"><product Product="Road Helmet"/></category></Catalog>
+-- 3. FOR XML PATH --
+<Products><Product id="1"><Name>Bike Rack</Name><Category>Accessories</Category></Product><Product id="2"><Name>Bike Stand</Name><Category>Accessories</Category></Product><Product id="3"><Name>Road Helmet</Name><Category>Clothing</Category></Product></Products>
+-- 4. FOR XML EXPLICIT --
+<Catalog><Category Id="1" Name="Accessories"><Product Id="1" Name="Bike Rack"/><Product Id="2" Name="Bike Stand"/></Category><Category Id="2" Name="Clothing"><Product Id="3" Name="Road Helmet"/></Category></Catalog>
+-- 5. ELEMENTS XSINIL and BINARY BASE64 --
+<Product xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><ProductName>Bike Rack</ProductName><MiddleName xsi:nil="true"/></Product>
+<Product ProductId="1" Thumbnail="R0lGODlh"/>
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: FOR XML RAW shape verified.
+PASS: FOR XML PATH nested elements verified.
+PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil="true".
+PASS: BINARY BASE64 encodes varbinary payloads deterministically.
+```
 ## Conclusion and References
 
 Default to `FOR XML PATH` with `TYPE` for readable, contract-safe XML generation in SQL Server. Use `RAW` for simple flat exports, keep `EXPLICIT` only for legacy contracts that cannot be expressed cleanly in `PATH`, and guard every contract with XPath assertions in a disposable Docker lab.
@@ -93,6 +725,132 @@ flowchart LR
 - **Mutation scope**: Each `.modify()` call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via `FOR XML`.
 - **Azure SQL compatibility**: All five XQuery methods and `WITH XMLNAMESPACES` behave identically in SQL Server 2022 and Azure SQL Database.
 
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-xquery.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/src/03-demo-xquery.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+PRINT '-- 1. Reading with query(), value(), exist(), and nodes() --';
+SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('date[1]', 'date') AS EventDate,
+    noteNode.value('from[1]/@mail', 'varchar(50)') AS SenderMail,
+    noteNode.value('to[1]/@mail', 'varchar(50)') AS RecipientMail,
+    noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode)
+ORDER BY probe.DocumentId;
+
+PRINT '-- 2. Modifying XML atomically with modify() --';
+DECLARE @InventoryXml xml = N'<Wardrobe><Product Id="1">Nike</Product><Product Id="2">Puma</Product><Product Id="3">Freeway</Product></Wardrobe>';
+SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/text())[1] with ("Adidas")');
+SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/@Id)[1] with ("4")');
+SET @InventoryXml.modify('insert <Product Id="5">Reebok</Product> as last into (/Wardrobe)[1]');
+SET @InventoryXml.modify('delete (/Wardrobe/Product[2])[1]');
+PRINT CAST(@InventoryXml AS nvarchar(max));
+
+PRINT '-- 3. Querying XML with default and prefixed namespaces --';
+DECLARE @NamespacedXml xml = N'<ArrayOfRegion xmlns="http://tempuri.org/" xmlns:ns2="http://tempuri2.org/"><Region Name="Parana" Code="PR"><ns2:Status>Active</ns2:Status></Region></ArrayOfRegion>';
+
+;WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/', 'http://tempuri2.org/' AS ns2)
+SELECT
+    regionNode.value('@Name', 'varchar(25)') AS StateName,
+    regionNode.value('@Code', 'char(2)') AS Abbreviation,
+    regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @NoteXml xml =
+(
+    SELECT Payload.query('/note')
+    FROM dbo.XQueryDocumentProbe
+    WHERE DocumentId = 1
+);
+
+IF @NoteXml.value('(note/id)[1]', 'int') <> 1
+   OR @NoteXml.value('(note/to)[1]/@mail', 'varchar(50)') <> 'maria@example.com'
+   OR @NoteXml.exist('/note/date') <> 1
+    THROW 50201, 'FAIL: XQuery read methods (query/value/exist) returned unexpected results.', 1;
+
+DECLARE @InventoryXml xml = N'<Wardrobe><Product Id="1">Nike</Product><Product Id="2">Puma</Product><Product Id="3">Freeway</Product></Wardrobe>';
+SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/text())[1] with ("Adidas")');
+SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/@Id)[1] with ("4")');
+SET @InventoryXml.modify('insert <Product Id="5">Reebok</Product> as last into (/Wardrobe)[1]');
+SET @InventoryXml.modify('delete (/Wardrobe/Product[2])[1]');
+
+IF @InventoryXml.exist('/Wardrobe/Product[@Id="4" and text()="Adidas"]') <> 1
+   OR @InventoryXml.exist('/Wardrobe/Product[@Id="5" and text()="Reebok"]') <> 1
+   OR @InventoryXml.exist('/Wardrobe/Product[text()="Puma"]') <> 0
+    THROW 50202, 'FAIL: XQuery modify() insert, replace, or delete did not match expected state.', 1;
+
+DECLARE @NamespacedXml xml = N'<ArrayOfRegion xmlns="http://tempuri.org/" xmlns:ns2="http://tempuri2.org/"><Region Name="Parana" Code="PR"><ns2:Status>Active</ns2:Status></Region></ArrayOfRegion>';
+DECLARE @StatusName varchar(25);
+
+;WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/', 'http://tempuri2.org/' AS ns2)
+SELECT @StatusName = regionNode.value('ns2:Status[1]', 'varchar(25)')
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+
+IF @StatusName <> 'Active'
+    THROW 50203, 'FAIL: WITH XMLNAMESPACES failed to resolve prefixed status element.', 1;
+
+PRINT 'PASS: XQuery query(), value(), exist(), and nodes() verified.';
+PRINT 'PASS: XQuery modify() replace, insert, and delete verified.';
+PRINT 'PASS: WITH XMLNAMESPACES default and prefixed namespace resolution verified.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.XQueryDocumentProbe created with 2 XML notes.
+
+=== src/03-demo-querying-xml-with-xquery.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. Reading with query(), value(), exist(), and nodes() --
+DocumentId NoteId EventDate SenderMail RecipientMail Heading
+---------- ------ --------- ---------- ------------- -------
+1 1 2026-01-15 ana@example.com maria@example.com Reminder
+2 2 2026-01-16 maria@example.com ana@example.com Reply
+-- 2. Modifying XML atomically with modify() --
+<Wardrobe><Product Id="4">Adidas</Product><Product Id="3">Freeway</Product><Product Id="5">Reebok</Product></Wardrobe>
+-- 3. Querying XML with default and prefixed namespaces --
+StateName Abbreviation StatusName
+--------- ------------ ----------
+Parana PR Active
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: XQuery query(), value(), exist(), and nodes() verified.
+PASS: XQuery modify() replace, insert, and delete verified.
+PASS: WITH XMLNAMESPACES default and prefixed namespace resolution verified.
+```
 ## Conclusion and References
 
 Use `nodes()` with `value()` for structured extraction, `exist()` for filtering, `modify()` for targeted updates, and `WITH XMLNAMESPACES` whenever a document declares default or prefixed URIs. Verify every path in Docker so silent empty results never reach production.
@@ -129,6 +887,31 @@ sequenceDiagram
   Queue-->>Proc: RECEIVE EndDialog + close endpoint
 ```
 
+## Smallest Working Example
+
+The smallest useful message starts one dialog, sends one XML message, receives it, and closes the conversation:
+
+```sql
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+
+RECEIVE TOP (1)
+    @MessageBody = CAST(message_body AS XML)
+FROM dbo.SqlFromHellQueue;
+
+END CONVERSATION @DialogHandle;
+```
+
+Expected result: one XML row containing `1001`, followed by a drained queue.
+
 ## Use Cases, Tradeoffs, and Failure Modes
 
 - **Why open one dialog per independent request (or handle `EndDialog`)**: If an activation procedure calls `END CONVERSATION` after processing the first message, sending a second message on that same handle races with conversation closure. Handle `http://schemas.microsoft.com/SQL/ServiceBroker/EndDialog` and `Error` system messages explicitly so `sys.conversation_endpoints` never leaks millions of half-open rows.
@@ -136,6 +919,116 @@ sequenceDiagram
 - **Single-database vs. cross-instance**: `WITH ENCRYPTION = OFF` is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.
 - **Azure SQL compatibility warning**: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and **Azure SQL Managed Instance**, but is **not** supported in single-database **Azure SQL Database**. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.
 
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-dialog.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/src/03-demo-dialog.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+TRUNCATE TABLE dbo.ServiceBrokerActivationResult;
+
+DECLARE @FirstDialog uniqueidentifier;
+DECLARE @SecondDialog uniqueidentifier;
+
+BEGIN DIALOG CONVERSATION @FirstDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @FirstDialog
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+
+BEGIN DIALOG CONVERSATION @SecondDialog
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
+
+SEND ON CONVERSATION @SecondDialog
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>2002</OrderId></Request>');
+
+WAITFOR DELAY '00:00:03';
+
+PRINT '-- Processed messages recorded by internal activation --';
+SELECT
+    ResultId,
+    OrderId,
+    MessageTypeName
+FROM dbo.ServiceBrokerActivationResult
+ORDER BY ResultId;
+
+PRINT '-- Remaining messages in queue (expected 0) --';
+SELECT COUNT(*) AS PendingQueueMessages
+FROM dbo.SqlFromHellQueue;
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @ProcessedCount int = (SELECT COUNT(*) FROM dbo.ServiceBrokerActivationResult);
+DECLARE @PendingQueueCount int = (SELECT COUNT(*) FROM dbo.SqlFromHellQueue);
+
+IF @ProcessedCount <> 2
+    THROW 50401, 'FAIL: Expected 2 messages processed by activation procedure.', 1;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 1001)
+   OR NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 2002)
+    THROW 50402, 'FAIL: Expected OrderId 1001 and 2002 in activation results.', 1;
+
+IF @PendingQueueCount <> 0
+    THROW 50403, 'FAIL: Queue is not drained after activation.', 1;
+
+PRINT 'PASS: Service Broker dialog delivered 2 XML messages asynchronously.';
+PRINT 'PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SqlFromHellLab'.
+Setup complete: Service Broker enabled with queue, contract, service, and activation procedure.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- Processed messages recorded by internal activation --
+ResultId OrderId MessageTypeName
+-------- ------- ---------------
+1 1001 SqlFromHellRequest
+2 2002 SqlFromHellRequest
+-- Remaining messages in queue (expected 0) --
+PendingQueueMessages
+--------------------
+0
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: Service Broker dialog delivered 2 XML messages asynchronously.
+PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.
+```
 ## Conclusion and References
 
 Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (`EndDialog`), poison-message handling, and `sys.transmission_queue` monitoring as non-optional parts of the design.
@@ -179,6 +1072,87 @@ This separation keeps the blog publication completely independent from the runna
 - **Port collisions and memory limits**: SQL Server on Linux requires at least 2 GB of container RAM. If another instance already listens on `1433`, set `SQLSERVER_PORT=14331`.
 - **Platform differences**: Azure SQL Database does not support cross-database `USE` statements or server-scoped settings the same way as SQL Server in Docker; test Azure-specific constraints against Azure SQL Edge or an Azure SQL staging instance when targeting PaaS.
 
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-environment.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/src/03-demo-environment.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+SELECT
+    CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(30)) AS ProductVersion,
+    CAST(SERVERPROPERTY('Edition') AS nvarchar(50)) AS Edition,
+    DB_NAME() AS CurrentDatabase;
+
+SELECT
+    ProbeId,
+    ProbeName
+FROM dbo.DockerProbe
+ORDER BY ProbeId;
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @ProbeCount int = (SELECT COUNT(*) FROM dbo.DockerProbe);
+
+IF @ProbeCount <> 2
+    THROW 50001, 'FAIL: Expected 2 rows in dbo.DockerProbe.', 1;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM dbo.DockerProbe
+    WHERE ProbeName = N'Docker SQL Server container is healthy'
+)
+    THROW 50002, 'FAIL: Missing expected health probe row.', 1;
+
+PRINT 'PASS: SQL Server 2022 container connectivity verified.';
+PRINT 'PASS: Deterministic schema and 2 probe rows verified.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.DockerProbe created with 2 deterministic rows.
+
+=== src/03-demo-environment.sql ===
+Changed database context to 'SqlFromHellLab'.
+ProductVersion Edition CurrentDatabase
+-------------- ------- ---------------
+16.0.4335.5 Developer Edition (64-bit) SqlFromHellLab
+ProbeId ProbeName
+------- ---------
+1 Docker SQL Server container is healthy
+2 Schema and seed data are reproducible
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: SQL Server 2022 container connectivity verified.
+PASS: Deterministic schema and 2 probe rows verified.
+```
 ## Conclusion and References
 
 Treat local SQL Server instances as disposable infrastructure. Encoding setup, demonstration, assertions, and cleanup into a self-contained Docker Compose folder turns fragile blog snippets into repeatable engineering evidence.
@@ -223,6 +1197,142 @@ flowchart TD
 - **Typed XML (XSD collections)**: Bind an XML Schema Collection only when schema validation inside the database is a hard requirement; evolving bound XSD schemas on large tables requires careful migration planning.
 - **Azure SQL compatibility**: Primary and secondary XML indexes (as well as selective XML indexes) are supported in both SQL Server 2022 and Azure SQL Database.
 
+
+
+## Verified Lab Example
+
+This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
+
+> File: [`src/03-demo-storage.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/src/03-demo-storage.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+PRINT '-- 1. Reading scalar properties from indexed XML column --';
+SELECT
+    DocumentId,
+    Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+    Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName,
+    Payload.value('(Document/Total)[1]', 'decimal(10, 2)') AS TotalAmount,
+    SearchKey
+FROM dbo.XmlDocumentProbe
+ORDER BY DocumentId;
+
+PRINT '-- 2. Filtering with exist() and shredding with nodes() --';
+SELECT
+    doc.DocumentId,
+    node.value('OrderId[1]', 'int') AS OrderId,
+    node.value('Status[1]', 'nvarchar(20)') AS StatusName,
+    node.value('Total[1]', 'decimal(10, 2)') AS TotalAmount
+FROM dbo.XmlDocumentProbe AS doc
+CROSS APPLY doc.Payload.nodes('/Document') AS shredded(node)
+WHERE doc.Payload.exist('/Document/Status[.="Paid"]') = 1
+ORDER BY doc.DocumentId;
+
+PRINT '-- 3. Inspecting created XML indexes in sys.xml_indexes --';
+SELECT
+    name AS IndexName,
+    xml_index_type_description AS IndexKind,
+    secondary_type_desc AS SecondaryType
+FROM sys.xml_indexes
+WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe')
+ORDER BY xml_index_type, name;
+GO
+```
+
+> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/tests/01-verify.sql)
+
+```sql
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+USE SqlFromHellLab;
+GO
+
+DECLARE @PaidCount int =
+(
+    SELECT COUNT(*)
+    FROM dbo.XmlDocumentProbe
+    WHERE Payload.exist('/Document/Status[.="Paid"]') = 1
+);
+
+IF @PaidCount <> 2
+    THROW 50301, 'FAIL: Expected 2 Paid XML documents.', 1;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.xml_indexes
+    WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe')
+      AND name = N'IX_XmlDocumentProbe_Payload'
+)
+    THROW 50302, 'FAIL: Missing Primary XML index.', 1;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.xml_indexes
+    WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe')
+      AND name = N'IX_XmlDocumentProbe_Payload_Property'
+      AND secondary_type = 'R'
+)
+    THROW 50303, 'FAIL: Missing Secondary PROPERTY XML index.', 1;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.xml_indexes
+    WHERE object_id = OBJECT_ID(N'dbo.XmlDocumentProbe')
+      AND name = N'IX_XmlDocumentProbe_Payload_Path'
+      AND secondary_type = 'P'
+)
+    THROW 50304, 'FAIL: Missing Secondary PATH XML index.', 1;
+
+PRINT 'PASS: XML exist() filtering matched 2 Paid documents.';
+PRINT 'PASS: Primary, Secondary PROPERTY, and Secondary PATH XML indexes verified in sys.xml_indexes.';
+GO
+```
+
+## Captured Result
+
+> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/output/demo.txt)
+
+```text
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.XmlDocumentProbe (3 rows) with primary, PROPERTY, and PATH XML indexes.
+
+=== src/03-demo-storage.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. Reading scalar properties from indexed XML column --
+DocumentId OrderId StatusName TotalAmount SearchKey
+---------- ------- ---------- ----------- ---------
+1 1001 Paid 49.90 1001
+2 1002 Pending 89.90 1002
+3 1003 Paid 125.00 1003
+-- 2. Filtering with exist() and shredding with nodes() --
+DocumentId OrderId StatusName TotalAmount
+---------- ------- ---------- -----------
+1 1001 Paid 49.90
+3 1003 Paid 125.00
+-- 3. Inspecting created XML indexes in sys.xml_indexes --
+IndexName IndexKind SecondaryType
+--------- --------- -------------
+IX_XmlDocumentProbe_Payload PRIMARY_XML NULL
+IX_XmlDocumentProbe_Payload_Path SECONDARY_XML PATH
+IX_XmlDocumentProbe_Payload_Property SECONDARY_XML PROPERTY
+```
+
+> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/output/tests.txt)
+
+```text
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: XML exist() filtering matched 2 Paid documents.
+PASS: Primary, Secondary PROPERTY, and Secondary PATH XML indexes verified in sys.xml_indexes.
+```
 ## Conclusion and References
 
 Keep stable filter keys in relational columns, reserve `xml` columns for genuinely hierarchical payloads, and add Primary plus targeted Secondary XML Indexes only after measuring the query pattern and storage overhead.

@@ -1,0 +1,17 @@
+=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Changed database context to 'msdb'.
+Setup complete: initiator and target contracts, queues, services, and local routes are ready.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Target received message type: SfhRequest
+Changed database context to 'SfhInitiator'.
+Initiator received message type: SfhResponse
+-- Cross-database response recorded --
+CorrelationKey ResponseValue ReceivedAtUtc
+-------------- ------------- -------------
+REQ-1001 processed 2027-01-01 22:41:54.0411276

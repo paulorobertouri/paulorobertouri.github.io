@@ -1,0 +1,32 @@
+=== src/01-bootstrap.sql ===
+Changed database context to 'master'.
+Bootstrap ready: initiator and target databases are online.
+
+=== src/02-setup.sql ===
+Changed database context to 'master'.
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Changed database context to 'msdb'.
+Setup complete: initiator and target contracts, queues, services, and local routes are ready.
+
+=== src/03-demo-dialog.sql ===
+Changed database context to 'SfhInitiator'.
+Changed database context to 'SfhTarget'.
+Target received message type: SfhRequest
+Changed database context to 'SfhInitiator'.
+Initiator received message type: SfhResponse
+-- Cross-database response recorded --
+CorrelationKey ResponseValue ReceivedAtUtc
+-------------- ------------- -------------
+REQ-1001 processed 2027-01-01 22:41:54.0411276
+
+=== tests/01-verify.sql ===
+Changed database context to 'SfhInitiator'.
+PASS: Target database queue exists.
+PASS: Cross-database request and response conversation completed.
+PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.
+
+=== src/09-cleanup.sql ===
+Changed database context to 'msdb'.
+Changed database context to 'master'.
+Cleanup complete: cross-database lab databases removed.
