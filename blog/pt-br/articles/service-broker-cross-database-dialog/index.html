@@ -38,132 +38,31 @@ MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/Cor
 <h2>Casos de Uso e Tradeoffs</h2>
 <p>Diálogos entre bancos são adequados a topologias controladas do SQL Server que exigem trocas transacionais, ordenadas e assíncronas. Não são uma boa escolha para serviços públicos pela internet, payloads grandes ou sistemas que exigem APIs independentes com retry externo durável.</p>
 <p>No Azure SQL Database, prefira Azure Service Bus ou Queue Storage com outbox explícito. O Azure SQL Managed Instance pode oferecer Service Broker, mas rede e política de rota ainda precisam ser validadas.</p>
-<h2>Verified Lab Example</h2>
-<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-dialog.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/src/03-demo-dialog.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-cross-database-dialog/src/03-demo-dialog.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SfhInitiator;
-GO
-
-TRUNCATE TABLE dbo.CrossDatabaseResponse;
-
-DECLARE @DialogHandle uniqueidentifier;
-DECLARE @Request xml = N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;Value&gt;approved&lt;/Value&gt;&lt;/Request&gt;';
+<h2>Exemplo Curto Executável</h2>
+<h3>Criar um pequeno resultado</h3>
+<pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SfhInitiatorService
-TO SERVICE N'SfhTargetService'
-ON CONTRACT SfhDialogContract
-WITH ENCRYPTION = OFF;
+FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest (@Request);
-GO
+MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
+</code></pre>
+<p>Resultado esperado:</p>
+<pre><code class="language-text">processed
+PASS: REQ-1001 response recorded.
+</code></pre>
+<h3>Verificar o resultado</h3>
+<pre><code class="language-sql">DECLARE @Response XML;
 
-USE SfhTarget;
-GO
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML)
+FROM dbo.SfhInitiatorQueue;
 
-DECLARE @Request xml;
-DECLARE @DialogHandle uniqueidentifier;
-DECLARE @MessageType sysname;
-
-WAITFOR
-(
-    RECEIVE TOP (1)
-        @Request = CASE WHEN message_type_name = N'SfhRequest' THEN CAST(message_body AS xml) ELSE NULL END,
-        @DialogHandle = conversation_handle,
-        @MessageType = message_type_name
-    FROM dbo.SfhTargetQueue
-), TIMEOUT 5000;
-
-PRINT 'Target received message type: ' + COALESCE(@MessageType, N'(none)');
-
-IF @MessageType = N'SfhRequest'
-BEGIN
-    DECLARE @CorrelationKey nvarchar(50) = @Request.value('(Request/CorrelationKey)[1]', 'nvarchar(50)');
-    DECLARE @Response xml = (SELECT @CorrelationKey AS [CorrelationKey], N'processed' AS [Status] FOR XML PATH('Response'), TYPE);
-
-    SEND ON CONVERSATION @DialogHandle
-    MESSAGE TYPE SfhResponse (@Response);
-END;
-GO
-
-USE SfhInitiator;
-GO
-
-DECLARE @Response xml;
-DECLARE @DialogHandle uniqueidentifier;
-DECLARE @MessageType sysname;
-
-WAITFOR
-(
-    RECEIVE TOP (1)
-        @Response = CASE WHEN message_type_name = N'SfhResponse' THEN CAST(message_body AS xml) ELSE NULL END,
-        @DialogHandle = conversation_handle,
-        @MessageType = message_type_name
-    FROM dbo.SfhInitiatorQueue
-), TIMEOUT 5000;
-
-PRINT 'Initiator received message type: ' + COALESCE(@MessageType, N'(none)');
-
-IF @MessageType = N'SfhResponse'
-BEGIN
-    INSERT dbo.CrossDatabaseResponse (CorrelationKey, ResponseValue)
-    VALUES (
-        @Response.value('(Response/CorrelationKey)[1]', 'nvarchar(50)'),
-        @Response.value('(Response/Status)[1]', 'nvarchar(100)')
-    );
-
-    END CONVERSATION @DialogHandle;
-END;
-GO
-
-PRINT '-- Cross-database response recorded --';
-SELECT CorrelationKey, ResponseValue, ReceivedAtUtc
-FROM dbo.CrossDatabaseResponse;
-GO</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-cross-database-dialog/tests/01-verify.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SfhInitiator;
-GO
-
-IF NOT EXISTS (
-    SELECT 1
-    FROM dbo.CrossDatabaseResponse
-    WHERE CorrelationKey = N'REQ-1001'
-      AND ResponseValue = N'processed'
-)
-    THROW 50411, 'FAIL: Cross-database response was not correlated and recorded.', 1;
-
-IF EXISTS (SELECT 1 FROM SfhTarget.sys.service_queues WHERE name = N'SfhTargetQueue')
-    PRINT 'PASS: Target database queue exists.';
-
-PRINT 'PASS: Cross-database request and response conversation completed.';
-PRINT 'PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.';
-GO</code></pre></figure>
-<h2>Captured Result</h2>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-cross-database-dialog/output/demo.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
-Changed database context to 'master'.
-Changed database context to 'SfhInitiator'.
-Changed database context to 'SfhTarget'.
-Changed database context to 'msdb'.
-Setup complete: initiator and target contracts, queues, services, and local routes are ready.
-
-=== src/03-demo-dialog.sql ===
-Changed database context to 'SfhInitiator'.
-Changed database context to 'SfhTarget'.
-Target received message type: SfhRequest
-Changed database context to 'SfhInitiator'.
-Initiator received message type: SfhResponse
--- Cross-database response recorded --
-CorrelationKey ResponseValue ReceivedAtUtc
--------------- ------------- -------------
-REQ-1001 processed 2027-01-01 22:41:54.0411276</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-cross-database-dialog/output/tests.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
-Changed database context to 'SfhInitiator'.
-PASS: Target database queue exists.
-PASS: Cross-database request and response conversation completed.
-PASS: Response correlation key REQ-1001 was recorded in SfhInitiator.</code></pre></figure>
+SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+</code></pre>
+<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">runnable lab</a>.</p>
 <h2>Conclusão e Referências</h2>
 <p>Use contratos explícitos de requisição e resposta, uma conversa por operação lógica e monitoramento observável do ciclo de vida. O laboratório verifica a troca completa no SQL Server 2022.</p>
 <ul>

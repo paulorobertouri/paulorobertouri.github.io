@@ -61,114 +61,42 @@ Resultado esperado: uma mensagem XML com `OrderId` igual a `1001`.
 
 
 
-## Verified Lab Example
+## Exemplo Curto Executável
 
-This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
-
-> File: [`src/03-demo-dialog.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/src/03-demo-dialog.sql)
+### Criar um pequeno resultado
 
 ```sql
-SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
-TRUNCATE TABLE dbo.ServiceBrokerActivationResult;
+BEGIN DIALOG CONVERSATION @DialogHandle
+FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
 
-DECLARE @FirstDialog uniqueidentifier;
-DECLARE @SecondDialog uniqueidentifier;
-
-BEGIN DIALOG CONVERSATION @FirstDialog
-FROM SERVICE SqlFromHellService
-TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract
-WITH ENCRYPTION = OFF;
-
-SEND ON CONVERSATION @FirstDialog
+SEND ON CONVERSATION @DialogHandle
 MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
-
-BEGIN DIALOG CONVERSATION @SecondDialog
-FROM SERVICE SqlFromHellService
-TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract
-WITH ENCRYPTION = OFF;
-
-SEND ON CONVERSATION @SecondDialog
-MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>2002</OrderId></Request>');
-
-WAITFOR DELAY '00:00:03';
-
-PRINT '-- Processed messages recorded by internal activation --';
-SELECT
-    ResultId,
-    OrderId,
-    MessageTypeName
-FROM dbo.ServiceBrokerActivationResult
-ORDER BY ResultId;
-
-PRINT '-- Remaining messages in queue (expected 0) --';
-SELECT COUNT(*) AS PendingQueueMessages
-FROM dbo.SqlFromHellQueue;
-GO
 ```
 
-> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/tests/01-verify.sql)
+Resultado esperado:
+
+```text
+1001
+PASS: monologue delivered and drained.
+```
+
+### Verificar o resultado
 
 ```sql
-SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
+DECLARE @Message XML;
 
-DECLARE @ProcessedCount int = (SELECT COUNT(*) FROM dbo.ServiceBrokerActivationResult);
-DECLARE @PendingQueueCount int = (SELECT COUNT(*) FROM dbo.SqlFromHellQueue);
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML)
+FROM dbo.SqlFromHellQueue;
 
-IF @ProcessedCount <> 2
-    THROW 50401, 'FAIL: Expected 2 messages processed by activation procedure.', 1;
-
-IF NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 1001)
-   OR NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 2002)
-    THROW 50402, 'FAIL: Expected OrderId 1001 and 2002 in activation results.', 1;
-
-IF @PendingQueueCount <> 0
-    THROW 50403, 'FAIL: Queue is not drained after activation.', 1;
-
-PRINT 'PASS: Service Broker dialog delivered 2 XML messages asynchronously.';
-PRINT 'PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.';
-GO
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
 ```
 
-## Captured Result
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
 
-> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/output/demo.txt)
-
-```text
-=== src/02-setup.sql ===
-Changed database context to 'master'.
-Changed database context to 'SqlFromHellLab'.
-Setup complete: Service Broker enabled with queue, contract, service, and activation procedure.
-
-=== src/03-demo-dialog.sql ===
-Changed database context to 'SqlFromHellLab'.
--- Processed messages recorded by internal activation --
-ResultId OrderId MessageTypeName
--------- ------- ---------------
-1 1001 SqlFromHellRequest
-2 2002 SqlFromHellRequest
--- Remaining messages in queue (expected 0) --
-PendingQueueMessages
---------------------
-0
-```
-
-> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-monologue-in-docker/output/tests.txt)
-
-```text
-=== tests/01-verify.sql ===
-Changed database context to 'SqlFromHellLab'.
-PASS: Service Broker dialog delivered 2 XML messages asynchronously.
-PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.
-```
 ## Conclusão e Referências
 
 O Service Broker é excelente quando você precisa de processamento assíncrono estritamente transacional e ordenado dentro do SQL Server ou Azure SQL Managed Instance. Trate fechamento de diálogos (`EndDialog`), poison messages e monitoramento da `sys.transmission_queue` desde o primeiro dia.

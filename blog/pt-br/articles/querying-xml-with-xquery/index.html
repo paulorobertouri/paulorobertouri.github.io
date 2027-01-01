@@ -28,108 +28,24 @@
 <li><strong>Escopo de <code>.modify()</code></strong>: Cada chamada executa apenas uma operação XML DML por vez. Para transformações estruturais pesadas em documentos grandes, reconstrua o XML na aplicação ou com <code>FOR XML</code>.</li>
 <li><strong>Azure SQL</strong>: Todos os métodos XQuery e <code>WITH XMLNAMESPACES</code> funcionam de forma idêntica no SQL Server 2022 e no Azure SQL Database.</li>
 </ul>
-<h2>Verified Lab Example</h2>
-<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-xquery.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/src/03-demo-xquery.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/querying-xml-with-xquery/src/03-demo-xquery.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
+<h2>Exemplo Curto Executável</h2>
+<h3>Criar um pequeno resultado</h3>
+<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
 
-PRINT '-- 1. Reading with query(), value(), exist(), and nodes() --';
-SELECT
-    probe.DocumentId,
-    noteNode.value('id[1]', 'int') AS NoteId,
-    noteNode.value('date[1]', 'date') AS EventDate,
-    noteNode.value('from[1]/@mail', 'varchar(50)') AS SenderMail,
-    noteNode.value('to[1]/@mail', 'varchar(50)') AS RecipientMail,
-    noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
-FROM dbo.XQueryDocumentProbe AS probe
-CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode)
-ORDER BY probe.DocumentId;
+SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
+       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+</code></pre>
+<p>Resultado esperado:</p>
+<pre><code class="language-text">1 | Bike Rack
+PASS: matching Product was found.
+</code></pre>
+<h3>Verificar o resultado</h3>
+<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
 
-PRINT '-- 2. Modifying XML atomically with modify() --';
-DECLARE @InventoryXml xml = N'&lt;Wardrobe&gt;&lt;Product Id=&quot;1&quot;&gt;Nike&lt;/Product&gt;&lt;Product Id=&quot;2&quot;&gt;Puma&lt;/Product&gt;&lt;Product Id=&quot;3&quot;&gt;Freeway&lt;/Product&gt;&lt;/Wardrobe&gt;';
-SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/text())[1] with (&quot;Adidas&quot;)');
-SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/@Id)[1] with (&quot;4&quot;)');
-SET @InventoryXml.modify('insert &lt;Product Id=&quot;5&quot;&gt;Reebok&lt;/Product&gt; as last into (/Wardrobe)[1]');
-SET @InventoryXml.modify('delete (/Wardrobe/Product[2])[1]');
-PRINT CAST(@InventoryXml AS nvarchar(max));
-
-PRINT '-- 3. Querying XML with default and prefixed namespaces --';
-DECLARE @NamespacedXml xml = N'&lt;ArrayOfRegion xmlns=&quot;http://tempuri.org/&quot; xmlns:ns2=&quot;http://tempuri2.org/&quot;&gt;&lt;Region Name=&quot;Parana&quot; Code=&quot;PR&quot;&gt;&lt;ns2:Status&gt;Active&lt;/ns2:Status&gt;&lt;/Region&gt;&lt;/ArrayOfRegion&gt;';
-
-;WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/', 'http://tempuri2.org/' AS ns2)
-SELECT
-    regionNode.value('@Name', 'varchar(25)') AS StateName,
-    regionNode.value('@Code', 'char(2)') AS Abbreviation,
-    regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
-FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
-GO</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/querying-xml-with-xquery/tests/01-verify.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-DECLARE @NoteXml xml =
-(
-    SELECT Payload.query('/note')
-    FROM dbo.XQueryDocumentProbe
-    WHERE DocumentId = 1
-);
-
-IF @NoteXml.value('(note/id)[1]', 'int') &lt;&gt; 1
-   OR @NoteXml.value('(note/to)[1]/@mail', 'varchar(50)') &lt;&gt; 'maria@example.com'
-   OR @NoteXml.exist('/note/date') &lt;&gt; 1
-    THROW 50201, 'FAIL: XQuery read methods (query/value/exist) returned unexpected results.', 1;
-
-DECLARE @InventoryXml xml = N'&lt;Wardrobe&gt;&lt;Product Id=&quot;1&quot;&gt;Nike&lt;/Product&gt;&lt;Product Id=&quot;2&quot;&gt;Puma&lt;/Product&gt;&lt;Product Id=&quot;3&quot;&gt;Freeway&lt;/Product&gt;&lt;/Wardrobe&gt;';
-SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/text())[1] with (&quot;Adidas&quot;)');
-SET @InventoryXml.modify('replace value of (/Wardrobe/Product[1]/@Id)[1] with (&quot;4&quot;)');
-SET @InventoryXml.modify('insert &lt;Product Id=&quot;5&quot;&gt;Reebok&lt;/Product&gt; as last into (/Wardrobe)[1]');
-SET @InventoryXml.modify('delete (/Wardrobe/Product[2])[1]');
-
-IF @InventoryXml.exist('/Wardrobe/Product[@Id=&quot;4&quot; and text()=&quot;Adidas&quot;]') &lt;&gt; 1
-   OR @InventoryXml.exist('/Wardrobe/Product[@Id=&quot;5&quot; and text()=&quot;Reebok&quot;]') &lt;&gt; 1
-   OR @InventoryXml.exist('/Wardrobe/Product[text()=&quot;Puma&quot;]') &lt;&gt; 0
-    THROW 50202, 'FAIL: XQuery modify() insert, replace, or delete did not match expected state.', 1;
-
-DECLARE @NamespacedXml xml = N'&lt;ArrayOfRegion xmlns=&quot;http://tempuri.org/&quot; xmlns:ns2=&quot;http://tempuri2.org/&quot;&gt;&lt;Region Name=&quot;Parana&quot; Code=&quot;PR&quot;&gt;&lt;ns2:Status&gt;Active&lt;/ns2:Status&gt;&lt;/Region&gt;&lt;/ArrayOfRegion&gt;';
-DECLARE @StatusName varchar(25);
-
-;WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/', 'http://tempuri2.org/' AS ns2)
-SELECT @StatusName = regionNode.value('ns2:Status[1]', 'varchar(25)')
-FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
-
-IF @StatusName &lt;&gt; 'Active'
-    THROW 50203, 'FAIL: WITH XMLNAMESPACES failed to resolve prefixed status element.', 1;
-
-PRINT 'PASS: XQuery query(), value(), exist(), and nodes() verified.';
-PRINT 'PASS: XQuery modify() replace, insert, and delete verified.';
-PRINT 'PASS: WITH XMLNAMESPACES default and prefixed namespace resolution verified.';
-GO</code></pre></figure>
-<h2>Captured Result</h2>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/querying-xml-with-xquery/output/demo.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
-Changed database context to 'SqlFromHellLab'.
-Setup complete: dbo.XQueryDocumentProbe created with 2 XML notes.
-
-=== src/03-demo-querying-xml-with-xquery.sql ===
-Changed database context to 'SqlFromHellLab'.
--- 1. Reading with query(), value(), exist(), and nodes() --
-DocumentId NoteId EventDate SenderMail RecipientMail Heading
----------- ------ --------- ---------- ------------- -------
-1 1 2026-01-15 ana@example.com maria@example.com Reminder
-2 2 2026-01-16 maria@example.com ana@example.com Reply
--- 2. Modifying XML atomically with modify() --
-&lt;Wardrobe&gt;&lt;Product Id=&quot;4&quot;&gt;Adidas&lt;/Product&gt;&lt;Product Id=&quot;3&quot;&gt;Freeway&lt;/Product&gt;&lt;Product Id=&quot;5&quot;&gt;Reebok&lt;/Product&gt;&lt;/Wardrobe&gt;
--- 3. Querying XML with default and prefixed namespaces --
-StateName Abbreviation StatusName
---------- ------------ ----------
-Parana PR Active</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/querying-xml-with-xquery/output/tests.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
-Changed database context to 'SqlFromHellLab'.
-PASS: XQuery query(), value(), exist(), and nodes() verified.
-PASS: XQuery modify() replace, insert, and delete verified.
-PASS: WITH XMLNAMESPACES default and prefixed namespace resolution verified.</code></pre></figure>
+IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
+  PRINT 'PASS: matching Product was found.';
+</code></pre>
+<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">runnable lab</a>.</p>
 <h2>Conclusão e Referências</h2>
 <p>Combine <code>nodes()</code> e <code>value()</code> para extração tipada, <code>exist()</code> para filtros, <code>modify()</code> para ajustes pontuais e <code>WITH XMLNAMESPACES</code> sempre que houver URIs no documento. Automatizar essas asserções em Docker elimina surpresas silenciosas com caminhos XPath.</p>
 <ul>

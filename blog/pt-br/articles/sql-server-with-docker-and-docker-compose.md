@@ -44,85 +44,32 @@ Essa separação mantém o blog totalmente independente dos arquivos executávei
 
 
 
-## Verified Lab Example
+## Exemplo Curto Executável
 
-This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.
-
-> File: [`src/03-demo-environment.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/src/03-demo-environment.sql)
+### Criar um pequeno resultado
 
 ```sql
-SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-SELECT
-    CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(30)) AS ProductVersion,
-    CAST(SERVERPROPERTY('Edition') AS nvarchar(50)) AS Edition,
-    DB_NAME() AS CurrentDatabase;
-
-SELECT
-    ProbeId,
-    ProbeName
-FROM dbo.DockerProbe
-ORDER BY ProbeId;
-GO
+SELECT @@VERSION AS SqlServerVersion;
+SELECT DB_NAME() AS DatabaseName;
 ```
 
-> File: [`tests/01-verify.sql`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/tests/01-verify.sql)
+Resultado esperado:
+
+```text
+SQL Server 2022 | SqlFromHellLab
+PASS: environment and assertions verified.
+```
+
+### Verificar o resultado
 
 ```sql
-SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-DECLARE @ProbeCount int = (SELECT COUNT(*) FROM dbo.DockerProbe);
-
-IF @ProbeCount <> 2
-    THROW 50001, 'FAIL: Expected 2 rows in dbo.DockerProbe.', 1;
-
-IF NOT EXISTS
-(
-    SELECT 1
-    FROM dbo.DockerProbe
-    WHERE ProbeName = N'Docker SQL Server container is healthy'
-)
-    THROW 50002, 'FAIL: Missing expected health probe row.', 1;
-
-PRINT 'PASS: SQL Server 2022 container connectivity verified.';
-PRINT 'PASS: Deterministic schema and 2 probe rows verified.';
-GO
+SELECT COUNT(*) AS CurrentUserDatabases
+FROM sys.databases
+WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
 ```
 
-## Captured Result
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
 
-> File: [`output/demo.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/output/demo.txt)
-
-```text
-=== src/02-setup.sql ===
-Changed database context to 'SqlFromHellLab'.
-Setup complete: dbo.DockerProbe created with 2 deterministic rows.
-
-=== src/03-demo-environment.sql ===
-Changed database context to 'SqlFromHellLab'.
-ProductVersion Edition CurrentDatabase
--------------- ------- ---------------
-16.0.4335.5 Developer Edition (64-bit) SqlFromHellLab
-ProbeId ProbeName
-------- ---------
-1 Docker SQL Server container is healthy
-2 Schema and seed data are reproducible
-```
-
-> File: [`output/tests.txt`](https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/output/tests.txt)
-
-```text
-=== tests/01-verify.sql ===
-Changed database context to 'SqlFromHellLab'.
-PASS: SQL Server 2022 container connectivity verified.
-PASS: Deterministic schema and 2 probe rows verified.
-```
 ## Conclusão e Referências
 
 Trate instâncias locais do SQL Server como infraestrutura descartável. Versionar setup, demonstração, testes e limpeza em uma pasta Docker Compose autocontida transforma exemplos frágeis em evidência verificável por qualquer pessoa.

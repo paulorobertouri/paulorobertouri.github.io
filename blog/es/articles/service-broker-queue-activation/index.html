@@ -37,92 +37,34 @@ SELECT @MessageType AS MessageType,
 <h2>Compromisos y Fallos</h2>
 <p>La activación sirve para trabajo local en la base que se beneficia de entrega ordenada y enqueue transacional. No sustituye a un conjunto externo resiliente y no debe llamar APIs lentas dentro de la transacción de recepción.</p>
 <p>Usa activación para trabajo limitado dentro de SQL, mantén llamadas externas fuera de la transacción SQL y guarda IDs de correlación para que reintentos y duplicados sean observables. Azure SQL Database no ofrece Service Broker; usa Azure Queue Storage o Azure Service Bus.</p>
-<h2>Verified Lab Example</h2>
-<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-dialog.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/src/03-demo-dialog.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/src/03-demo-dialog.sql">Raw</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
+<h2>Ejemplo Corto Ejecutable</h2>
+<h3>Crear un resultado pequeño</h3>
+<pre><code class="language-sql">DECLARE @Message XML, @MessageType SYSNAME;
 
-TRUNCATE TABLE dbo.ServiceBrokerActivationResult;
+WAITFOR (
+  RECEIVE TOP (1)
+    @Message = CAST(message_body AS XML),
+    @MessageType = message_type_name
+  FROM dbo.SqlFromHellQueue
+), TIMEOUT 1000;
 
-DECLARE @FirstDialog uniqueidentifier;
-DECLARE @SecondDialog uniqueidentifier;
-
-BEGIN DIALOG CONVERSATION @FirstDialog
-FROM SERVICE SqlFromHellService
-TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract
-WITH ENCRYPTION = OFF;
-
-SEND ON CONVERSATION @FirstDialog
-MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;1001&lt;/OrderId&gt;&lt;/Request&gt;');
-
-BEGIN DIALOG CONVERSATION @SecondDialog
-FROM SERVICE SqlFromHellService
-TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract
-WITH ENCRYPTION = OFF;
-
-SEND ON CONVERSATION @SecondDialog
-MESSAGE TYPE SqlFromHellRequest (N'&lt;Request&gt;&lt;OrderId&gt;2002&lt;/OrderId&gt;&lt;/Request&gt;');
-
-WAITFOR DELAY '00:00:03';
-
-PRINT '-- Processed messages recorded by internal activation --';
-SELECT
-    ResultId,
-    OrderId,
-    MessageTypeName
-FROM dbo.ServiceBrokerActivationResult
-ORDER BY ResultId;
-
-PRINT '-- Remaining messages in queue (expected 0) --';
-SELECT COUNT(*) AS PendingQueueMessages
-FROM dbo.SqlFromHellQueue;
-GO</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/tests/01-verify.sql">Raw</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-DECLARE @ProcessedCount int = (SELECT COUNT(*) FROM dbo.ServiceBrokerActivationResult);
-DECLARE @PendingQueueCount int = (SELECT COUNT(*) FROM dbo.SqlFromHellQueue);
-
-IF @ProcessedCount &lt;&gt; 2
-    THROW 50401, 'FAIL: Expected 2 messages processed by activation procedure.', 1;
-
-IF NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 1001)
-   OR NOT EXISTS (SELECT 1 FROM dbo.ServiceBrokerActivationResult WHERE OrderId = 2002)
-    THROW 50402, 'FAIL: Expected OrderId 1001 and 2002 in activation results.', 1;
-
-IF @PendingQueueCount &lt;&gt; 0
-    THROW 50403, 'FAIL: Queue is not drained after activation.', 1;
-
-PRINT 'PASS: Service Broker dialog delivered 2 XML messages asynchronously.';
-PRINT 'PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.';
-GO</code></pre></figure>
-<h2>Captured Result</h2>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/output/demo.txt">Raw</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
-Changed database context to 'master'.
-Changed database context to 'SqlFromHellLab'.
-Setup complete: Service Broker enabled with queue, contract, service, and activation procedure.
-
-=== src/03-demo-dialog.sql ===
-Changed database context to 'SqlFromHellLab'.
--- Processed messages recorded by internal activation --
-ResultId OrderId MessageTypeName
--------- ------- ---------------
-1 1001 SqlFromHellRequest
-2 2002 SqlFromHellRequest
--- Remaining messages in queue (expected 0) --
-PendingQueueMessages
---------------------
-0</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-queue-activation/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/service-broker-queue-activation/output/tests.txt">Raw</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
-Changed database context to 'SqlFromHellLab'.
-PASS: Service Broker dialog delivered 2 XML messages asynchronously.
-PASS: Internal activation processed OrderId 1001 and 2002 and drained the queue.</code></pre></figure>
+SELECT @MessageType AS MessageType,
+       @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+</code></pre>
+<p>Resultado esperado:</p>
+<pre><code class="language-text">SqlFromHellRequest | 1001
+PASS: activation processed 1001.
+</code></pre>
+<h3>Verificar el resultado</h3>
+<pre><code class="language-sql">ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
+(
+  STATUS = ON,
+  PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
+  MAX_QUEUE_READERS = 1,
+  EXECUTE AS OWNER
+);
+</code></pre>
+<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation">runnable lab</a>.</p>
 <h2>Conclusión y Referencias</h2>
 <p>Usa activación para procesamiento asincrónico controlado dentro de SQL Server, no como worker ilimitado. El laboratorio verifica drenaje de cola, registro de resultados y cierre de conversación.</p>
 <ul>

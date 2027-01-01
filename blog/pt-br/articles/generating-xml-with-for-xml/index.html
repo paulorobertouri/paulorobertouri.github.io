@@ -28,205 +28,29 @@
 <li><strong>Payloads binários</strong>: <code>BINARY BASE64</code> aumenta o tamanho do payload em cerca de 33%. Para arquivos ou imagens grandes, prefira armazenar em object storage e trafegar apenas a referência no XML.</li>
 <li><strong>Compatibilidade com Azure SQL</strong>: Todos os modos demonstrados (<code>RAW</code>, <code>AUTO</code>, <code>PATH</code>, <code>EXPLICIT</code>, <code>TYPE</code>, <code>XSINIL</code>, <code>BINARY BASE64</code>) funcionam de forma equivalente no SQL Server 2022 e no Azure SQL Database.</li>
 </ul>
-<h2>Verified Lab Example</h2>
-<p>This minimal stage shows the central behavior. The lab also contains setup, cleanup, and the full reproducible scenario.</p>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">src/03-demo-modes.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/src/03-demo-modes.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/src/03-demo-modes.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-PRINT '-- 1. FOR XML RAW --';
-DECLARE @RawXml xml =
-(
-    SELECT ProductId AS id, ProductName, CategoryId
-    FROM dbo.ForXmlProduct
-    ORDER BY ProductId
-    FOR XML RAW('Product'), ROOT('Products'), TYPE
-);
-PRINT CAST(@RawXml AS nvarchar(max));
-
-PRINT '-- 2. FOR XML AUTO --';
-DECLARE @AutoXml xml =
-(
-    SELECT
-        category.CategoryName AS name,
-        product.ProductName AS Product
-    FROM dbo.ForXmlCategory AS category
-    INNER JOIN dbo.ForXmlProduct AS product
-        ON product.CategoryId = category.CategoryId
-    ORDER BY category.CategoryId, product.ProductId
-    FOR XML AUTO, ROOT('Catalog'), TYPE
-);
-PRINT CAST(@AutoXml AS nvarchar(max));
-
-PRINT '-- 3. FOR XML PATH --';
-DECLARE @PathXml xml =
-(
-    SELECT
-        product.ProductId AS '@id',
-        product.ProductName AS 'Name/text()',
-        category.CategoryName AS 'Category/text()'
-    FROM dbo.ForXmlProduct AS product
-    INNER JOIN dbo.ForXmlCategory AS category
-        ON category.CategoryId = product.CategoryId
-    ORDER BY product.ProductId
-    FOR XML PATH('Product'), ROOT('Products'), TYPE
-);
-PRINT CAST(@PathXml AS nvarchar(max));
-
-PRINT '-- 4. FOR XML EXPLICIT --';
-DECLARE @ExplicitXml xml =
-(
-    SELECT
-        Tag,
-        Parent,
-        [Category!1!Id],
-        [Category!1!Name],
-        [Product!2!Id],
-        [Product!2!Name]
-    FROM
-    (
-        SELECT
-            1 AS Tag,
-            NULL AS Parent,
-            category.CategoryId AS [Category!1!Id],
-            category.CategoryName AS [Category!1!Name],
-            NULL AS [Product!2!Id],
-            NULL AS [Product!2!Name]
-        FROM dbo.ForXmlCategory AS category
-        UNION ALL
-        SELECT
-            2,
-            1,
-            category.CategoryId,
-            NULL,
-            product.ProductId,
-            product.ProductName
-        FROM dbo.ForXmlCategory AS category
-        INNER JOIN dbo.ForXmlProduct AS product
-            ON product.CategoryId = category.CategoryId
-    ) AS explicitRows
-    ORDER BY [Category!1!Id], [Product!2!Id]
-    FOR XML EXPLICIT, ROOT('Catalog'), TYPE
-);
-PRINT CAST(@ExplicitXml AS nvarchar(max));
-
-PRINT '-- 5. ELEMENTS XSINIL and BINARY BASE64 --';
-DECLARE @XsiNilXml xml =
-(
-    SELECT ProductName, MiddleName
-    FROM dbo.ForXmlProduct
-    WHERE ProductId = 1
-    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
-);
-PRINT CAST(@XsiNilXml AS nvarchar(max));
-
-DECLARE @Base64Xml xml =
-(
-    SELECT ProductId, Thumbnail
-    FROM dbo.ForXmlProduct
-    WHERE ProductId = 1
-    FOR XML RAW('Product'), BINARY BASE64, TYPE
-);
-PRINT CAST(@Base64Xml AS nvarchar(max));
-GO</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">tests/01-verify.sql</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/tests/01-verify.sql" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/tests/01-verify.sql">Bruto</a></span></figcaption><pre><code class="language-sql">SET NOCOUNT ON;
-SET QUOTED_IDENTIFIER ON;
-USE SqlFromHellLab;
-GO
-
-DECLARE @RawXml xml =
-(
-    SELECT ProductId AS id, ProductName
-    FROM dbo.ForXmlProduct
-    ORDER BY ProductId
-    FOR XML RAW('Product'), ROOT('Products'), TYPE
+<h2>Exemplo Curto Executável</h2>
+<h3>Criar um pequeno resultado</h3>
+<pre><code class="language-sql">DECLARE @Xml XML = (
+  SELECT 1 AS [@Id], N'Bike Rack' AS [Name]
+  FOR XML PATH('Product'), ROOT('Products'), TYPE
 );
 
-DECLARE @PathXml xml =
-(
-    SELECT
-        product.ProductId AS '@id',
-        product.ProductName AS 'Name/text()',
-        category.CategoryName AS 'Category/text()'
-    FROM dbo.ForXmlProduct AS product
-    INNER JOIN dbo.ForXmlCategory AS category
-        ON category.CategoryId = product.CategoryId
-    ORDER BY product.ProductId
-    FOR XML PATH('Product'), ROOT('Products'), TYPE
+SELECT @Xml;
+</code></pre>
+<p>Resultado esperado:</p>
+<pre><code class="language-text">&lt;Products&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Products&gt;
+PASS: one Product XML row exists.
+</code></pre>
+<h3>Verificar o resultado</h3>
+<pre><code class="language-sql">DECLARE @Xml XML = (
+  SELECT 1 AS [@Id], N'Bike Rack' AS [Name]
+  FOR XML PATH('Product'), ROOT('Products'), TYPE
 );
 
-DECLARE @AbsentXml xml =
-(
-    SELECT ProductName, MiddleName
-    FROM dbo.ForXmlProduct
-    WHERE ProductId = 1
-    FOR XML RAW('Product'), ELEMENTS ABSENT, TYPE
-);
-
-DECLARE @XsiNilXml xml =
-(
-    SELECT ProductName, MiddleName
-    FROM dbo.ForXmlProduct
-    WHERE ProductId = 1
-    FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE
-);
-
-DECLARE @Base64Xml xml =
-(
-    SELECT ProductId, Thumbnail
-    FROM dbo.ForXmlProduct
-    WHERE Thumbnail IS NOT NULL
-    ORDER BY ProductId
-    FOR XML RAW('Product'), BINARY BASE64, TYPE
-);
-
-IF @RawXml.exist('/Products/Product[@id=&quot;1&quot; and @ProductName=&quot;Bike Rack&quot;]') &lt;&gt; 1
-    THROW 50101, 'FAIL: FOR XML RAW did not produce expected Product attribute shape.', 1;
-
-IF @PathXml.exist('/Products/Product[@id=&quot;1&quot;]/Name[.=&quot;Bike Rack&quot;]') &lt;&gt; 1
-   OR @PathXml.exist('/Products/Product[@id=&quot;1&quot;]/Category[.=&quot;Accessories&quot;]') &lt;&gt; 1
-    THROW 50102, 'FAIL: FOR XML PATH did not produce expected nested element shape.', 1;
-
-IF CONVERT(nvarchar(max), @AbsentXml) LIKE '%MiddleName%'
-    THROW 50103, 'FAIL: ELEMENTS ABSENT unexpectedly emitted NULL MiddleName element.', 1;
-
-IF CONVERT(nvarchar(max), @XsiNilXml) NOT LIKE '%xsi:nil=&quot;true&quot;%'
-    THROW 50104, 'FAIL: ELEMENTS XSINIL did not emit xsi:nil=&quot;true&quot; for NULL MiddleName.', 1;
-
-IF @Base64Xml.value('count(/Product)', 'int') &lt;&gt; 2
-   OR CONVERT(nvarchar(max), @Base64Xml) NOT LIKE '%R0lGODlh%'
-    THROW 50105, 'FAIL: BINARY BASE64 did not encode expected GIF header bytes (R0lGODlh).', 1;
-
-PRINT 'PASS: FOR XML RAW shape verified.';
-PRINT 'PASS: FOR XML PATH nested elements verified.';
-PRINT 'PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil=&quot;true&quot;.';
-PRINT 'PASS: BINARY BASE64 encodes varbinary payloads deterministically.';
-GO</code></pre></figure>
-<h2>Captured Result</h2>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/demo.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/demo.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/output/demo.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== src/02-setup.sql ===
-Changed database context to 'SqlFromHellLab'.
-Setup complete: dbo.ForXmlCategory (2 rows) and dbo.ForXmlProduct (3 rows) created.
-
-=== src/03-demo-modes.sql ===
-Changed database context to 'SqlFromHellLab'.
--- 1. FOR XML RAW --
-&lt;Products&gt;&lt;Product id=&quot;1&quot; ProductName=&quot;Bike Rack&quot; CategoryId=&quot;1&quot;/&gt;&lt;Product id=&quot;2&quot; ProductName=&quot;Bike Stand&quot; CategoryId=&quot;1&quot;/&gt;&lt;Product id=&quot;3&quot; ProductName=&quot;Road Helmet&quot; CategoryId=&quot;2&quot;/&gt;&lt;/Products&gt;
--- 2. FOR XML AUTO --
-&lt;Catalog&gt;&lt;category name=&quot;Accessories&quot;&gt;&lt;product Product=&quot;Bike Rack&quot;/&gt;&lt;product Product=&quot;Bike Stand&quot;/&gt;&lt;/category&gt;&lt;category name=&quot;Clothing&quot;&gt;&lt;product Product=&quot;Road Helmet&quot;/&gt;&lt;/category&gt;&lt;/Catalog&gt;
--- 3. FOR XML PATH --
-&lt;Products&gt;&lt;Product id=&quot;1&quot;&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;&lt;/Product&gt;&lt;Product id=&quot;2&quot;&gt;&lt;Name&gt;Bike Stand&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;&lt;/Product&gt;&lt;Product id=&quot;3&quot;&gt;&lt;Name&gt;Road Helmet&lt;/Name&gt;&lt;Category&gt;Clothing&lt;/Category&gt;&lt;/Product&gt;&lt;/Products&gt;
--- 4. FOR XML EXPLICIT --
-&lt;Catalog&gt;&lt;Category Id=&quot;1&quot; Name=&quot;Accessories&quot;&gt;&lt;Product Id=&quot;1&quot; Name=&quot;Bike Rack&quot;/&gt;&lt;Product Id=&quot;2&quot; Name=&quot;Bike Stand&quot;/&gt;&lt;/Category&gt;&lt;Category Id=&quot;2&quot; Name=&quot;Clothing&quot;&gt;&lt;Product Id=&quot;3&quot; Name=&quot;Road Helmet&quot;/&gt;&lt;/Category&gt;&lt;/Catalog&gt;
--- 5. ELEMENTS XSINIL and BINARY BASE64 --
-&lt;Product xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&gt;&lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;&lt;MiddleName xsi:nil=&quot;true&quot;/&gt;&lt;/Product&gt;
-&lt;Product ProductId=&quot;1&quot; Thumbnail=&quot;R0lGODlh&quot;/&gt;</code></pre></figure>
-<figure class="code-include"><figcaption class="code-include-head"><span class="code-include-title">output/tests.txt</span><span class="code-include-links"><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/output/tests.txt" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/blog/labs/generating-xml-with-for-xml/output/tests.txt">Bruto</a></span></figcaption><pre><code class="language-text">=== tests/01-verify.sql ===
-Changed database context to 'SqlFromHellLab'.
-PASS: FOR XML RAW shape verified.
-PASS: FOR XML PATH nested elements verified.
-PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil=&quot;true&quot;.
-PASS: BINARY BASE64 encodes varbinary payloads deterministically.</code></pre></figure>
+IF @Xml.exist('/Products/Product') = 1
+  PRINT 'PASS: one Product XML row exists.';
+</code></pre>
+<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml">runnable lab</a>.</p>
 <h2>Conclusão e Referências</h2>
 <p>Adote <code>FOR XML PATH</code> com <code>TYPE</code> como padrão para contratos XML legíveis e estáveis no SQL Server. Use <code>RAW</code> em exportações planas simples, reserve <code>EXPLICIT</code> apenas para contratos legados específicos e proteja o layout com asserções XPath rodando em Docker.</p>
 <ul>
