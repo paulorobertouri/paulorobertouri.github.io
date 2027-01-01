@@ -10,7 +10,7 @@
 - Level: intermediate
 - Tags: FOR XML, XML, T-SQL, Docker
 
-> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml
 
 ## Problem
 
@@ -52,6 +52,6 @@ flowchart LR
 
 Default to `FOR XML PATH` with `TYPE` for readable, contract-safe XML generation in SQL Server. Use `RAW` for simple flat exports, keep `EXPLICIT` only for legacy contracts that cannot be expressed cleanly in `PATH`, and guard every contract with XPath assertions in a disposable Docker lab.
 
-- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/for-xml-sql-server)
-- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-for-xml)
-- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-for-xml-queries)
+- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/generating-xml-with-for-xml-sql-server)
+- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-generating-xml-with-for-xml)
+- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-generating-xml-with-for-xml-queries)

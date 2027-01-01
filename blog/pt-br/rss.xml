@@ -6,39 +6,39 @@
     <description>Notas práticas sobre dados, software, IA, cloud e sistemas em produção, acompanhadas de laboratórios Docker independentes e evidências reais de execução.</description>
     <language>pt-BR</language>
     <item>
-      <title>Colunas XML, índices XML primários e secundários</title>
-      <link>https://paulorobertouri.github.io/blog/pt-br/articles/colunas-xml-e-indices-xml/</link>
-      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/colunas-xml-e-indices-xml/</guid>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Projete armazenamento híbrido relacional e xml no SQL Server 2022, crie índices XML primários e secundários e valide os metadados no Docker.</description>
-    </item>
-    <item>
-      <title>Consultando e modificando XML com XQuery no SQL Server</title>
-      <link>https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/</link>
-      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/</guid>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Leia, fragmente em linhas, modifique e consulte XML com namespaces no SQL Server 2022 usando query(), value(), exist(), nodes(), modify() e WITH XMLNAMESPACES.</description>
-    </item>
-    <item>
       <title>Gerando XML com FOR XML no SQL Server</title>
-      <link>https://paulorobertouri.github.io/blog/pt-br/articles/gerando-xml-com-for-xml/</link>
-      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/gerando-xml-com-for-xml/</guid>
+      <link>https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/</link>
+      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/</guid>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
       <description>Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.</description>
     </item>
     <item>
+      <title>Consultando e modificando XML com XQuery no SQL Server</title>
+      <link>https://paulorobertouri.github.io/blog/pt-br/articles/querying-xml-with-xquery/</link>
+      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/querying-xml-with-xquery/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Leia, fragmente em linhas, modifique e consulte XML com namespaces no SQL Server 2022 usando query(), value(), exist(), nodes(), modify() e WITH XMLNAMESPACES.</description>
+    </item>
+    <item>
       <title>Service Broker: monólogo, diálogo, ativação e mensagens XML</title>
-      <link>https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/</link>
-      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/monologo-do-service-broker-no-docker/</guid>
+      <link>https://paulorobertouri.github.io/blog/pt-br/articles/service-broker-monologue-in-docker/</link>
+      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/service-broker-monologue-in-docker/</guid>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
       <description>Execute um laboratório assíncrono de Service Broker no SQL Server 2022 com contratos XML, filas, ativação interna, fechamento EndDialog e evidências reais.</description>
     </item>
     <item>
       <title>Como executar SQL Server com Docker e Docker Compose</title>
-      <link>https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-com-docker-e-docker-compose/</link>
-      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-com-docker-e-docker-compose/</guid>
+      <link>https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/</link>
+      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/</guid>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
       <description>Crie um ambiente local reproduzível de SQL Server 2022 com Docker Compose, scripts multiplataforma, testes automatizados e evidências reais de saída.</description>
+    </item>
+    <item>
+      <title>Colunas XML, índices XML primários e secundários</title>
+      <link>https://paulorobertouri.github.io/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/</link>
+      <guid>https://paulorobertouri.github.io/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Projete armazenamento híbrido relacional e xml no SQL Server 2022, crie índices XML primários e secundários e valide os metadados no Docker.</description>
     </item>
   </channel>
 </rss>

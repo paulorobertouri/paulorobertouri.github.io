@@ -8,11 +8,11 @@ You can clone or copy any single lab folder on Linux, macOS, or Windows and run 
 
 | Lab | Description | Linux / macOS | Windows PowerShell | Direct Node |
 | --- | --- | --- | --- | --- |
-| [`sql-server-docker`](./sql-server-docker/) | SQL Server 2022 container lifecycle with Docker Compose | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
-| [`for-xml`](./for-xml/) | Generating XML with RAW, AUTO, PATH, EXPLICIT, nulls, and binary Base64 | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
-| [`xquery`](./xquery/) | Reading, shredding, modifying, and querying namespaced XML with XQuery | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
-| [`xml-storage`](./xml-storage/) | Storing XML columns with primary and secondary XML indexes | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
-| [`service-broker`](./service-broker/) | Asynchronous Service Broker queues, contracts, dialogs, and activation | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
+| [`sql-server-with-docker-and-docker-compose`](./sql-server-with-docker-and-docker-compose/) | SQL Server 2022 container lifecycle with Docker Compose | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
+| [`generating-xml-with-for-xml`](./generating-xml-with-for-xml/) | Generating XML with RAW, AUTO, PATH, EXPLICIT, nulls, and binary Base64 | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
+| [`querying-xml-with-xquery`](./querying-xml-with-xquery/) | Reading, shredding, modifying, and querying namespaced XML with XQuery | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
+| [`xml-columns-and-primary-xml-indexes`](./xml-columns-and-primary-xml-indexes/) | Storing XML columns with primary and secondary XML indexes | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
+| [`service-broker-monologue-in-docker`](./service-broker-monologue-in-docker/) | Asynchronous Service Broker queues, contracts, dialogs, and activation | `./run.sh test` | `.\run.ps1 test` | `node run.mjs test` |
 
 ## Standard Layout
 

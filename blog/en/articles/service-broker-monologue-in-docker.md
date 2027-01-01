@@ -10,7 +10,7 @@
 - Level: advanced
 - Tags: Service Broker, XML, SQL Server, Docker
 
-> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker
 
 ## Problem
 
@@ -46,6 +46,6 @@ sequenceDiagram
 
 Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (`EndDialog`), poison-message handling, and `sys.transmission_queue` monitoring as non-optional parts of the design.
 
-- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker)
-- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-activation)
+- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-monologue-in-docker)
+- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-monologue-in-docker-activation)
 - [Microsoft Learn: Poison Message Handling](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling)

@@ -1,0 +1,34 @@
+{
+  "lab": "service-broker-monologue-in-docker",
+  "containerImage": "mcr.microsoft.com/mssql/server:2022-latest",
+  "sqlServerVersion": "Microsoft SQL Server 2022 (RTM-CU28-GDR) (KB5133578) - 16.0.4335.5 (X64)",
+  "executedAt": "2027-01-01T19:01:12.054Z",
+  "status": "passed",
+  "stages": [
+    {
+      "stage": "src/01-bootstrap.sql",
+      "kind": "src",
+      "status": "passed"
+    },
+    {
+      "stage": "src/02-setup.sql",
+      "kind": "src",
+      "status": "passed"
+    },
+    {
+      "stage": "src/03-demo-dialog.sql",
+      "kind": "src",
+      "status": "passed"
+    },
+    {
+      "stage": "tests/01-verify.sql",
+      "kind": "test",
+      "status": "passed"
+    },
+    {
+      "stage": "src/09-cleanup.sql",
+      "kind": "cleanup",
+      "status": "passed"
+    }
+  ]
+}

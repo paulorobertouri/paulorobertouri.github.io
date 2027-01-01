@@ -10,7 +10,7 @@
 - Level: advanced
 - Tags: XML, XML Index, SQL Server, Docker
 
-> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes
 
 ## Problem
 

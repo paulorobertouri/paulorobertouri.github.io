@@ -10,7 +10,7 @@
 - Level: intermediate
 - Tags: XQuery, XML, SQL Server, Docker
 
-> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery
 
 ## Problem
 

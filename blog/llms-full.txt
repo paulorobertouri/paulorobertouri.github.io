@@ -5,7 +5,7 @@ All published current articles with resolved source code, tests, and real captur
 ---
 ## Generating XML with FOR XML in SQL Server
 URL: https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/
-Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml
 
 ## Problem
 
@@ -47,14 +47,14 @@ flowchart LR
 
 Default to `FOR XML PATH` with `TYPE` for readable, contract-safe XML generation in SQL Server. Use `RAW` for simple flat exports, keep `EXPLICIT` only for legacy contracts that cannot be expressed cleanly in `PATH`, and guard every contract with XPath assertions in a disposable Docker lab.
 
-- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/for-xml-sql-server)
-- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-for-xml)
-- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-for-xml-queries)
+- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/generating-xml-with-for-xml-sql-server)
+- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-generating-xml-with-for-xml)
+- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-generating-xml-with-for-xml-queries)
 
 ---
 ## Querying and Modifying XML with XQuery in SQL Server
 URL: https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/
-Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery
 
 ## Problem
 
@@ -104,7 +104,7 @@ Use `nodes()` with `value()` for structured extraction, `exist()` for filtering,
 ---
 ## Service Broker: Monologue, Dialogs, Activation, and XML Messages
 URL: https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/
-Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker
 
 ## Problem
 
@@ -140,14 +140,14 @@ sequenceDiagram
 
 Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (`EndDialog`), poison-message handling, and `sys.transmission_queue` monitoring as non-optional parts of the design.
 
-- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker)
-- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-activation)
+- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-monologue-in-docker)
+- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-monologue-in-docker-activation)
 - [Microsoft Learn: Poison Message Handling](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling)
 
 ---
 ## Run SQL Server with Docker and Docker Compose
 URL: https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/
-Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose
 
 ## Problem
 
@@ -169,7 +169,7 @@ flowchart LR
   Output --> Cleanup[src/09-cleanup.sql + down -v]
 ```
 
-This separation keeps the blog publication completely independent from the runnable lab files: you can download or clone only the [`blog/labs/sql-server-docker`](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker) folder and execute the entire suite without installing any npm packages.
+This separation keeps the blog publication completely independent from the runnable lab files: you can download or clone only the [`blog/labs/sql-server-with-docker-and-docker-compose`](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose) folder and execute the entire suite without installing any npm packages.
 
 ## Use Cases, Tradeoffs, and Failure Modes
 
@@ -190,7 +190,7 @@ Treat local SQL Server instances as disposable infrastructure. Encoding setup, d
 ---
 ## XML Columns, Primary XML Indexes, and Secondary XML Indexes
 URL: https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/
-Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes
 
 ## Problem
 

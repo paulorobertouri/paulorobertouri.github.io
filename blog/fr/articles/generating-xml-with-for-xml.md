@@ -1,0 +1,54 @@
+# Générer du XML avec FOR XML dans SQL Server
+
+> Générez du XML déterministe dans SQL Server 2022 avec RAW, AUTO, PATH, EXPLICIT, XSINIL et BINARY BASE64, accompagné d'un laboratoire Docker autonome.
+
+- Author: Paulo R. Pereira Jr.
+- Language: fr
+- Published: 2026-12-31
+- Updated: 2027-01-01
+- Category: Development
+- Level: intermediate
+- Tags: FOR XML, XML, T-SQL, Docker
+
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml
+
+## Problème
+
+De nombreuses intégrations exigent encore des contrats XML stricts : échanges SOAP, facturation électronique, flux ERP historiques et messages Service Broker. Construire du XML par concaténation de chaînes en T-SQL casse sur les caractères spéciaux (`<`, `&`, `"`), dégrade la sémantique des valeurs `NULL` et masque les dérives de structure.
+
+La clause `FOR XML` de SQL Server gère l'échappement, le typage, les valeurs nulles et l'encodage Base64 directement dans le moteur. Encore faut-il choisir le bon mode (`RAW`, `AUTO`, `PATH` ou `EXPLICIT`) et protéger le contrat par des assertions reproductibles.
+
+## Solution et Architecture
+
+```mermaid
+flowchart LR
+  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: un élément par ligne]
+  Rows --> Auto[AUTO: hiérarchie déduite par JOIN]
+  Rows --> Path[PATH: chemins XPath explicites]
+  Rows --> Explicit[EXPLICIT: table Tag/Parent]
+  Raw --> Xml[XML typé via TYPE]
+  Auto --> Xml
+  Path --> Xml
+  Explicit --> Xml
+```
+
+- **RAW** produit un élément plat par ligne.
+- **AUTO** déduit l'imbrication de l'ordre des jointures, pratique pour un export rapide mais fragile pour un contrat externe.
+- **PATH** est le choix moderne recommandé : les alias expriment directement attributs (`@id`) et sous-éléments (`Name/text()`).
+- **EXPLICIT** s'appuie sur `Tag` et `Parent` pour les schémas historiques atypiques.
+- Ajoutez toujours `TYPE` lors de l'affectation à une variable `xml` ou dans une sous-requête.
+
+## Cas d'Usage, Compromis et Pièges Réels
+
+- **Piège réel 1 (alias `@` avec RAW et AUTO)** : Dans `PATH`, `@id` désigne un attribut. Dans `RAW` et `AUTO`, les colonnes sont déjà des attributs par défaut ; préfixer par `@` génère `_x0040_id`.
+- **Piège réel 2 (`Msg 1086` avec `EXPLICIT` + `UNION ALL`)** : Affecter `FOR XML EXPLICIT` contenant `UNION ALL` dans une sous-requête déclenche l'erreur 1086. Encapsulez le `UNION ALL` dans une table dérivée ou une CTE avant `FOR XML EXPLICIT`.
+- **Valeurs nulles et binaires** : `ELEMENTS ABSENT` omet les nœuds nuls, `ELEMENTS XSINIL` produit `xsi:nil="true"`, et `BINARY BASE64` augmente la taille d'environ 33 %.
+- **Azure SQL** : L'ensemble de ces modes fonctionne de façon cohérente sur SQL Server 2022 et Azure SQL Database.
+
+## Conclusion et Références
+
+Privilégiez `FOR XML PATH` avec `TYPE` pour générer des contrats XML lisibles et stables dans SQL Server, et sécurisez chaque structure par des assertions XPath exécutées dans Docker.
+
+- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/generating-xml-with-for-xml-sql-server)
+- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-generating-xml-with-for-xml)
+- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-generating-xml-with-for-xml-queries)

@@ -10,7 +10,7 @@
 - Level: intermediate
 - Tags: Docker, Docker Compose, SQL Server, T-SQL
 
-> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose
 
 ## Problem
 
@@ -32,7 +32,7 @@ flowchart LR
   Output --> Cleanup[src/09-cleanup.sql + down -v]
 ```
 
-This separation keeps the blog publication completely independent from the runnable lab files: you can download or clone only the [`blog/labs/sql-server-docker`](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker) folder and execute the entire suite without installing any npm packages.
+This separation keeps the blog publication completely independent from the runnable lab files: you can download or clone only the [`blog/labs/sql-server-with-docker-and-docker-compose`](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose) folder and execute the entire suite without installing any npm packages.
 
 ## Use Cases, Tradeoffs, and Failure Modes
 

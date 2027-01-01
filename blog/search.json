@@ -15,7 +15,7 @@
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/generating-xml-with-for-xml/",
     "markdownUrl": "/blog/en/articles/generating-xml-with-for-xml.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml"
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
   },
   {
     "language": "en",
@@ -33,7 +33,7 @@
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/querying-xml-with-xquery/",
     "markdownUrl": "/blog/en/articles/querying-xml-with-xquery.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery"
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
   },
   {
     "language": "en",
@@ -51,7 +51,7 @@
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/service-broker-monologue-in-docker/",
     "markdownUrl": "/blog/en/articles/service-broker-monologue-in-docker.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker"
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker"
   },
   {
     "language": "en",
@@ -69,7 +69,7 @@
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/sql-server-with-docker-and-docker-compose/",
     "markdownUrl": "/blog/en/articles/sql-server-with-docker-and-docker-compose.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker"
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
   },
   {
     "language": "en",
@@ -87,47 +87,11 @@
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/en/articles/xml-columns-and-primary-xml-indexes.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage"
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
   },
   {
     "language": "pt-br",
-    "slug": "colunas-xml-e-indices-xml",
-    "title": "Colunas XML, índices XML primários e secundários",
-    "description": "Projete armazenamento híbrido relacional e xml no SQL Server 2022, crie índices XML primários e secundários e valide os metadados no Docker.",
-    "category": "Development",
-    "level": "advanced",
-    "tags": [
-      "XML",
-      "XML Index",
-      "SQL Server",
-      "Docker"
-    ],
-    "publishedAt": "2026-12-31",
-    "url": "/blog/pt-br/articles/colunas-xml-e-indices-xml/",
-    "markdownUrl": "/blog/pt-br/articles/colunas-xml-e-indices-xml.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage"
-  },
-  {
-    "language": "pt-br",
-    "slug": "consultando-xml-com-xquery",
-    "title": "Consultando e modificando XML com XQuery no SQL Server",
-    "description": "Leia, fragmente em linhas, modifique e consulte XML com namespaces no SQL Server 2022 usando query(), value(), exist(), nodes(), modify() e WITH XMLNAMESPACES.",
-    "category": "Development",
-    "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
-    "publishedAt": "2026-12-31",
-    "url": "/blog/pt-br/articles/consultando-xml-com-xquery/",
-    "markdownUrl": "/blog/pt-br/articles/consultando-xml-com-xquery.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery"
-  },
-  {
-    "language": "pt-br",
-    "slug": "gerando-xml-com-for-xml",
+    "slug": "generating-xml-with-for-xml",
     "title": "Gerando XML com FOR XML no SQL Server",
     "description": "Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.",
     "category": "Development",
@@ -139,13 +103,31 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/pt-br/articles/gerando-xml-com-for-xml/",
-    "markdownUrl": "/blog/pt-br/articles/gerando-xml-com-for-xml.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml"
+    "url": "/blog/pt-br/articles/generating-xml-with-for-xml/",
+    "markdownUrl": "/blog/pt-br/articles/generating-xml-with-for-xml.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
   },
   {
     "language": "pt-br",
-    "slug": "monologo-do-service-broker-no-docker",
+    "slug": "querying-xml-with-xquery",
+    "title": "Consultando e modificando XML com XQuery no SQL Server",
+    "description": "Leia, fragmente em linhas, modifique e consulte XML com namespaces no SQL Server 2022 usando query(), value(), exist(), nodes(), modify() e WITH XMLNAMESPACES.",
+    "category": "Development",
+    "level": "intermediate",
+    "tags": [
+      "XQuery",
+      "XML",
+      "SQL Server",
+      "Docker"
+    ],
+    "publishedAt": "2026-12-31",
+    "url": "/blog/pt-br/articles/querying-xml-with-xquery/",
+    "markdownUrl": "/blog/pt-br/articles/querying-xml-with-xquery.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
+  },
+  {
+    "language": "pt-br",
+    "slug": "service-broker-monologue-in-docker",
     "title": "Service Broker: monólogo, diálogo, ativação e mensagens XML",
     "description": "Execute um laboratório assíncrono de Service Broker no SQL Server 2022 com contratos XML, filas, ativação interna, fechamento EndDialog e evidências reais.",
     "category": "Development",
@@ -157,13 +139,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/pt-br/articles/monologo-do-service-broker-no-docker/",
-    "markdownUrl": "/blog/pt-br/articles/monologo-do-service-broker-no-docker.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker"
+    "url": "/blog/pt-br/articles/service-broker-monologue-in-docker/",
+    "markdownUrl": "/blog/pt-br/articles/service-broker-monologue-in-docker.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker"
   },
   {
     "language": "pt-br",
-    "slug": "sql-server-com-docker-e-docker-compose",
+    "slug": "sql-server-with-docker-and-docker-compose",
     "title": "Como executar SQL Server com Docker e Docker Compose",
     "description": "Crie um ambiente local reproduzível de SQL Server 2022 com Docker Compose, scripts multiplataforma, testes automatizados e evidências reais de saída.",
     "category": "Development",
@@ -175,15 +157,15 @@
       "T-SQL"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/pt-br/articles/sql-server-com-docker-e-docker-compose/",
-    "markdownUrl": "/blog/pt-br/articles/sql-server-com-docker-e-docker-compose.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker"
+    "url": "/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/",
+    "markdownUrl": "/blog/pt-br/articles/sql-server-with-docker-and-docker-compose.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
   },
   {
-    "language": "es",
-    "slug": "columnas-xml-e-indices-xml-primarios",
-    "title": "Columnas XML e índices XML primarios y secundarios",
-    "description": "Diseña almacenamiento híbrido relacional y xml en SQL Server 2022, crea índices XML primarios y secundarios y verifica los metadatos en Docker.",
+    "language": "pt-br",
+    "slug": "xml-columns-and-primary-xml-indexes",
+    "title": "Colunas XML, índices XML primários e secundários",
+    "description": "Projete armazenamento híbrido relacional e xml no SQL Server 2022, crie índices XML primários e secundários e valide os metadados no Docker.",
     "category": "Development",
     "level": "advanced",
     "tags": [
@@ -193,31 +175,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/es/articles/columnas-xml-e-indices-xml-primarios/",
-    "markdownUrl": "/blog/es/articles/columnas-xml-e-indices-xml-primarios.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage"
+    "url": "/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/",
+    "markdownUrl": "/blog/pt-br/articles/xml-columns-and-primary-xml-indexes.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
   },
   {
     "language": "es",
-    "slug": "consultar-xml-con-xquery",
-    "title": "Consultar y modificar XML con XQuery en SQL Server",
-    "description": "Lee, descompone en filas, modifica y consulta XML con espacios de nombres en SQL Server 2022 usando query(), value(), exist(), nodes(), modify() y WITH XMLNAMESPACES.",
-    "category": "Development",
-    "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
-    "publishedAt": "2026-12-31",
-    "url": "/blog/es/articles/consultar-xml-con-xquery/",
-    "markdownUrl": "/blog/es/articles/consultar-xml-con-xquery.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery"
-  },
-  {
-    "language": "es",
-    "slug": "generar-xml-con-for-xml",
+    "slug": "generating-xml-with-for-xml",
     "title": "Generar XML con FOR XML en SQL Server",
     "description": "Genera XML determinista en SQL Server 2022 con RAW, AUTO, PATH, EXPLICIT, XSINIL y BINARY BASE64, con laboratorio Docker independiente y evidencias reales.",
     "category": "Development",
@@ -229,13 +193,31 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/es/articles/generar-xml-con-for-xml/",
-    "markdownUrl": "/blog/es/articles/generar-xml-con-for-xml.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml"
+    "url": "/blog/es/articles/generating-xml-with-for-xml/",
+    "markdownUrl": "/blog/es/articles/generating-xml-with-for-xml.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
   },
   {
     "language": "es",
-    "slug": "monologo-de-service-broker-en-docker",
+    "slug": "querying-xml-with-xquery",
+    "title": "Consultar y modificar XML con XQuery en SQL Server",
+    "description": "Lee, descompone en filas, modifica y consulta XML con espacios de nombres en SQL Server 2022 usando query(), value(), exist(), nodes(), modify() y WITH XMLNAMESPACES.",
+    "category": "Development",
+    "level": "intermediate",
+    "tags": [
+      "XQuery",
+      "XML",
+      "SQL Server",
+      "Docker"
+    ],
+    "publishedAt": "2026-12-31",
+    "url": "/blog/es/articles/querying-xml-with-xquery/",
+    "markdownUrl": "/blog/es/articles/querying-xml-with-xquery.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
+  },
+  {
+    "language": "es",
+    "slug": "service-broker-monologue-in-docker",
     "title": "Service Broker: monólogo, diálogo, activación y mensajes XML",
     "description": "Ejecuta un laboratorio asíncrono de Service Broker en SQL Server 2022 con contratos XML, colas, activación interna, cierre EndDialog y evidencias reales.",
     "category": "Development",
@@ -247,13 +229,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/es/articles/monologo-de-service-broker-en-docker/",
-    "markdownUrl": "/blog/es/articles/monologo-de-service-broker-en-docker.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker"
+    "url": "/blog/es/articles/service-broker-monologue-in-docker/",
+    "markdownUrl": "/blog/es/articles/service-broker-monologue-in-docker.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker"
   },
   {
     "language": "es",
-    "slug": "sql-server-con-docker-y-docker-compose",
+    "slug": "sql-server-with-docker-and-docker-compose",
     "title": "Ejecutar SQL Server con Docker y Docker Compose",
     "description": "Crea un entorno local reproducible de SQL Server 2022 con Docker Compose, scripts multiplataforma, pruebas automatizadas y evidencia real de salida.",
     "category": "Development",
@@ -265,15 +247,15 @@
       "T-SQL"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/es/articles/sql-server-con-docker-y-docker-compose/",
-    "markdownUrl": "/blog/es/articles/sql-server-con-docker-y-docker-compose.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker"
+    "url": "/blog/es/articles/sql-server-with-docker-and-docker-compose/",
+    "markdownUrl": "/blog/es/articles/sql-server-with-docker-and-docker-compose.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
   },
   {
-    "language": "fr",
-    "slug": "colonnes-xml-et-index-xml-primaires",
-    "title": "Colonnes XML et index XML primaires ou secondaires",
-    "description": "Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.",
+    "language": "es",
+    "slug": "xml-columns-and-primary-xml-indexes",
+    "title": "Columnas XML e índices XML primarios y secundarios",
+    "description": "Diseña almacenamiento híbrido relacional y xml en SQL Server 2022, crea índices XML primarios y secundarios y verifica los metadatos en Docker.",
     "category": "Development",
     "level": "advanced",
     "tags": [
@@ -283,13 +265,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/fr/articles/colonnes-xml-et-index-xml-primaires/",
-    "markdownUrl": "/blog/fr/articles/colonnes-xml-et-index-xml-primaires.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage"
+    "url": "/blog/es/articles/xml-columns-and-primary-xml-indexes/",
+    "markdownUrl": "/blog/es/articles/xml-columns-and-primary-xml-indexes.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
   },
   {
     "language": "fr",
-    "slug": "generer-du-xml-avec-for-xml",
+    "slug": "generating-xml-with-for-xml",
     "title": "Générer du XML avec FOR XML dans SQL Server",
     "description": "Générez du XML déterministe dans SQL Server 2022 avec RAW, AUTO, PATH, EXPLICIT, XSINIL et BINARY BASE64, accompagné d'un laboratoire Docker autonome.",
     "category": "Development",
@@ -301,13 +283,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/fr/articles/generer-du-xml-avec-for-xml/",
-    "markdownUrl": "/blog/fr/articles/generer-du-xml-avec-for-xml.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml"
+    "url": "/blog/fr/articles/generating-xml-with-for-xml/",
+    "markdownUrl": "/blog/fr/articles/generating-xml-with-for-xml.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
   },
   {
     "language": "fr",
-    "slug": "interroger-du-xml-avec-xquery",
+    "slug": "querying-xml-with-xquery",
     "title": "Interroger et modifier du XML avec XQuery dans SQL Server",
     "description": "Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES.",
     "category": "Development",
@@ -319,13 +301,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/fr/articles/interroger-du-xml-avec-xquery/",
-    "markdownUrl": "/blog/fr/articles/interroger-du-xml-avec-xquery.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery"
+    "url": "/blog/fr/articles/querying-xml-with-xquery/",
+    "markdownUrl": "/blog/fr/articles/querying-xml-with-xquery.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
   },
   {
     "language": "fr",
-    "slug": "monologue-service-broker-dans-docker",
+    "slug": "service-broker-monologue-in-docker",
     "title": "Service Broker : monologue, dialogue, activation et messages XML",
     "description": "Exécutez un laboratoire asynchrone Service Broker dans SQL Server 2022 avec contrats XML, files, activation interne, fermeture EndDialog et preuves réelles.",
     "category": "Development",
@@ -337,13 +319,13 @@
       "Docker"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/fr/articles/monologue-service-broker-dans-docker/",
-    "markdownUrl": "/blog/fr/articles/monologue-service-broker-dans-docker.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker"
+    "url": "/blog/fr/articles/service-broker-monologue-in-docker/",
+    "markdownUrl": "/blog/fr/articles/service-broker-monologue-in-docker.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker"
   },
   {
     "language": "fr",
-    "slug": "sql-server-avec-docker-et-docker-compose",
+    "slug": "sql-server-with-docker-and-docker-compose",
     "title": "Exécuter SQL Server avec Docker et Docker Compose",
     "description": "Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles.",
     "category": "Development",
@@ -355,8 +337,26 @@
       "T-SQL"
     ],
     "publishedAt": "2026-12-31",
-    "url": "/blog/fr/articles/sql-server-avec-docker-et-docker-compose/",
-    "markdownUrl": "/blog/fr/articles/sql-server-avec-docker-et-docker-compose.md",
-    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker"
+    "url": "/blog/fr/articles/sql-server-with-docker-and-docker-compose/",
+    "markdownUrl": "/blog/fr/articles/sql-server-with-docker-and-docker-compose.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
+  },
+  {
+    "language": "fr",
+    "slug": "xml-columns-and-primary-xml-indexes",
+    "title": "Colonnes XML et index XML primaires ou secondaires",
+    "description": "Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.",
+    "category": "Development",
+    "level": "advanced",
+    "tags": [
+      "XML",
+      "XML Index",
+      "SQL Server",
+      "Docker"
+    ],
+    "publishedAt": "2026-12-31",
+    "url": "/blog/fr/articles/xml-columns-and-primary-xml-indexes/",
+    "markdownUrl": "/blog/fr/articles/xml-columns-and-primary-xml-indexes.md",
+    "labUrl": "https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
   }
 ]
