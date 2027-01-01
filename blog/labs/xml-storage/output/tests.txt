@@ -1,0 +1,4 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: XML exist() filtering matched 2 Paid documents.
+PASS: Primary, Secondary PROPERTY, and Secondary PATH XML indexes verified in sys.xml_indexes.

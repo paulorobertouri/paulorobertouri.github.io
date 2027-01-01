@@ -1,0 +1,36 @@
+=== src/01-bootstrap.sql ===
+Changed database context to 'SqlFromHellLab'.
+Bootstrap ready: database SqlFromHellLab is online.
+
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.XmlDocumentProbe (3 rows) with primary, PROPERTY, and PATH XML indexes.
+
+=== src/03-demo-storage.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. Reading scalar properties from indexed XML column --
+DocumentId OrderId StatusName TotalAmount SearchKey
+---------- ------- ---------- ----------- ---------
+1 1001 Paid 49.90 1001
+2 1002 Pending 89.90 1002
+3 1003 Paid 125.00 1003
+-- 2. Filtering with exist() and shredding with nodes() --
+DocumentId OrderId StatusName TotalAmount
+---------- ------- ---------- -----------
+1 1001 Paid 49.90
+3 1003 Paid 125.00
+-- 3. Inspecting created XML indexes in sys.xml_indexes --
+IndexName IndexKind SecondaryType
+--------- --------- -------------
+IX_XmlDocumentProbe_Payload PRIMARY_XML NULL
+IX_XmlDocumentProbe_Payload_Path SECONDARY_XML PATH
+IX_XmlDocumentProbe_Payload_Property SECONDARY_XML PROPERTY
+
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: XML exist() filtering matched 2 Paid documents.
+PASS: Primary, Secondary PROPERTY, and Secondary PATH XML indexes verified in sys.xml_indexes.
+
+=== src/09-cleanup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Cleanup complete: dbo.XmlDocumentProbe and its XML indexes removed.

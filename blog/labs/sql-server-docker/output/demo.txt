@@ -1,0 +1,13 @@
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.DockerProbe created with 2 deterministic rows.
+
+=== src/03-demo-environment.sql ===
+Changed database context to 'SqlFromHellLab'.
+ProductVersion Edition CurrentDatabase
+-------------- ------- ---------------
+16.0.4335.5 Developer Edition (64-bit) SqlFromHellLab
+ProbeId ProbeName
+------- ---------
+1 Docker SQL Server container is healthy
+2 Schema and seed data are reproducible

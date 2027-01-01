@@ -1,3 +1,232 @@
-# SQL From Hell
+# SQL From Hell (Full Published Articles)
 
-Historical posts and current draft articles are maintained locally as knowledge-base material and are not published on this website.
+All published current articles with resolved source code, tests, and real captured outputs. Private historical KB entries are excluded.
+
+---
+## Generating XML with FOR XML in SQL Server
+URL: https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/for-xml
+
+## Problem
+
+Relational result sets work well inside application layers, but many integration boundaries still require strict XML contracts: SOAP payloads, fiscal documents (such as Brazilian NF-e exports), legacy ERP feeds, and Service Broker messages. Building XML by concatenating strings in T-SQL breaks on special characters (`<`, `&`, `"`), drops null semantics, and fails silently when schema shapes evolve.
+
+SQL Server's `FOR XML` clause handles escaping, typing, null encoding, and binary Base64 directly inside the database engine. The challenge is choosing the right mode (`RAW`, `AUTO`, `PATH`, or `EXPLICIT`) without falling into silent shape regressions.
+
+## Solution and Architecture
+
+Each `FOR XML` mode trades brevity against explicit structural control:
+
+```mermaid
+flowchart LR
+  Rows[(ForXmlCategory + ForXmlProduct)] --> Raw[RAW: one element per row]
+  Rows --> Auto[AUTO: join-inferred nesting]
+  Rows --> Path[PATH: explicit XPath aliases]
+  Rows --> Explicit[EXPLICIT: Tag/Parent universal table]
+  Raw --> Xml[Typed XML via TYPE]
+  Auto --> Xml
+  Path --> Xml
+  Explicit --> Xml
+```
+
+- **RAW** emits one flat element per row (attributes by default, or child elements with `ELEMENTS`).
+- **AUTO** infers element nesting from table join order, which is concise for ad-hoc exports but fragile for strict external contracts.
+- **PATH** is the practical modern default: column aliases describe exact attributes (`@id`) and child elements (`Name/text()`).
+- **EXPLICIT** maps `Tag` and `Parent` columns manually for unusual mixed-content legacy schemas.
+- Always append `TYPE` when assigning the result to an `xml` variable or nesting subqueries so SQL Server preserves an actual `xml` value instead of an escaped string.
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Real gotcha 1 (`@` aliases in RAW and AUTO)**: In `FOR XML PATH`, `@id` creates an XML attribute. In `FOR XML RAW` and `FOR XML AUTO`, columns are already attributes by default; prefixing an alias with `@` encodes the symbol as `_x0040_id`. Always use plain column aliases in `RAW` and `AUTO`, and reserve `@` for `PATH`.
+- **Real gotcha 2 (`Msg 1086` with `EXPLICIT` + `UNION ALL`)**: Assigning a `FOR XML EXPLICIT` query containing `UNION ALL` directly inside a subquery (`DECLARE @Xml xml = (SELECT ... UNION ALL ... FOR XML EXPLICIT, TYPE)`) fails on SQL Server with error 1086. Wrap the `UNION ALL` inside a derived table or CTE before applying `FOR XML EXPLICIT`, as shown in `src/03-demo-modes.sql`.
+- **Null semantics**: Default `ELEMENTS` (equivalent to `ELEMENTS ABSENT`) omits `NULL` columns completely. Use `ELEMENTS XSINIL` when consumers distinguish missing elements from explicit null values.
+- **Binary payloads**: `BINARY BASE64` expands payload size by roughly 33 percent. For large files or images, store blobs in object storage and emit a signed URL or identifier instead of embedding raw bytes in XML.
+- **Azure SQL compatibility**: `FOR XML RAW`, `AUTO`, `PATH`, `EXPLICIT`, `TYPE`, `XSINIL`, and `BINARY BASE64` behave consistently across SQL Server 2022 and Azure SQL Database.
+
+## Conclusion and References
+
+Default to `FOR XML PATH` with `TYPE` for readable, contract-safe XML generation in SQL Server. Use `RAW` for simple flat exports, keep `EXPLICIT` only for legacy contracts that cannot be expressed cleanly in `PATH`, and guard every contract with XPath assertions in a disposable Docker lab.
+
+- [Microsoft Learn: FOR XML (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/for-xml-sql-server)
+- [Microsoft Learn: Use PATH mode with FOR XML](https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-for-xml)
+- [Microsoft Learn: TYPE directive in FOR XML queries](https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-for-xml-queries)
+
+---
+## Querying and Modifying XML with XQuery in SQL Server
+URL: https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery
+
+## Problem
+
+Storing an XML document in SQL Server solves nothing if queries have to pull the entire blob into application memory or run fragile `LIKE '%tag%'` scans over text. Worse, when an integration payload introduces a default XML namespace (`xmlns="http://..."`), naive XPath expressions silently return empty result sets instead of raising an error.
+
+The goal is to extract typed relational columns, shred repeating elements into rows, apply atomic in-place XML edits, and resolve both default and prefixed XML namespaces deterministically inside SQL Server 2022.
+
+## Solution and Architecture
+
+SQL Server exposes five native XQuery methods directly on the `xml` data type:
+
+```mermaid
+flowchart LR
+  Doc[(xml Payload)] --> Read[query / value / exist]
+  Doc --> Shred[nodes via CROSS APPLY]
+  Doc --> Mutate[modify: replace / insert / delete]
+  Doc --> Ns[WITH XMLNAMESPACES]
+  Read --> Result[Typed T-SQL Values]
+  Shred --> Result
+  Mutate --> Updated[Updated xml Document]
+  Ns --> Result
+```
+
+- `query()` returns an XML fragment matching an XQuery expression.
+- `value()` extracts a single scalar value cast to a T-SQL type (requires a singleton `[1]`).
+- `exist()` returns `1`, `0`, or `NULL` to test predicates cleanly inside `WHERE` clauses.
+- `nodes()` shreds repeating nodes into a virtual rowset joined via `CROSS APPLY`.
+- `modify()` runs XML Data Modification Language (XML DML) atomically inside `SET` or `UPDATE`.
+- `WITH XMLNAMESPACES` binds default and prefixed namespaces before evaluating any XPath expression.
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Silent namespace mismatch**: If a document declares `xmlns="http://tempuri.org/"` and your query omits `WITH XMLNAMESPACES`, `.nodes('/ArrayOfRegion/Region')` returns zero rows without throwing an error. Always inspect root attributes before writing XPath predicates.
+- **Required session option**: `SET QUOTED_IDENTIFIER ON` is mandatory for all `xml` data type methods. Older connections or legacy tools with `QUOTED_IDENTIFIER OFF` fail at runtime.
+- **Prefer `.exist()` over `.value()` in `WHERE` predicates**: Using `.exist('/note/id[.="1"]') = 1` enables XML index usage and avoids unnecessary type conversions across non-matching rows.
+- **Mutation scope**: Each `.modify()` call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via `FOR XML`.
+- **Azure SQL compatibility**: All five XQuery methods and `WITH XMLNAMESPACES` behave identically in SQL Server 2022 and Azure SQL Database.
+
+## Conclusion and References
+
+Use `nodes()` with `value()` for structured extraction, `exist()` for filtering, `modify()` for targeted updates, and `WITH XMLNAMESPACES` whenever a document declares default or prefixed URIs. Verify every path in Docker so silent empty results never reach production.
+
+- [Microsoft Learn: xml Data Type Methods](https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-type-methods)
+- [Microsoft Learn: XML Data Modification Language (XML DML)](https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-modification-language-xml-dml)
+- [Microsoft Learn: Add Namespaces to Queries with WITH XMLNAMESPACES](https://learn.microsoft.com/en-us/sql/relational-databases/xml/add-namespaces-to-queries-with-with-xmlnamespaces)
+
+---
+## Service Broker: Monologue, Dialogs, Activation, and XML Messages
+URL: https://paulorobertouri.github.io/blog/en/articles/service-broker-monologue-in-docker/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker
+
+## Problem
+
+When a database transaction triggers slow downstream work (audit aggregation, ERP synchronization, or heavy XML transformation), running that work synchronously inside a trigger or stored procedure holds locks longer and slows down every caller. Moving work to an external message broker adds another distributed component and creates dual-write consistency bugs unless you implement an outbox pattern.
+
+SQL Server Service Broker solves transactional asynchronous messaging inside the database engine itself. The hard part is wiring the contract, queue, service, internal activation procedure, and conversation lifecycle (`END CONVERSATION` and `EndDialog` handling) without leaking open endpoints or leaving queues disabled.
+
+## Solution and Architecture
+
+This lab enables Service Broker on `SqlFromHellLab`, validates incoming payloads with `WELL_FORMED_XML`, binds a contract and service to `dbo.SqlFromHellQueue`, and attaches an internal activation procedure (`dbo.ServiceBrokerActivationProc`) that reads messages asynchronously with `WAITFOR (RECEIVE ...)` and closes both sides of every dialog cleanly:
+
+```mermaid
+sequenceDiagram
+  participant Caller as T-SQL Caller
+  participant Queue as dbo.SqlFromHellQueue
+  participant Proc as Activation Proc
+  participant Result as ActivationResult Table
+  Caller->>Queue: BEGIN DIALOG + SEND XML Request
+  Queue->>Proc: Internal activation wakes reader
+  Proc->>Result: INSERT parsed OrderId
+  Proc->>Queue: END CONVERSATION (emits EndDialog)
+  Queue-->>Proc: RECEIVE EndDialog + close endpoint
+```
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Why open one dialog per independent request (or handle `EndDialog`)**: If an activation procedure calls `END CONVERSATION` after processing the first message, sending a second message on that same handle races with conversation closure. Handle `http://schemas.microsoft.com/SQL/ServiceBroker/EndDialog` and `Error` system messages explicitly so `sys.conversation_endpoints` never leaks millions of half-open rows.
+- **Poison message protection**: If an activation procedure rolls back five consecutive times on the same message, SQL Server automatically disables the queue (`STATUS = OFF`). Monitor queue status and log/dead-letter bad payloads inside `TRY...CATCH`.
+- **Single-database vs. cross-instance**: `WITH ENCRYPTION = OFF` is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.
+- **Azure SQL compatibility warning**: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and **Azure SQL Managed Instance**, but is **not** supported in single-database **Azure SQL Database**. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.
+
+## Conclusion and References
+
+Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (`EndDialog`), poison-message handling, and `sys.transmission_queue` monitoring as non-optional parts of the design.
+
+- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker)
+- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-activation)
+- [Microsoft Learn: Poison Message Handling](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling)
+
+---
+## Run SQL Server with Docker and Docker Compose
+URL: https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker
+
+## Problem
+
+Testing T-SQL behavior on a shared development server or a long-lived local installation creates hidden state. Forgotten tables, lingering database options, mismatched collations, and missing host tools (`sqlcmd` versions, ODBC drivers, OS differences between Windows and Ubuntu) make experiments difficult to reproduce and even harder for another engineer to verify.
+
+The bounded goal here is a single, self-contained Docker Compose environment running SQL Server 2022 Developer Edition that starts cleanly, waits until the engine accepts queries, runs setup and verification scripts inside the container, records real output evidence, and removes every artifact on teardown.
+
+## Solution and Architecture
+
+Docker becomes the portable execution boundary. Instead of requiring readers to install SQL Server or `sqlcmd` locally on Ubuntu, macOS, or Windows, the container image (`mcr.microsoft.com/mssql/server:2022-latest`) already bundles `/opt/mssql-tools18/bin/sqlcmd`. A single Node.js script (`run.mjs`) owns the lifecycle, while `run.sh` and `run.ps1` act as thin wrappers.
+
+```mermaid
+flowchart LR
+  Host[Runner: run.mjs / .sh / .ps1] --> Compose[Docker Compose up --wait]
+  Compose --> Sql[(SQL Server 2022 Container)]
+  Sql --> Setup[src/01..03 SQL Stages]
+  Setup --> Verify[tests/01-verify.sql]
+  Verify --> Output[output/demo.txt + tests.txt]
+  Output --> Cleanup[src/09-cleanup.sql + down -v]
+```
+
+This separation keeps the blog publication completely independent from the runnable lab files: you can download or clone only the [`blog/labs/sql-server-docker`](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-docker) folder and execute the entire suite without installing any npm packages.
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Best fit**: local T-SQL development, migration dry runs, reproducing query-plan or locking bugs, and CI verification pipelines.
+- **Non-use cases**: production workloads, shared multi-team staging databases, or benchmarks that depend on enterprise SAN storage I/O.
+- **Security boundary**: default local passwords (`SqlFromHell_Local_2026!`) and `sqlcmd -C` are acceptable only inside disposable local containers. Production connections must enforce TLS certificate validation, least-privilege logins, and secret managers.
+- **Port collisions and memory limits**: SQL Server on Linux requires at least 2 GB of container RAM. If another instance already listens on `1433`, set `SQLSERVER_PORT=14331`.
+- **Platform differences**: Azure SQL Database does not support cross-database `USE` statements or server-scoped settings the same way as SQL Server in Docker; test Azure-specific constraints against Azure SQL Edge or an Azure SQL staging instance when targeting PaaS.
+
+## Conclusion and References
+
+Treat local SQL Server instances as disposable infrastructure. Encoding setup, demonstration, assertions, and cleanup into a self-contained Docker Compose folder turns fragile blog snippets into repeatable engineering evidence.
+
+- [Microsoft Learn: Quickstart: Run SQL Server Linux container images with Docker](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker)
+- [Microsoft Learn: Configure and customize SQL Server Docker containers](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-docker-container-configure)
+- [Docker Docs: Compose file healthcheck reference](https://docs.docker.com/reference/compose-file/services/#healthcheck)
+
+---
+## XML Columns, Primary XML Indexes, and Secondary XML Indexes
+URL: https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/
+Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-storage
+
+## Problem
+
+Storing hierarchical payloads in `nvarchar(max)` forces SQL Server to re-parse raw text on every read and prevents well-formedness guarantees. Conversely, dumping every column into an unindexed `xml` column causes full XML shredding on every query, burning CPU and I/O as table volume grows.
+
+The bounded design goal is a hybrid schema: keep stable lookup keys (`DocumentId`, `SearchKey`) in typed relational columns while storing the hierarchical payload in an `xml` column backed by a Primary XML Index and targeted Secondary XML Indexes (`PROPERTY` and `PATH`).
+
+## Solution and Architecture
+
+SQL Server's XML indexing hierarchy requires a clustered primary key on the base table, followed by one Primary XML Index (which shreds all tags, values, and paths into an internal node table), and then optional Secondary XML Indexes specialized per query pattern:
+
+```mermaid
+flowchart TD
+  Table[(dbo.XmlDocumentProbe + Clustered PK)] --> Primary[Primary XML Index: all nodes]
+  Primary --> Prop[Secondary FOR PROPERTY: multi-value reads]
+  Primary --> Path[Secondary FOR PATH: exist() path predicates]
+  Primary --> Val[Secondary FOR VALUE: wildcard value lookups]
+```
+
+- **Primary XML Index**: prerequisite for every secondary XML index; indexes every node in the XML column.
+- **Secondary `FOR PROPERTY`**: accelerates reading multiple properties from a document when the base row is known (`Payload.value(...)`).
+- **Secondary `FOR PATH`**: accelerates path-based filtering such as `Payload.exist('/Document/Status[.="Paid"]') = 1`.
+- **Secondary `FOR VALUE`**: useful only when queries search for values without knowing the element path (for example `//*/text()[.="Paid"]`).
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Storage and write amplification**: A Primary XML Index can consume 2x to 5x the size of the raw XML column, and every `INSERT`, `UPDATE`, or `DELETE` must maintain the internal shredded node table. Never add XML indexes blindly on write-heavy append logs.
+- **Alternative: persisted computed columns**: If you only filter on one or two stable scalar fields (such as `OrderId` or `Status`), promoting them to relational columns or indexing a schema-bound computed column is far smaller and faster than a full XML index.
+- **Clustered PK requirement**: SQL Server rejects `CREATE PRIMARY XML INDEX` if the base table does not have a clustered primary key, or if `SET QUOTED_IDENTIFIER` / `ANSI_NULLS` / `ANSI_PADDING` / `ANSI_WARNINGS` / `ARITHABORT` / `CONCAT_NULL_YIELDS_NULL` are misconfigured.
+- **Typed XML (XSD collections)**: Bind an XML Schema Collection only when schema validation inside the database is a hard requirement; evolving bound XSD schemas on large tables requires careful migration planning.
+- **Azure SQL compatibility**: Primary and secondary XML indexes (as well as selective XML indexes) are supported in both SQL Server 2022 and Azure SQL Database.
+
+## Conclusion and References
+
+Keep stable filter keys in relational columns, reserve `xml` columns for genuinely hierarchical payloads, and add Primary plus targeted Secondary XML Indexes only after measuring the query pattern and storage overhead.
+
+- [Microsoft Learn: XML Indexes (SQL Server)](https://learn.microsoft.com/en-us/sql/relational-databases/xml/xml-indexes-sql-server)
+- [Microsoft Learn: CREATE PRIMARY XML INDEX (Transact-SQL)](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-xml-index-transact-sql)
+- [Microsoft Learn: sys.xml_indexes (Transact-SQL)](https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-xml-indexes-transact-sql)

@@ -1,0 +1,17 @@
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.XQueryDocumentProbe created with 2 XML notes.
+
+=== src/03-demo-xquery.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. Reading with query(), value(), exist(), and nodes() --
+DocumentId NoteId EventDate SenderMail RecipientMail Heading
+---------- ------ --------- ---------- ------------- -------
+1 1 2026-01-15 ana@example.com maria@example.com Reminder
+2 2 2026-01-16 maria@example.com ana@example.com Reply
+-- 2. Modifying XML atomically with modify() --
+<Wardrobe><Product Id="4">Adidas</Product><Product Id="3">Freeway</Product><Product Id="5">Reebok</Product></Wardrobe>
+-- 3. Querying XML with default and prefixed namespaces --
+StateName Abbreviation StatusName
+--------- ------------ ----------
+Parana PR Active

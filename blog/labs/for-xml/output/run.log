@@ -1,0 +1,32 @@
+=== src/01-bootstrap.sql ===
+Changed database context to 'SqlFromHellLab'.
+Bootstrap ready: database SqlFromHellLab is online.
+
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.ForXmlCategory (2 rows) and dbo.ForXmlProduct (3 rows) created.
+
+=== src/03-demo-modes.sql ===
+Changed database context to 'SqlFromHellLab'.
+-- 1. FOR XML RAW --
+<Products><Product id="1" ProductName="Bike Rack" CategoryId="1"/><Product id="2" ProductName="Bike Stand" CategoryId="1"/><Product id="3" ProductName="Road Helmet" CategoryId="2"/></Products>
+-- 2. FOR XML AUTO --
+<Catalog><category name="Accessories"><product Product="Bike Rack"/><product Product="Bike Stand"/></category><category name="Clothing"><product Product="Road Helmet"/></category></Catalog>
+-- 3. FOR XML PATH --
+<Products><Product id="1"><Name>Bike Rack</Name><Category>Accessories</Category></Product><Product id="2"><Name>Bike Stand</Name><Category>Accessories</Category></Product><Product id="3"><Name>Road Helmet</Name><Category>Clothing</Category></Product></Products>
+-- 4. FOR XML EXPLICIT --
+<Catalog><Category Id="1" Name="Accessories"><Product Id="1" Name="Bike Rack"/><Product Id="2" Name="Bike Stand"/></Category><Category Id="2" Name="Clothing"><Product Id="3" Name="Road Helmet"/></Category></Catalog>
+-- 5. ELEMENTS XSINIL and BINARY BASE64 --
+<Product xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><ProductName>Bike Rack</ProductName><MiddleName xsi:nil="true"/></Product>
+<Product ProductId="1" Thumbnail="R0lGODlh"/>
+
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: FOR XML RAW shape verified.
+PASS: FOR XML PATH nested elements verified.
+PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil="true".
+PASS: BINARY BASE64 encodes varbinary payloads deterministically.
+
+=== src/09-cleanup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Cleanup complete: dbo.ForXmlProduct and dbo.ForXmlCategory removed.

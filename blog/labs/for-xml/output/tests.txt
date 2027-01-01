@@ -1,0 +1,6 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: FOR XML RAW shape verified.
+PASS: FOR XML PATH nested elements verified.
+PASS: ELEMENTS ABSENT omits NULL nodes; ELEMENTS XSINIL emits xsi:nil="true".
+PASS: BINARY BASE64 encodes varbinary payloads deterministically.

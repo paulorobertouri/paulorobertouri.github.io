@@ -1,0 +1,5 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: XQuery query(), value(), exist(), and nodes() verified.
+PASS: XQuery modify() replace, insert, and delete verified.
+PASS: WITH XMLNAMESPACES default and prefixed namespace resolution verified.

@@ -1,112 +1,38 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Querying and modifying XML with XQuery in SQL Server | SQL From Hell</title><meta name="description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Querying and modifying XML with XQuery in SQL Server"><meta property="og:description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Querying and modifying XML with XQuery in SQL Server"><meta name="twitter:description" content="Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/assets/og-sqlfromhell.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Querying and modifying XML with XQuery in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Querying and modifying XML with XQuery in SQL Server","headline":"Querying and modifying XML with XQuery in SQL Server","description":"Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab.","url":"https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.14tLaOL5.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><a href="/blog/en/">Home</a><a href="/blog/en/about/">About</a><details class="language-switcher"><summary><span>EN</span><span class="sr-only">Select language</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/consultando-xml-com-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/consultar-xml-con-xquery/" lang="es">Español</a><a href="/blog/fr/articles/interroger-du-xml-avec-xquery/" lang="fr">Français</a></div></details></nav></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate</p><h1>Querying and modifying XML with XQuery in SQL Server</h1><p class="hero-copy">Read XML with query, value, exist, and nodes, then update values and structures with modify in a repeatable Docker lab.</p><p><img src="/blog/posts/001-xquery-in-sql-server.svg" alt="XQuery read and modify paths" /></p>
-<p>The SQL Server <code>xml</code> data type is useful only when the database can interpret content inside the document. XQuery provides that capability through XML methods: <code>query()</code> returns XML nodes, <code>value()</code> converts one node to a T-SQL value, <code>exist()</code> tests a path, <code>nodes()</code> exposes repeated nodes as rows, and <code>modify()</code> changes a document.</p>
-<p>These methods are local to SQL Server XML variables and columns. They do not require a separate engine, parser library, or application round trip. The same <code>xml</code> value can move between <code>FOR XML</code>, XQuery, joins, stored procedures, Service Broker, and external APIs.</p>
-<h2>Run the lab</h2>
-<pre><code>npm run post:xquery -- test
-</code></pre>
-<p>The staged scripts are in <code>labs/posts/xquery/demo/sql/</code>:</p>
-<ol>
-<li><code>001-xquery-in-sql-server-setup.sql</code> removes old demo objects.</li>
-<li><code>002-xquery-in-sql-server-arrange.sql</code> creates XML documents for read operations.</li>
-<li><code>003-xquery-in-sql-server-assert.sql</code> verifies <code>query()</code>, <code>value()</code>, and <code>exist()</code>.</li>
-<li><code>004-xquery-in-sql-server-demo-read.sql</code> demonstrates <code>query</code>, <code>value</code>, <code>exist</code>, and <code>nodes</code> together.</li>
-<li><code>005-xquery-in-sql-server-demo-modify.sql</code> replaces text and attributes, inserts nodes, and deletes nodes.</li>
-<li><code>006-xquery-in-sql-server-demo-namespaces.sql</code> demonstrates default and aliased namespaces.</li>
-<li><code>009-xquery-in-sql-server-drop.sql</code> records the pass and removes the table.</li>
-</ol>
-<p>The lab is repeatable. It uses <code>QUOTED_IDENTIFIER ON</code> because XML data type methods require the SQL Server session setting.</p>
-<h2>The XML document</h2>
-<p>The lab inserts two note documents. One begins:</p>
-<pre><code>&lt;note&gt;
-  &lt;id&gt;1&lt;/id&gt;
-  &lt;to mail="maria@example.com"&gt;maria&lt;/to&gt;
-  &lt;from mail="ana@example.com"&gt;ana&lt;/from&gt;
-  &lt;heading&gt;Reminder&lt;/heading&gt;
-  &lt;body&gt;Birthday&lt;/body&gt;
-  &lt;date&gt;2011-01-01&lt;/date&gt;
-&lt;/note&gt;
-</code></pre>
-<p>The path examples in this article are intentionally simple. Paths are evaluated in document order, and brackets select or filter nodes.</p>
-<h2>query(): return XML fragments</h2>
-<p><code>query()</code> returns the selected fragment while keeping XML type information:</p>
-<pre><code>DECLARE @Xml xml;
-SET @Xml = N'&lt;note&gt;&lt;to mail="maria@example.com"&gt;maria&lt;/to&gt;&lt;/note&gt;';
-
-SELECT @Xml.query('/note/to');
-</code></pre>
-<p>The result is one or more XML nodes, not a T-SQL string. This is appropriate when the next step also operates on XML.</p>
-<p>The lab uses <code>query()</code> from a stored column to return <code>/note/to</code> fragments. Filters can be based on text or attributes:</p>
-<pre><code>Payload.query('/note[from/text()="maria"]');
-Payload.query('/note[from/@mail="maria@example.com"]/to');
-</code></pre>
-<p>The quote syntax inside XQuery differs from T-SQL: string literals use doubled single quotes or the expression syntax shown in the lab.</p>
-<h2>value(): convert a scalar</h2>
-<p><code>value()</code> requires exactly one scalar expression in the first argument. It converts that expression to a specified T-SQL type:</p>
-<pre><code>SELECT @Xml.value('(note/id)[1]', 'int');
-SELECT @Xml.value('(note/to)[1]/@mail', 'varchar(50)');
-SELECT @Xml.value('(note/date)[1]', 'date');
-</code></pre>
-<p>The <code>[1]</code> is significant. It makes the scalar intent explicit even if the XML contains multiple nodes. Missing or ambiguous values do not silently become a useful application value. A missing node produces NULL for a value query, while the exact date and number conversions remain type-safe.</p>
-<h2>exist(): test paths</h2>
-<p><code>exist()</code> returns <code>1</code> when at least one matching node exists and <code>0</code> when it does not:</p>
-<pre><code>SELECT @Xml.exist('/note/date');
-SELECT @Xml.exist('(note/date)[3]');
-</code></pre>
-<p>This is more expressive than string searches. The lab verifies <code>/note/date</code> in the assertion and uses <code>exist()</code> in update and cleanup logic.</p>
-<h2>nodes(): turn XML into rows</h2>
-<p><code>nodes()</code> is the bridge between XML and relational result sets. It returns one XML node table alias for each match:</p>
-<pre><code>SELECT
-    N.value('id[1]', 'int') AS Id,
-    N.value('date[1]', 'date') AS EventDate,
-    N.value('from[1]/@mail', 'varchar(50)') AS Sender,
-    N.query('to') AS RecipientXml
-FROM @Xml.nodes('/note') AS T(N);
-</code></pre>
-<p><code>nodes()</code> is especially useful inside <code>CROSS APPLY</code> when XML is stored in a table. Each XML fragment can be passed to <code>value()</code>, <code>query()</code>, or <code>exist()</code> without converting the whole payload to text.</p>
-<h2>modify(): insert, replace, and delete</h2>
-<p><code>modify()</code> updates XML variables or XML columns. It accepts <code>insert</code>, <code>replace value of</code>, and <code>delete</code> XML DML instructions:</p>
-<pre><code>DECLARE @Xml xml = N'&lt;Armario&gt;
-  &lt;Produto Id="1"&gt;Nike&lt;/Produto&gt;
-  &lt;Produto Id="2"&gt;Puma&lt;/Produto&gt;
-  &lt;Produto Id="3"&gt;Freeway&lt;/Produto&gt;
-&lt;/Armario&gt;';
-
-SET @Xml.modify('replace value of (/Armario/Produto[1]/text())[1] with ("Adidas")');
-SET @Xml.modify('insert &lt;Produto Id="5"&gt;Reebok&lt;/Produto&gt; as last into (/Armario)[1]');
-SET @Xml.modify('delete (/Armario/Produto[2])[1]');
-</code></pre>
-<p><code>modify()</code> on a column uses <code>SET Payload.modify(...)</code> inside <code>UPDATE</code>. Use a transaction and a scoped predicate when modifying shared XML documents. The lab asserts that Adidas and Reebok exist and that Puma was removed.</p>
-<h2>Generating XML with XQuery</h2>
-<p>XQuery can also construct XML using direct XML syntax or <code>element</code>, <code>attribute</code>, and <code>text</code> constructors:</p>
-<pre><code>SELECT @Xml.query('
-    element Estoque {
-        element Armario {
-            element Produto {
-                attribute Id { 1 },
-                text { "Nike" }
-            }
-        }
-    }
-');
-</code></pre>
-<p>The old archive also used <code>sql:variable()</code> and <code>sql:column()</code> to incorporate T-SQL variables and query columns. Those bindings make XML construction possible inside SQL Server, but a set-based <code>FOR XML</code> is usually simpler for a tabular source.</p>
-<h2>Namespaces</h2>
-<p>Default namespaces and prefixed namespaces change path resolution. The lab contains a default <code>http://tempuri.org/</code> namespace and a secondary <code>http://tempuri2.org/</code> namespace:</p>
-<pre><code>;WITH XMLNAMESPACES
-(
-    DEFAULT 'http://tempuri.org/',
-    'http://tempuri2.org/' AS ns2
-)
-SELECT
-    E.value('@Value', 'varchar(25)') AS StateName,
-    E.value('@Value2', 'char(2)') AS Abbreviation,
-    E.value('ns2:Status[1]', 'varchar(25)') AS StatusName
-FROM @Xml.nodes('//ArrayOfDsItem/DsItem') AS N(E);
-</code></pre>
-<p>Inside XQuery expressions, namespaces can be declared with <code>declare namespace</code>. Never work around namespaces with text replacement unless the payload is known to be malformed. Namespace-aware paths remain correct when prefixes or formatting change.</p>
-<h2>When to use XQuery</h2>
-<p>Use XQuery when the XML shape is nested, variable, or integrated with XML indexes and XML columns. For a flat result set, <code>FOR XML</code> is often simpler to generate and <code>value()</code> is often sufficient to consume. Keep T-SQL/XML boundaries explicit, test missing nodes, and prefer typed scalar conversion instead of parsing XML strings in application code.</p>
-<p>Clean the lab with:</p>
-<pre><code>npm run post:xquery -- down
-</code></pre>
-</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Data, code, architecture, and field evidence.</p><div><a href="/blog/llms.txt">AI index</a><a href="/blog/sitemap-index.xml">Sitemap</a><a href="https://github.com/paulorobertouri">GitHub</a></div></footer></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Querying and Modifying XML with XQuery in SQL Server | SQL From Hell</title><meta name="description" content="Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES."><link rel="canonical" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Querying and Modifying XML with XQuery in SQL Server"><meta property="og:description" content="Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES."><meta property="og:url" content="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/xquery/images/001-xquery-in-sql-server.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Querying and Modifying XML with XQuery in SQL Server"><meta name="twitter:description" content="Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/xquery/images/001-xquery-in-sql-server.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/en/rss.xml"><link rel="alternate" type="text/markdown" title="Querying and Modifying XML with XQuery in SQL Server Markdown" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/consultando-xml-com-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/interroger-du-xml-avec-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Querying and Modifying XML with XQuery in SQL Server","headline":"Querying and Modifying XML with XQuery in SQL Server","description":"Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES.","url":"https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/","inLanguage":"en","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a href="/blog/en/" class="brand" aria-label="SQL From Hell home"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Primary navigation"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/en/" aria-current="page">Blog</a></div></details><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Select language"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en" aria-current="page">English</a><a href="/blog/pt-br/articles/consultando-xml-com-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/consultar-xml-con-xquery/" lang="es">Español</a><a href="/blog/fr/articles/interroger-du-xml-avec-xquery/" lang="fr">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediate / Runnable Docker Lab</p><h1>Querying and Modifying XML with XQuery in SQL Server</h1><p class="hero-copy">Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES.</p><div class="article-meta"><span>By Paulo R. Pereira Jr.</span><span>Published: <time datetime="2026-12-31">2026-12-31</time></span><span>Updated: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/en/articles/querying-xml-with-xquery.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/xquery/images/001-xquery-in-sql-server.svg" alt="Diagram of XQuery read methods (query, value, exist, nodes) and atomic XML DML modification (modify)." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Reproducible Lab Bundle / <code>xquery</code></p><h2 id="lab-panel-heading">Run this article locally with Docker</h2><p class="lab-panel-intro">All source files, tests, Docker setup, scripts, and captured outputs are published in an independent folder on GitHub so you can inspect or re-run every test in your own environment.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Verified output: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xquery" target="_blank" rel="noopener noreferrer">Open lab folder on GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xquery/README.md" target="_blank" rel="noopener noreferrer">Lab README</a></div></section><h2>Problem</h2>
+<p>Storing an XML document in SQL Server solves nothing if queries have to pull the entire blob into application memory or run fragile <code>LIKE '%tag%'</code> scans over text. Worse, when an integration payload introduces a default XML namespace (<code>xmlns="http://..."</code>), naive XPath expressions silently return empty result sets instead of raising an error.</p>
+<p>The goal is to extract typed relational columns, shred repeating elements into rows, apply atomic in-place XML edits, and resolve both default and prefixed XML namespaces deterministically inside SQL Server 2022.</p>
+<h2>Solution and Architecture</h2>
+<p>SQL Server exposes five native XQuery methods directly on the <code>xml</code> data type:</p>
+<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 767 440" width="767" height="440" role="img" class="mermaid-svg"><title>Diagram: xml Payload -&gt; query / value / exist -&gt; nodes via CROSS APPLY -&gt; modify: replace / insert / delete -&gt; WITH XMLNAMESPACES -&gt; Typed T-SQL Values -&gt; Updated xml Document</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="767" height="440" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 219 220 C 255 220, 255 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 169, 291 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 271, 291 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 373, 291 373" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 67 C 512 67, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 169 C 512 169, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 271 C 512 271, 512 271, 548 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 373 C 512 373, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="34" y="187" width="185" height="66" rx="12" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="126.5" y="225" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">xml Payload</text></g><g><rect x="291" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">query / value /</text><text x="383.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">exist</text></g><g><rect x="291" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="166" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">nodes via CROSS</text><text x="383.5" y="182" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">APPLY</text></g><g><rect x="291" y="238" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="268" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">modify: replace /</text><text x="383.5" y="284" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">insert / delete</text></g><g><rect x="291" y="340" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="378" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">WITH XMLNAMESPACES</text></g><g><rect x="548" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="640.5" y="174" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Typed T-SQL Values</text></g><g><rect x="548" y="238" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="640.5" y="276" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Updated xml Document</text></g></svg></div><details class="diagram-source"><summary>View Mermaid source</summary><pre><code class="language-mermaid">flowchart LR
+  Doc[(xml Payload)] --&gt; Read[query / value / exist]
+  Doc --&gt; Shred[nodes via CROSS APPLY]
+  Doc --&gt; Mutate[modify: replace / insert / delete]
+  Doc --&gt; Ns[WITH XMLNAMESPACES]
+  Read --&gt; Result[Typed T-SQL Values]
+  Shred --&gt; Result
+  Mutate --&gt; Updated[Updated xml Document]
+  Ns --&gt; Result</code></pre></details></figure>
+<ul>
+<li><code>query()</code> returns an XML fragment matching an XQuery expression.</li>
+<li><code>value()</code> extracts a single scalar value cast to a T-SQL type (requires a singleton <code>[1]</code>).</li>
+<li><code>exist()</code> returns <code>1</code>, <code>0</code>, or <code>NULL</code> to test predicates cleanly inside <code>WHERE</code> clauses.</li>
+<li><code>nodes()</code> shreds repeating nodes into a virtual rowset joined via <code>CROSS APPLY</code>.</li>
+<li><code>modify()</code> runs XML Data Modification Language (XML DML) atomically inside <code>SET</code> or <code>UPDATE</code>.</li>
+<li><code>WITH XMLNAMESPACES</code> binds default and prefixed namespaces before evaluating any XPath expression.</li>
+</ul>
+<h2>Use Cases, Tradeoffs, and Failure Modes</h2>
+<ul>
+<li><strong>Silent namespace mismatch</strong>: If a document declares <code>xmlns="http://tempuri.org/"</code> and your query omits <code>WITH XMLNAMESPACES</code>, <code>.nodes('/ArrayOfRegion/Region')</code> returns zero rows without throwing an error. Always inspect root attributes before writing XPath predicates.</li>
+<li><strong>Required session option</strong>: <code>SET QUOTED_IDENTIFIER ON</code> is mandatory for all <code>xml</code> data type methods. Older connections or legacy tools with <code>QUOTED_IDENTIFIER OFF</code> fail at runtime.</li>
+<li><strong>Prefer <code>.exist()</code> over <code>.value()</code> in <code>WHERE</code> predicates</strong>: Using <code>.exist('/note/id[.="1"]') = 1</code> enables XML index usage and avoids unnecessary type conversions across non-matching rows.</li>
+<li><strong>Mutation scope</strong>: Each <code>.modify()</code> call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via <code>FOR XML</code>.</li>
+<li><strong>Azure SQL compatibility</strong>: All five XQuery methods and <code>WITH XMLNAMESPACES</code> behave identically in SQL Server 2022 and Azure SQL Database.</li>
+</ul>
+<h2>Conclusion and References</h2>
+<p>Use <code>nodes()</code> with <code>value()</code> for structured extraction, <code>exist()</code> for filtering, <code>modify()</code> for targeted updates, and <code>WITH XMLNAMESPACES</code> whenever a document declares default or prefixed URIs. Verify every path in Docker so silent empty results never reach production.</p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-type-methods">Microsoft Learn: xml Data Type Methods</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-modification-language-xml-dml">Microsoft Learn: XML Data Modification Language (XML DML)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/add-namespaces-to-queries-with-with-xmlnamespaces">Microsoft Learn: Add Namespaces to Queries with WITH XMLNAMESPACES</a></li>
+</ul>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Data, code, architecture, and reproducible Docker evidence.</p><div><a href="/blog/en/rss.xml">RSS</a><a href="/blog/llms.txt">AI index</a><a href="/blog/sitemap-index.xml">Sitemap</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>

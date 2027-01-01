@@ -1,0 +1,51 @@
+# Service Broker: Monologue, Dialogs, Activation, and XML Messages
+
+> Run an asynchronous SQL Server 2022 Service Broker lab with XML-validated contracts, queues, internal activation, EndDialog cleanup, and real captured output.
+
+- Author: Paulo R. Pereira Jr.
+- Language: en
+- Published: 2026-12-31
+- Updated: 2027-01-01
+- Category: Development
+- Level: advanced
+- Tags: Service Broker, XML, SQL Server, Docker
+
+> Runnable Docker Lab: https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker
+
+## Problem
+
+When a database transaction triggers slow downstream work (audit aggregation, ERP synchronization, or heavy XML transformation), running that work synchronously inside a trigger or stored procedure holds locks longer and slows down every caller. Moving work to an external message broker adds another distributed component and creates dual-write consistency bugs unless you implement an outbox pattern.
+
+SQL Server Service Broker solves transactional asynchronous messaging inside the database engine itself. The hard part is wiring the contract, queue, service, internal activation procedure, and conversation lifecycle (`END CONVERSATION` and `EndDialog` handling) without leaking open endpoints or leaving queues disabled.
+
+## Solution and Architecture
+
+This lab enables Service Broker on `SqlFromHellLab`, validates incoming payloads with `WELL_FORMED_XML`, binds a contract and service to `dbo.SqlFromHellQueue`, and attaches an internal activation procedure (`dbo.ServiceBrokerActivationProc`) that reads messages asynchronously with `WAITFOR (RECEIVE ...)` and closes both sides of every dialog cleanly:
+
+```mermaid
+sequenceDiagram
+  participant Caller as T-SQL Caller
+  participant Queue as dbo.SqlFromHellQueue
+  participant Proc as Activation Proc
+  participant Result as ActivationResult Table
+  Caller->>Queue: BEGIN DIALOG + SEND XML Request
+  Queue->>Proc: Internal activation wakes reader
+  Proc->>Result: INSERT parsed OrderId
+  Proc->>Queue: END CONVERSATION (emits EndDialog)
+  Queue-->>Proc: RECEIVE EndDialog + close endpoint
+```
+
+## Use Cases, Tradeoffs, and Failure Modes
+
+- **Why open one dialog per independent request (or handle `EndDialog`)**: If an activation procedure calls `END CONVERSATION` after processing the first message, sending a second message on that same handle races with conversation closure. Handle `http://schemas.microsoft.com/SQL/ServiceBroker/EndDialog` and `Error` system messages explicitly so `sys.conversation_endpoints` never leaks millions of half-open rows.
+- **Poison message protection**: If an activation procedure rolls back five consecutive times on the same message, SQL Server automatically disables the queue (`STATUS = OFF`). Monitor queue status and log/dead-letter bad payloads inside `TRY...CATCH`.
+- **Single-database vs. cross-instance**: `WITH ENCRYPTION = OFF` is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.
+- **Azure SQL compatibility warning**: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and **Azure SQL Managed Instance**, but is **not** supported in single-database **Azure SQL Database**. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.
+
+## Conclusion and References
+
+Service Broker excels when you need strictly transactional, ordered, asynchronous processing inside SQL Server or Azure SQL Managed Instance without adding an external broker. Treat conversation closure (`EndDialog`), poison-message handling, and `sys.transmission_queue` monitoring as non-optional parts of the design.
+
+- [Microsoft Learn: SQL Server Service Broker](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker)
+- [Microsoft Learn: Service Broker Activation](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/service-broker-activation)
+- [Microsoft Learn: Poison Message Handling](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/poison-message-handling)

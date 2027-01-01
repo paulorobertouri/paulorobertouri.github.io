@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SQL From Hell (Español)</title>
+    <link>https://paulorobertouri.github.io/blog/es/</link>
+    <description>Notas prácticas sobre datos, software, IA, cloud y sistemas en producción, junto con laboratorios Docker independientes y evidencia real de ejecución.</description>
+    <language>es</language>
+    <item>
+      <title>Columnas XML e índices XML primarios y secundarios</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/columnas-xml-e-indices-xml-primarios/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Diseña almacenamiento híbrido relacional y xml en SQL Server 2022, crea índices XML primarios y secundarios y verifica los metadatos en Docker.</description>
+    </item>
+    <item>
+      <title>Consultar y modificar XML con XQuery en SQL Server</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/consultar-xml-con-xquery/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Lee, descompone en filas, modifica y consulta XML con espacios de nombres en SQL Server 2022 usando query(), value(), exist(), nodes(), modify() y WITH XMLNAMESPACES.</description>
+    </item>
+    <item>
+      <title>Generar XML con FOR XML en SQL Server</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/generar-xml-con-for-xml/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Genera XML determinista en SQL Server 2022 con RAW, AUTO, PATH, EXPLICIT, XSINIL y BINARY BASE64, con laboratorio Docker independiente y evidencias reales.</description>
+    </item>
+    <item>
+      <title>Service Broker: monólogo, diálogo, activación y mensajes XML</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/monologo-de-service-broker-en-docker/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/monologo-de-service-broker-en-docker/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Ejecuta un laboratorio asíncrono de Service Broker en SQL Server 2022 con contratos XML, colas, activación interna, cierre EndDialog y evidencias reales.</description>
+    </item>
+    <item>
+      <title>Ejecutar SQL Server con Docker y Docker Compose</title>
+      <link>https://paulorobertouri.github.io/blog/es/articles/sql-server-con-docker-y-docker-compose/</link>
+      <guid>https://paulorobertouri.github.io/blog/es/articles/sql-server-con-docker-y-docker-compose/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Crea un entorno local reproducible de SQL Server 2022 con Docker Compose, scripts multiplataforma, pruebas automatizadas y evidencia real de salida.</description>
+    </item>
+  </channel>
+</rss>

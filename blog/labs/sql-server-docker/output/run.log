@@ -1,0 +1,26 @@
+=== src/01-bootstrap.sql ===
+Changed database context to 'SqlFromHellLab'.
+Bootstrap ready: database SqlFromHellLab is online.
+
+=== src/02-setup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Setup complete: dbo.DockerProbe created with 2 deterministic rows.
+
+=== src/03-demo-environment.sql ===
+Changed database context to 'SqlFromHellLab'.
+ProductVersion Edition CurrentDatabase
+-------------- ------- ---------------
+16.0.4335.5 Developer Edition (64-bit) SqlFromHellLab
+ProbeId ProbeName
+------- ---------
+1 Docker SQL Server container is healthy
+2 Schema and seed data are reproducible
+
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: SQL Server 2022 container connectivity verified.
+PASS: Deterministic schema and 2 probe rows verified.
+
+=== src/09-cleanup.sql ===
+Changed database context to 'SqlFromHellLab'.
+Cleanup complete: dbo.DockerProbe removed.

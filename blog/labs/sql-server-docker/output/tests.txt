@@ -1,0 +1,4 @@
+=== tests/01-verify.sql ===
+Changed database context to 'SqlFromHellLab'.
+PASS: SQL Server 2022 container connectivity verified.
+PASS: Deterministic schema and 2 probe rows verified.
