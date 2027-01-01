@@ -25,29 +25,133 @@
 <li><strong>Valores nulos y binarios</strong>: <code>ELEMENTS ABSENT</code> omite nodos nulos, <code>ELEMENTS XSINIL</code> genera <code>xsi:nil="true"</code>, y <code>BINARY BASE64</code> incrementa el tamaño del payload en un 33% aproximado.</li>
 <li><strong>Azure SQL</strong>: Todos los modos mostrados funcionan de manera equivalente en SQL Server 2022 y Azure SQL Database.</li>
 </ul>
-<h2>Ejemplo Corto Ejecutable</h2>
-<h3>Crear un resultado pequeño</h3>
-<pre><code class="language-sql">DECLARE @Xml XML = (
-  SELECT 1 AS [@Id], N'Bike Rack' AS [Name]
-  FOR XML PATH('Product'), ROOT('Products'), TYPE
-);
+<h2>Reutiliza las Mismas Tablas</h2>
+<p>Estos ejemplos usan el mismo escenario de dos tablas pequeñas:</p>
+<pre><code class="language-sql">SELECT CategoryId, CategoryName
+FROM dbo.ForXmlCategory;
 
-SELECT @Xml;
+SELECT ProductId, CategoryId, ProductName, MiddleName
+FROM dbo.ForXmlProduct;
 </code></pre>
-<p>Resultado esperado:</p>
-<pre><code class="language-text">&lt;Products&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Products&gt;
-PASS: one Product XML row exists.
+<p>Verás categorías como <code>Accessories</code> y <code>Clothing</code>, además de productos como <code>Bike Rack</code> y <code>Bike Stand</code>. Así, solo cambia el modo XML que estamos observando.</p>
+<pre><code class="language-text">Accessories (1) | Clothing (2)
+Bike Rack (1) | Bike Stand (2) | Road Helmet (3)
 </code></pre>
-<h3>Verificar el resultado</h3>
-<pre><code class="language-sql">DECLARE @Xml XML = (
-  SELECT 1 AS [@Id], N'Bike Rack' AS [Name]
-  FOR XML PATH('Product'), ROOT('Products'), TYPE
-);
-
-IF @Xml.exist('/Products/Product') = 1
-  PRINT 'PASS: one Product XML row exists.';
+<h2>FOR XML RAW: Un Elemento por Fila</h2>
+<p><code>RAW</code> es la forma más directa. Cada fila se convierte en un elemento y las columnas son atributos por defecto.</p>
+<pre><code class="language-sql">SELECT ProductId AS id, ProductName, CategoryId
+FROM dbo.ForXmlProduct
+ORDER BY ProductId
+FOR XML RAW('Product'), ROOT('Products'), TYPE;
 </code></pre>
-<p>The complete setup, assertion scripts, and full evidence are in the <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml">runnable lab</a>.</p>
+<p>Cada producto queda en su propio elemento:</p>
+<pre><code class="language-text">&lt;Products&gt;
+  &lt;Product id="1" ProductName="Bike Rack" CategoryId="1"/&gt;
+  &lt;Product id="2" ProductName="Bike Stand" CategoryId="1"/&gt;
+&lt;/Products&gt;
+</code></pre>
+<p>En <code>RAW</code>, usa aliases simples. Con <code>AS @id</code>, SQL Server puede codificar <code>@</code> como <code>_x0040_id</code>.</p>
+<h2>FOR XML AUTO: Deja que el JOIN Defina la Jerarquía</h2>
+<p><code>AUTO</code> usa el orden de las tablas y el JOIN para inferir la estructura.</p>
+<pre><code class="language-sql">SELECT category.CategoryName AS name,
+       product.ProductName AS Product
+FROM dbo.ForXmlCategory AS category
+INNER JOIN dbo.ForXmlProduct AS product
+  ON product.CategoryId = category.CategoryId
+ORDER BY category.CategoryId, product.ProductId
+FOR XML AUTO, ROOT('Catalog'), TYPE;
+</code></pre>
+<p>Los productos aparecen organizados por categoría:</p>
+<pre><code class="language-text">&lt;Catalog&gt;
+  &lt;category name="Accessories"&gt;
+    &lt;product Product="Bike Rack"/&gt;
+    &lt;product Product="Bike Stand"/&gt;
+  &lt;/category&gt;
+  &lt;category name="Clothing"&gt;
+    &lt;product Product="Road Helmet"/&gt;
+  &lt;/category&gt;
+&lt;/Catalog&gt;
+</code></pre>
+<p>Es compacto, pero no conviene basar contratos externos rígidos en inferencia implícita.</p>
+<h2>FOR XML PATH: Controla Cada Atributo y Elemento</h2>
+<p><code>PATH</code> suele ser la opción predeterminada. <code>@id</code> crea un atributo y <code>Name/text()</code> crea un elemento hijo.</p>
+<pre><code class="language-sql">SELECT product.ProductId AS '@id',
+       product.ProductName AS 'Name/text()',
+       category.CategoryName AS 'Category/text()'
+FROM dbo.ForXmlProduct AS product
+INNER JOIN dbo.ForXmlCategory AS category
+  ON category.CategoryId = product.CategoryId
+WHERE product.ProductId &lt;= 2
+FOR XML PATH('Product'), ROOT('Products'), TYPE;
+</code></pre>
+<pre><code class="language-text">&lt;Products&gt;
+  &lt;Product id="1"&gt;
+    &lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;
+  &lt;/Product&gt;
+  &lt;Product id="2"&gt;
+    &lt;Name&gt;Bike Stand&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;
+  &lt;/Product&gt;
+&lt;/Products&gt;
+</code></pre>
+<h2>FOR XML EXPLICIT: Solo para Contratos Legados</h2>
+<p><code>EXPLICIT</code> usa <code>Tag</code> y <code>Parent</code> para describir jerarquías poco habituales.</p>
+<pre><code class="language-sql">SELECT
+  1 AS Tag, NULL AS Parent,
+  category.CategoryId AS [Category!1!Id],
+  category.CategoryName AS [Category!1!Name],
+  NULL AS [Product!2!Id], NULL AS [Product!2!Name]
+FROM dbo.ForXmlCategory AS category
+UNION ALL
+SELECT
+  2, 1, category.CategoryId, NULL,
+  product.ProductId, product.ProductName
+FROM dbo.ForXmlCategory AS category
+JOIN dbo.ForXmlProduct AS product
+  ON product.CategoryId = category.CategoryId
+FOR XML EXPLICIT, ROOT('Catalog'), TYPE;
+</code></pre>
+<pre><code class="language-text">&lt;Catalog&gt;
+  &lt;Category Id="1" Name="Accessories"&gt;
+    &lt;Product Id="1" Name="Bike Rack"/&gt;
+  &lt;/Category&gt;
+&lt;/Catalog&gt;
+</code></pre>
+<p>Prefiere <code>PATH</code> salvo que tengas que mantener un contrato existente con <code>EXPLICIT</code>.</p>
+<h2>ELEMENTS ABSENT: Elimina las Columnas Nulas</h2>
+<p>Con <code>ELEMENTS ABSENT</code>, una columna <code>NULL</code> no genera un elemento.</p>
+<pre><code class="language-sql">SELECT ProductName, MiddleName
+FROM dbo.ForXmlProduct
+WHERE ProductId = 1
+FOR XML RAW('Product'), ELEMENTS ABSENT, TYPE;
+</code></pre>
+<pre><code class="language-text">&lt;Product&gt;
+  &lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;
+&lt;/Product&gt;
+</code></pre>
+<h2>ELEMENTS XSINIL: Conserva el Valor Nulo</h2>
+<p>Con <code>XSINIL</code>, el valor nulo queda representado por un elemento vacío y <code>xsi:nil="true"</code>.</p>
+<pre><code class="language-sql">SELECT ProductName, MiddleName
+FROM dbo.ForXmlProduct
+WHERE ProductId = 1
+FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE;
+</code></pre>
+<pre><code class="language-text">&lt;Product xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+  &lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;
+  &lt;MiddleName xsi:nil="true"/&gt;
+&lt;/Product&gt;
+</code></pre>
+<p>Usa <code>XSINIL</code> cuando el consumidor necesita distinguir dato ausente de nulo explícito.</p>
+<h2>BINARY BASE64: Codifica un Valor Binario</h2>
+<p>Usa <code>BINARY BASE64</code> solo cuando el contrato espere contenido binario dentro del XML.</p>
+<pre><code class="language-sql">SELECT ProductId, Thumbnail
+FROM dbo.ForXmlProduct
+WHERE ProductId = 1
+FOR XML RAW('Product'), BINARY BASE64, TYPE;
+</code></pre>
+<pre><code class="language-text">&lt;Product ProductId="1" Thumbnail="R0lGODlh"/&gt;
+</code></pre>
+<p>Para archivos grandes, el almacenamiento de objetos y una URL firmada suelen ser mejores.</p>
+<p>La configuración completa, los formatos, las pruebas y las evidencias están en el <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml">laboratorio de FOR XML</a>.</p>
 <h2>Conclusión y Referencias</h2>
 <p>Elige <code>FOR XML PATH</code> con <code>TYPE</code> como opción predeterminada para contratos XML mantenibles en SQL Server y valida cada esquema con aserciones XPath ejecutables en Docker.</p>
 <ul>
