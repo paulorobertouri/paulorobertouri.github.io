@@ -13,10 +13,22 @@ const requiredFiles = [
   'assets/profile.js',
   'curriculum-tools/index.html',
   'ai-image-detector/index.html',
+  'blog/en/index.html',
   'blog/pt-br/index.html',
+  'blog/es/index.html',
+  'blog/fr/index.html',
   'blog/sitemap-index.xml',
   'blog/sitemap-0.xml',
+  'blog/labs/README.md',
+  'blog/labs/for-xml/Dockerfile',
+  'blog/labs/for-xml/docker-compose.yml',
+  'blog/labs/for-xml/run.mjs',
+  'blog/labs/for-xml/run.sh',
+  'blog/labs/for-xml/run.ps1',
+  'blog/labs/for-xml/output/summary.json',
 ];
+
+const forbiddenPaths = ['blog/kb', 'blog/archive-media'];
 
 const main = async () => {
   const failures = [];
@@ -26,6 +38,15 @@ const main = async () => {
       await access(resolve(siteRoot, relPath));
     } catch {
       failures.push(`Missing required file: ${relPath}`);
+    }
+  }
+
+  for (const relPath of forbiddenPaths) {
+    try {
+      await access(resolve(siteRoot, relPath));
+      failures.push(`Forbidden private KB path published: ${relPath}`);
+    } catch {
+      // Expected not to exist
     }
   }
 

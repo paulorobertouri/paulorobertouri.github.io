@@ -29,6 +29,6 @@ make check   # Validate site files, local asset links, sitemap, and published ap
 - `assets/`: Images, icons, and `profile.js`
 - `curriculum-tools/`: Published Curriculum Tools SPA bundle
 - `ai-image-detector/`: Published AI Image Detector SPA bundle
-- `blog/`: Published five-language engineering publication and complete historical WordPress content
+- `blog/`: Published four-language engineering publication (`en`, `pt-br`, `es`, `fr`) plus standalone reproducible Docker labs under `blog/labs/`
 - `scripts/validate-site.mjs`: Local and CI static site validation script
 - `AGENTS.md`: Site-specific workflow and publication rules

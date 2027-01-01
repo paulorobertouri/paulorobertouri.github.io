@@ -170,6 +170,157 @@
         outline-offset: 3px;
       }
 
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+
+      body.theme-light {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      body.theme-light .aurora-surface::before {
+        opacity: 0.18;
+      }
+
+      body.theme-light .aurora-surface,
+      body.theme-light .repo-section,
+      body.theme-light #latest-from-blog {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: rgba(148, 163, 184, 0.55);
+      }
+
+      body.theme-light .bg-slate-950,
+      body.theme-light .bg-slate-950\/80,
+      body.theme-light .bg-slate-950\/90,
+      body.theme-light .bg-slate-950\/60 {
+        background-color: rgba(255, 255, 255, 0.96);
+      }
+
+      body.theme-light header .text-white,
+      body.theme-light header .text-slate-100,
+      body.theme-light header .text-slate-200,
+      body.theme-light header .text-slate-300 {
+        color: #1e293b;
+      }
+
+      body.theme-light header nav,
+      body.theme-light #portfolio-language-menu > div {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: rgba(100, 116, 139, 0.45);
+      }
+
+      body.theme-light header nav a,
+      body.theme-light .portfolio-language-option {
+        color: #0f172a;
+      }
+
+      body.theme-light header nav a:hover,
+      body.theme-light .portfolio-language-option:hover {
+        background: #e2e8f0;
+      }
+
+      body.theme-light .aurora-surface h1,
+      body.theme-light .aurora-surface h2,
+      body.theme-light .aurora-surface h3,
+      body.theme-light .aurora-surface h4,
+      body.theme-light .aurora-surface h5,
+      body.theme-light .aurora-surface p:not([class*="text-"]),
+      body.theme-light .aurora-surface .text-white,
+      body.theme-light .aurora-surface .text-slate-100,
+      body.theme-light .aurora-surface .text-slate-200,
+      body.theme-light .aurora-surface .text-slate-300 {
+        color: #1e293b;
+      }
+
+      body.theme-light .aurora-surface .text-slate-400,
+      body.theme-light .aurora-surface .text-slate-500 {
+        color: #475569;
+      }
+
+      body.theme-light header .action-button,
+      body.theme-light header summary,
+      body.theme-light header button {
+        color: #1e293b;
+        background-color: rgba(255, 255, 255, 0.92);
+        border-color: rgba(100, 116, 139, 0.55);
+      }
+
+      body.theme-light .action-button {
+        color: #ffffff;
+        background: #1d4ed8;
+        border-color: #1e40af;
+      }
+
+      body.theme-light .action-button:hover {
+        color: #ffffff;
+        background: #1e40af;
+        border-color: #1e3a8a;
+      }
+
+      body.theme-light .bg-white\/5 {
+        background-color: rgba(241, 245, 249, 0.92);
+      }
+
+      body.theme-light .bg-white\/8 {
+        background-color: rgba(241, 245, 249, 0.96);
+      }
+
+      body.theme-light .aurora-surface .text-blue-50,
+      body.theme-light .aurora-surface .text-blue-100,
+      body.theme-light .aurora-surface .text-blue-200,
+      body.theme-light .aurora-surface .text-cyan-50,
+      body.theme-light .aurora-surface .text-cyan-100,
+      body.theme-light .aurora-surface .text-red-100,
+      body.theme-light .aurora-surface .text-red-200,
+      body.theme-light .aurora-surface .text-teal-100,
+      body.theme-light .aurora-surface .text-fuchsia-100,
+      body.theme-light .aurora-surface .text-purple-100,
+      body.theme-light .aurora-surface .text-pink-100,
+      body.theme-light .aurora-surface .text-indigo-100 {
+        color: #334155;
+      }
+
+      body.theme-light .aurora-surface .text-blue-100\/90,
+      body.theme-light .aurora-surface .text-cyan-100\/90 {
+        color: #334155;
+      }
+
+      body.theme-light .aurora-surface .text-blue-200\/80,
+      body.theme-light .aurora-surface .text-blue-200\/90 {
+        color: #1e3a8a;
+      }
+
+      body.theme-light .repo-grid article {
+        background-color: #ffffff;
+        border-color: rgba(100, 116, 139, 0.38);
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      }
+
+      body.theme-light .repo-grid article .text-white,
+      body.theme-light .repo-grid article .text-slate-200,
+      body.theme-light .repo-grid article .text-slate-300,
+      body.theme-light .repo-grid article .text-slate-400,
+      body.theme-light .repo-grid article .text-blue-50,
+      body.theme-light .repo-grid article .text-blue-100,
+      body.theme-light .repo-grid article .text-cyan-50,
+      body.theme-light .repo-grid article .text-cyan-100,
+      body.theme-light .repo-grid article .text-red-100,
+      body.theme-light .repo-grid article .text-teal-100 {
+        color: #1e293b;
+      }
+
+      body.theme-light .border-white\/10,
+      body.theme-light .border-white\/15,
+      body.theme-light .border-white\/20 {
+        border-color: rgba(148, 163, 184, 0.45);
+      }
+
       .aurora-surface {
         position: relative;
       }
@@ -232,6 +383,56 @@
         class="pointer-events-none absolute right-[14%] top-[70%] h-64 w-64 rounded-full bg-pink-400/10 blur-3xl"
       ></div>
 
+      <header class="sticky top-0 z-40 mx-auto max-w-7xl px-3 py-3 sm:px-6 lg:px-8">
+        <div class="flex min-h-14 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 shadow-xl shadow-slate-950/25 backdrop-blur-xl">
+          <a href="/" class="shrink-0 font-display text-sm font-bold text-white">Paulo R. Pereira Jr.</a>
+          <details id="portfolio-project-nav" class="relative ml-auto md:mr-2 md:ml-auto" aria-label="Project navigation">
+            <summary
+              id="portfolio-project-toggle"
+              class="inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 text-slate-100 lg:w-auto lg:px-3"
+              aria-label="Open project navigation"
+            >
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25"><rect x="1.5" y="1.5" width="5" height="5" rx="1" /><rect x="9.5" y="1.5" width="5" height="5" rx="1" /><rect x="1.5" y="9.5" width="5" height="5" rx="1" /><rect x="9.5" y="9.5" width="5" height="5" rx="1" /></svg>
+              <span class="hidden text-xs lg:inline">Projects</span>
+            </summary>
+            <nav class="absolute right-3 mt-2 w-48 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-2xl shadow-slate-950/50">
+              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/" aria-current="page">Profile</a>
+              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/curriculum-tools/">CV Tools</a>
+              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/ai-image-detector/">Image AI</a>
+              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/blog/en/">Blog</a>
+            </nav>
+          </details>
+          <div class="ml-auto flex shrink-0 items-center gap-2 md:ml-2">
+            <button
+              id="portfolio-theme-toggle"
+              type="button"
+              class="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 text-slate-100 lg:w-auto lg:px-3"
+              aria-label="Switch to light mode"
+              title="Switch theme"
+            >
+              <i id="portfolio-theme-icon" class="fas fa-sun"></i>
+              <span id="portfolio-theme-label" class="hidden text-xs font-semibold lg:inline">Light</span>
+            </button>
+            <details id="portfolio-language-menu" class="relative">
+              <summary
+                id="portfolio-language-toggle"
+                class="flex h-10 cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-blue-300/70 bg-slate-950/95 px-0 text-slate-100 lg:w-[118px] lg:px-3"
+                aria-label="Language"
+              >
+                <i class="fas fa-globe text-sm"></i>
+                <span id="portfolio-language-label" class="hidden max-w-[74px] truncate text-xs font-semibold lg:inline">English (US)</span>
+              </summary>
+              <div class="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-xl">
+                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="pt-BR">Português (Brasil)</button>
+                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="en-US">English (US)</button>
+                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="es-MX">Español (México)</button>
+                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="fr-CA">Français (Canada)</button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+
       <main
         id="main-content"
         class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
@@ -244,13 +445,7 @@
             <div
               class="flex flex-wrap items-center justify-between gap-3 text-xs uppercase tracking-[0.28em] text-slate-300"
             >
-              <span
-                class="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-blue-100"
-              >
-                <span class="h-2 w-2 rounded-full bg-blue-300"></span>
-                GitHub profile
-              </span>
-              <span>Senior Full Stack Developer</span>
+              <span data-i18n="profile.seniorRole">Senior Full Stack Developer</span>
             </div>
           </div>
 
@@ -260,40 +455,32 @@
             <div class="space-y-8">
               <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
                 <div class="space-y-4">
-                  <div class="space-y-3">
-                    <p
-                      class="font-display text-sm uppercase tracking-[0.32em] text-blue-200/90"
-                    >
-                      Paulo R. Pereira Jr.
-                    </p>
-                    <h1
-                      class="max-w-2xl font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl"
-                    >
-                      Building AI software, data platforms, and resilient
-                      systems with 25+ years of experience.
-                    </h1>
-                  </div>
+                  <p
+                    class="font-display text-sm uppercase tracking-[0.32em] text-blue-200/90"
+                  >
+                    Paulo R. Pereira Jr.
+                  </p>
 
                   <div class="flex flex-wrap gap-2 text-sm text-slate-200/90">
                     <span
                       class="rounded-full border border-blue-300/40 bg-blue-400/15 px-3 py-1 text-blue-100"
-                      >AI Software Engineer</span
+                      ><span data-i18n="profile.role.ai">AI Software Engineer</span></span
                     >
                     <span
                       class="rounded-full border border-fuchsia-300/40 bg-fuchsia-400/15 px-3 py-1 text-fuchsia-100"
-                      >Full Stack Developer</span
+                      ><span data-i18n="profile.role.fullstack">Full Stack Developer</span></span
                     >
                     <span
                       class="rounded-full border border-purple-300/40 bg-purple-400/15 px-3 py-1 text-purple-100"
-                      >Solutions Architect</span
+                      ><span data-i18n="profile.role.architect">Solutions Architect</span></span
                     >
                     <span
                       class="rounded-full border border-pink-300/40 bg-pink-400/15 px-3 py-1 text-pink-100"
-                      >SQL Server Specialist</span
+                      ><span data-i18n="profile.role.sql">SQL Server Specialist</span></span
                     >
                     <span
                       class="rounded-full border border-indigo-300/40 bg-indigo-400/15 px-3 py-1 text-indigo-100"
-                      >Psychologist &amp; Researcher</span
+                      ><span data-i18n="profile.role.psychologist">Psychologist &amp; Researcher</span></span
                     >
                   </div>
                 </div>
@@ -312,46 +499,12 @@
                   />
                 </span>
 
-                Senior Full Stack Developer and AI Software Engineer with more
-                than 25 years of experience in IT since 1998. I design and
-                modernize distributed systems, integrate LLMs and MCP workflows,
-                and build data platforms across .NET, Python, Rust, React, SQL
-                Server, Docker, and the cloud.
+                <span data-i18n="profile.summary">Senior Solutions Architect and AI Software Engineer with more than 25 years of experience since 1998. I architect distributed systems, modernize legacy platforms, integrate LLM and MCP workflows, and build data products across .NET, Python, Rust, React, SQL Server, Docker, and the cloud.</span>
               </p>
 
               <p class="max-w-3xl text-base leading-8 text-slate-400">
-                I also advocate for digital accessibility and inclusive design
-                as an LGBTQIA+ professional with mobility limitations, keeping
-                the user experience practical, respectful, and usable for more
-                people.
+                <span data-i18n="profile.accessibility">As an LGBTQIA+ professional with mobility limitations, I advocate for digital accessibility and inclusive design, keeping technical solutions practical, respectful, and usable by more people.</span>
               </p>
-
-              <div class="grid gap-4 sm:grid-cols-3">
-                <div
-                  class="rounded-2xl border border-blue-300/30 bg-gradient-to-br from-blue-400/18 to-slate-900/70 p-4"
-                >
-                  <div class="text-3xl font-semibold text-white">25+</div>
-                  <div class="mt-1 text-sm text-slate-400">
-                    years in IT and product delivery
-                  </div>
-                </div>
-                <div
-                  class="rounded-2xl border border-fuchsia-300/30 bg-gradient-to-br from-fuchsia-400/18 to-slate-900/70 p-4"
-                >
-                  <div class="text-3xl font-semibold text-white">650+</div>
-                  <div class="mt-1 text-sm text-slate-400">
-                    companies supported across Latin America
-                  </div>
-                </div>
-                <div
-                  class="rounded-2xl border border-purple-300/30 bg-gradient-to-br from-purple-400/18 to-slate-900/70 p-4"
-                >
-                  <div class="text-3xl font-semibold text-white">AI + Data</div>
-                  <div class="mt-1 text-sm text-slate-400">
-                    architecture, automation, and delivery
-                  </div>
-                </div>
-              </div>
 
               <div class="flex flex-wrap gap-3">
                 <a
@@ -395,7 +548,7 @@
                   class="rounded-2xl border border-blue-400/20 bg-blue-400/10 px-3 py-2 text-right text-xs text-blue-100"
                 >
                   <div class="font-semibold">Since 1998</div>
-                  <div>IT leadership</div>
+                  <div>Architecture and AI</div>
                 </div>
               </div>
 
@@ -414,68 +567,21 @@
                 </div>
               </div>
 
-              <div
-                class="rounded-2xl border border-white/10 bg-gradient-to-br from-blue-400/10 to-fuchsia-400/10 p-4"
-              >
-                <p class="text-sm font-semibold text-white">
-                  Live browser tools
-                </p>
-                <div class="mt-3 space-y-3">
-                  <div class="rounded-xl border border-white/10 bg-white/5 p-3">
-                    <p class="text-sm font-semibold text-blue-100">
-                      Curriculum Tools
-                    </p>
-                    <p class="mt-1 text-sm leading-6 text-slate-300">
-                      Browser-first hiring assistant: compare CVs against job
-                      descriptions with structured AI scoring. No backend
-                      required.
-                    </p>
-                    <a href="/curriculum-tools/" title="Open Curriculum Tools">
-                      <img
-                        src="assets/img/curriculum-tools-hr.png"
-                        alt="Curriculum Tools HR CV Ranking and Matrix dashboard"
-                        class="mt-3 w-full rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
-                      />
-                    </a>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                      <a class="action-button" href="/curriculum-tools/"
-                        >Open the tool</a
-                      >
-                      <a
-                        class="action-button"
-                        href="https://github.com/paulorobertouri/curriculum-tools"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Repository</a
-                      >
-                    </div>
-                  </div>
-                  <div class="rounded-xl border border-white/10 bg-white/5 p-3">
-                    <p class="text-sm font-semibold text-cyan-100">
-                      AI Image Detector
-                    </p>
-                    <p class="mt-1 text-sm leading-6 text-slate-300">
-                      Browser-first image forensics: Gradient Field PCA, 2D FFT,
-                      ELA, edit localization, photo vs drawing check, EXIF/C2PA
-                      metadata, and optional AI Vision.
-                    </p>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                      <a class="action-button" href="/ai-image-detector/"
-                        >Open the tool</a
-                      >
-                      <a
-                        class="action-button"
-                        href="https://github.com/paulorobertouri/ai-image-detector"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Repository</a
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
             </aside>
           </div>
+
+          <section id="latest-from-blog" class="border-t border-white/10 px-5 py-8 sm:px-8 lg:px-10" aria-labelledby="latest-blog-title">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.24em] text-red-200">SQL From Hell</p>
+                <h2 id="latest-blog-title" class="mt-1 font-display text-2xl font-bold text-white">Latest from the blog</h2>
+              </div>
+              <a class="action-button" href="/blog/en/articles/">Browse articles</a>
+            </div>
+            <div id="latest-blog-posts" class="mt-5 grid gap-3 md:grid-cols-3" aria-live="polite">
+              <p class="text-sm text-slate-400">Loading recent articles...</p>
+            </div>
+          </section>
 
           <section
             class="repo-section border-t border-white/10 px-5 py-8 sm:px-8 lg:px-10"
@@ -508,12 +614,12 @@
             </p>
 
             <div
-              class="repo-grid mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              class="repo-grid mt-8 grid grid-cols-1 gap-4 md:grid-cols-2"
             >
               <article
                 data-featured="true"
-                data-launch-label="Launch Curriculum Tools"
-                class="group relative overflow-hidden rounded-3xl border border-fuchsia-300/35 bg-gradient-to-br from-blue-500/18 via-fuchsia-500/12 to-purple-500/18 p-5 shadow-lg shadow-fuchsia-900/20 transition hover:-translate-y-1 hover:border-fuchsia-200/50 hover:shadow-xl hover:shadow-fuchsia-900/35 sm:col-span-2 xl:col-span-2"
+                data-launch-label="Open Curriculum Tools"
+                class="group relative overflow-hidden rounded-3xl border border-fuchsia-300/35 bg-gradient-to-br from-blue-500/18 via-fuchsia-500/12 to-purple-500/18 p-5 shadow-lg shadow-fuchsia-900/20 transition hover:-translate-y-1 hover:border-fuchsia-200/50 hover:shadow-xl hover:shadow-fuchsia-900/35 md:col-span-2"
               >
                 <div
                   class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-fuchsia-400/15 blur-2xl"
@@ -647,15 +753,15 @@
                     href="https://github.com/paulorobertouri/curriculum-tools"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >Open repository</a
+                    ><i class="fab fa-github"></i> GitHub</a
                   >
                 </div>
               </article>
 
               <article
                 data-featured="true"
-                data-launch-label="Launch AI Image Detector"
-                class="group relative overflow-hidden rounded-3xl border border-cyan-300/35 bg-gradient-to-br from-cyan-500/18 via-blue-500/12 to-indigo-500/18 p-5 shadow-lg shadow-cyan-900/20 transition hover:-translate-y-1 hover:border-cyan-200/50 hover:shadow-xl hover:shadow-cyan-900/35 sm:col-span-2 xl:col-span-2"
+                data-launch-label="Open AI Image Detector"
+                class="group relative overflow-hidden rounded-3xl border border-cyan-300/35 bg-gradient-to-br from-cyan-500/18 via-blue-500/12 to-indigo-500/18 p-5 shadow-lg shadow-cyan-900/20 transition hover:-translate-y-1 hover:border-cyan-200/50 hover:shadow-xl hover:shadow-cyan-900/35 md:col-span-2"
               >
                 <div
                   class="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-cyan-400/15 blur-2xl"
@@ -760,7 +866,7 @@
                     href="https://github.com/paulorobertouri/ai-image-detector"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >Open repository</a
+                    ><i class="fab fa-github"></i> GitHub</a
                   >
                 </div>
               </article>
@@ -805,6 +911,18 @@
                   software, AI, cloud, security, and production decisions, with
                   340 preserved historical articles from 2009-2018.
                 </p>
+                <figure class="mt-4 flex flex-col gap-1">
+                  <a href="/blog/en/" title="Open SQL From Hell">
+                    <img
+                      src="assets/img/sqlfromhell.svg"
+                      alt="SQL From Hell multilingual engineering publication"
+                      class="rounded-xl border border-white/10 object-cover shadow-lg shadow-red-900/20 transition hover:brightness-110"
+                    />
+                  </a>
+                  <figcaption class="text-center text-xs text-slate-400">
+                    Engineering publication
+                  </figcaption>
+                </figure>
                 <div class="mt-5 border-l-2 border-red-300/40 pl-4">
                   <p
                     class="text-xs font-bold uppercase tracking-[0.16em] text-red-100"
@@ -827,6 +945,128 @@
                 </div>
                 <div class="mt-5 text-sm font-semibold">
                   <a class="action-button" href="/blog/">Open publication</a>
+                </div>
+              </article>
+
+              <article
+                class="group rounded-3xl border border-blue-300/25 bg-gradient-to-br from-blue-500/12 via-cyan-500/5 to-indigo-500/10 p-5 transition hover:-translate-y-1 hover:border-blue-200/45 hover:bg-white/8"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/20 bg-blue-400/15 text-blue-100"
+                  >
+                    <i class="fas fa-scale-balanced"></i>
+                  </div>
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200"
+                    >Free to use</span
+                  >
+                </div>
+                <h4 class="mt-5 text-xl font-semibold text-white">
+                  JusFind
+                </h4>
+                <div
+                  class="mt-3 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em]"
+                >
+                  <span
+                    class="rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-blue-100"
+                    >Legal search</span
+                  >
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200"
+                    >Brazil</span
+                  >
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200"
+                    >Public service</span
+                  >
+                </div>
+                <p class="mt-3 text-sm leading-7 text-slate-300">
+                  A free Brazilian legal search project that helps people find
+                  decisions and jurisprudence across Brazilian courts through
+                  one simple, unified search experience.
+                </p>
+                <figure class="mt-4 flex flex-col gap-1">
+                  <a href="https://www.jusfind.com/" title="Open JusFind" target="_blank" rel="noopener noreferrer">
+                    <img
+                      src="assets/img/jusfind-home.png"
+                      alt="JusFind Brazilian legal search landing page"
+                      class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
+                    />
+                  </a>
+                  <figcaption class="text-center text-xs text-slate-400">
+                    Unified court search
+                  </figcaption>
+                </figure>
+                <div class="mt-5 text-sm font-semibold">
+                  <a
+                    class="action-button"
+                    href="https://www.jusfind.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open JusFind</a
+                  >
+                </div>
+              </article>
+
+              <article
+                class="group rounded-3xl border border-teal-300/25 bg-gradient-to-br from-teal-500/12 via-cyan-500/5 to-emerald-500/10 p-5 transition hover:-translate-y-1 hover:border-teal-200/45 hover:bg-white/8"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-200/20 bg-teal-400/15 text-teal-100"
+                  >
+                    <i class="fas fa-user-doctor"></i>
+                  </div>
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200"
+                    >Free to use</span
+                  >
+                </div>
+                <h4 class="mt-5 text-xl font-semibold text-white">
+                  Psijuntos
+                </h4>
+                <div
+                  class="mt-3 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em]"
+                >
+                  <span
+                    class="rounded-full border border-teal-400/20 bg-teal-400/10 px-3 py-1 text-teal-100"
+                    >Psychology</span
+                  >
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200"
+                    >Brazil</span
+                  >
+                  <span
+                    class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200"
+                    >Public directory</span
+                  >
+                </div>
+                <p class="mt-3 text-sm leading-7 text-slate-300">
+                  A free public directory that helps people find psychologists
+                  and helps psychologists create an online profile at no cost,
+                  making independent professionals easier to discover.
+                </p>
+                <figure class="mt-4 flex flex-col gap-1">
+                  <a href="https://psijuntos.com/" title="Open Psijuntos" target="_blank" rel="noopener noreferrer">
+                    <img
+                      src="assets/img/psijuntos-directory.png"
+                      alt="Psijuntos psychologist directory landing page"
+                      class="rounded-xl border border-white/10 object-cover shadow-lg shadow-teal-900/20 transition hover:brightness-110"
+                    />
+                  </a>
+                  <figcaption class="text-center text-xs text-slate-400">
+                    Psychologist directory
+                  </figcaption>
+                </figure>
+                <div class="mt-5 text-sm font-semibold">
+                  <a
+                    class="action-button"
+                    href="https://psijuntos.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open Psijuntos</a
+                  >
                 </div>
               </article>
 
@@ -870,6 +1110,23 @@
                   Brazilian region across the groups Anima, Cogna, Cruzeiro do
                   Sul, Ser Educacional, Vitru, and Yduqs.
                 </p>
+                <figure class="mt-4 flex flex-col gap-1">
+                  <a
+                    href="https://github.com/paulorobertouri/rosilda-mapas-de-calor"
+                    title="Open Rosilda heat maps repository"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src="assets/img/rosilda-mapas-de-calor.png"
+                      alt="Brazil heat map created for Rosilda"
+                      class="rounded-xl border border-white/10 object-cover shadow-lg shadow-blue-900/20 transition hover:brightness-110"
+                    />
+                  </a>
+                  <figcaption class="text-center text-xs text-slate-400">
+                    Brazil heat map
+                  </figcaption>
+                </figure>
                 <p class="mt-3 text-sm leading-7 text-slate-400">
                   <strong>Português:</strong> Este projeto tem como objetivo a
                   criação de mapas de calor para o Brasil, utilizando a
@@ -885,7 +1142,7 @@
                     href="https://github.com/paulorobertouri/rosilda-mapas-de-calor"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >Open repository</a
+                    ><i class="fab fa-github"></i> GitHub</a
                   >
                   <a
                     class="text-fuchsia-300 transition hover:text-white"
@@ -906,5 +1163,6 @@
       </main>
     </div>
     <script src="assets/profile.js"></script>
+    <script src="assets/cross-site-nav.js"></script>
   </body>
 </html>

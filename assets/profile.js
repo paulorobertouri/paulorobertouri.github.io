@@ -1,6 +1,127 @@
 // profile.js - repository controls, color tones, and filtering UX
 
 document.addEventListener("DOMContentLoaded", function () {
+  const localeStorageKey = "portfolio.locale.v1";
+  const localeLabels = {
+    "pt-BR": "pt-BR",
+    "en-US": "en-US",
+    "es-MX": "es-MX",
+    "fr-CA": "fr-CA",
+  };
+  const translations = {
+    "pt-BR": {
+      "language.label": "Idioma",
+      "profile.seniorRole": "Desenvolvedor Full Stack Sênior",
+      "profile.summary": "Arquiteto de soluções e engenheiro de software de IA com mais de 25 anos de experiência desde 1998. Arquiteturo sistemas distribuídos, modernizo plataformas legadas, integro fluxos LLM e MCP e construo produtos de dados com .NET, Python, Rust, React, SQL Server, Docker e nuvem.",
+      "profile.accessibility": "Como profissional LGBTQIA+ com limitações de mobilidade, defendo acessibilidade digital e design inclusivo, mantendo soluções práticas, respeitosas e utilizáveis por mais pessoas.",
+      "profile.role.ai": "Engenheiro de Software de IA",
+      "profile.role.fullstack": "Desenvolvedor Full Stack",
+      "profile.role.architect": "Arquiteto de Soluções",
+      "profile.role.sql": "Especialista em SQL Server",
+      "profile.role.psychologist": "Psicólogo e Pesquisador",
+    },
+    "en-US": {},
+    "es-MX": {
+      "language.label": "Idioma",
+      "profile.seniorRole": "Desarrollador Full Stack Senior",
+      "profile.summary": "Arquitecto de soluciones e ingeniero de software de IA con más de 25 años de experiencia desde 1998. Diseño sistemas distribuidos, modernizo plataformas heredadas, integro flujos LLM y MCP y desarrollo productos de datos con .NET, Python, Rust, React, SQL Server, Docker y nube.",
+      "profile.accessibility": "Como profesional LGBTQIA+ con limitaciones de movilidad, promuevo la accesibilidad digital y el diseño inclusivo para que las soluciones sean prácticas, respetuosas y utilizables por más personas.",
+      "profile.role.ai": "Ingeniero de software de IA",
+      "profile.role.fullstack": "Desarrollador Full Stack",
+      "profile.role.architect": "Arquitecto de soluciones",
+      "profile.role.sql": "Especialista en SQL Server",
+      "profile.role.psychologist": "Psicólogo e investigador",
+    },
+    "fr-CA": {
+      "language.label": "Langue",
+      "profile.seniorRole": "Développeur Full Stack sénior",
+      "profile.summary": "Architecte de solutions et ingénieur logiciel spécialisé en IA avec plus de 25 ans d’expérience depuis 1998. Je conçois des systèmes distribués, modernise les plateformes existantes, intègre les flux LLM et MCP et développe des produits de données avec .NET, Python, Rust, React, SQL Server, Docker et le nuage.",
+      "profile.accessibility": "En tant que professionnel LGBTQIA+ ayant des limitations de mobilité, je défends l'accessibilité numérique et la conception inclusive afin que les solutions soient pratiques, respectueuses et utilisables par davantage de personnes.",
+      "profile.role.ai": "Ingénieur logiciel IA",
+      "profile.role.fullstack": "Développeur Full Stack",
+      "profile.role.architect": "Architecte de solutions",
+      "profile.role.sql": "Spécialiste SQL Server",
+      "profile.role.psychologist": "Psychologue et chercheur",
+    },
+  };
+
+  function readLocale() {
+    const saved = localStorage.getItem(localeStorageKey);
+    if (saved && localeLabels[saved]) return saved;
+    const browserLocale = navigator.language?.toLowerCase() || "en-us";
+    if (browserLocale.startsWith("pt")) return "pt-BR";
+    if (browserLocale.startsWith("es")) return "es-MX";
+    if (browserLocale.startsWith("fr")) return "fr-CA";
+    return "en-US";
+  }
+
+  function applyLocale(locale) {
+    document.documentElement.lang = locale;
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const translated = translations[locale]?.[element.dataset.i18n];
+      if (translated) element.textContent = translated;
+    });
+    const languageLabel = document.querySelector("#portfolio-language-label");
+    const localeLabels = {
+      "pt-BR": "Português",
+      "en-US": "English",
+      "es-MX": "Español",
+      "fr-CA": "Français",
+    };
+    if (languageLabel) languageLabel.textContent = localeLabels[locale];
+    document.querySelectorAll(".portfolio-language-option").forEach((option) => {
+      option.classList.toggle("bg-white/10", option.dataset.locale === locale);
+      option.setAttribute("aria-current", option.dataset.locale === locale ? "true" : "false");
+    });
+  }
+
+  let currentLocale = readLocale();
+  applyLocale(currentLocale);
+
+  const themeStorageKey = "portfolio.theme.v1";
+  const themeToggle = document.querySelector("#portfolio-theme-toggle");
+  const themeIcon = document.querySelector("#portfolio-theme-icon");
+  const themeLabel = document.querySelector("#portfolio-theme-label");
+
+  function applyTheme(theme) {
+    document.body.classList.toggle("theme-light", theme === "light");
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+    }
+    if (themeIcon) {
+      themeIcon.className = theme === "light" ? "fas fa-moon" : "fas fa-sun";
+    }
+    if (themeLabel) {
+      themeLabel.textContent = theme === "light" ? "Light" : "Dark";
+    }
+  }
+
+  const savedTheme = localStorage.getItem(themeStorageKey);
+  applyTheme(savedTheme === "light" ? "light" : "dark");
+
+  themeToggle?.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("theme-light") ? "dark" : "light";
+    localStorage.setItem(themeStorageKey, nextTheme);
+    applyTheme(nextTheme);
+  });
+
+  const projectNav = document.querySelector("#portfolio-project-nav");
+  document.addEventListener("click", (event) => {
+    if (projectNav instanceof HTMLDetailsElement && !projectNav.contains(event.target)) {
+      projectNav.open = false;
+    }
+  });
+  document.querySelectorAll(".portfolio-language-option").forEach((option) => {
+    option.addEventListener("click", () => {
+      currentLocale = option.dataset.locale;
+      localStorage.setItem(localeStorageKey, currentLocale);
+      applyLocale(currentLocale);
+      loadLatestBlogPosts(currentLocale);
+      const languageMenu = document.querySelector("#portfolio-language-menu");
+      if (languageMenu instanceof HTMLDetailsElement) languageMenu.open = false;
+    });
+  });
+
   const allIcons = Array.from(document.querySelectorAll("i.fas, i.fab"));
   allIcons.forEach((icon) => {
     icon.setAttribute("aria-hidden", "true");
@@ -126,9 +247,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (isFeatured && links[0]) {
         links[0].className = unifiedButtonClass;
-        const launchLabel = article.dataset.launchLabel || 'Launch';
-        links[0].innerHTML =
-          `<i class="fas fa-rocket text-xs"></i> ${launchLabel}`;
+        const launchLabel = article.dataset.launchLabel || 'Open';
+        links[0].innerHTML = launchLabel;
       }
     });
   }
@@ -249,6 +369,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const galleryByArticle = new Map();
     const imageMeta = new Map();
     figureImages.forEach((img) => {
+      if (img.closest('a')) return;
+
       const article = img.closest("article");
       if (!article) return;
 
@@ -325,6 +447,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     figureImages.forEach((img) => {
+      if (img.closest('a')) return;
+
       const openFromImage = (event) => {
         const meta = imageMeta.get(img);
         if (!meta) return;
@@ -558,4 +682,56 @@ document.addEventListener("DOMContentLoaded", function () {
 
   updateActiveTagStyles();
   filterProjects();
+
+  async function loadLatestBlogPosts(locale) {
+    const container = document.querySelector("#latest-blog-posts");
+    if (!container) return;
+
+    const localeToFeed = {
+      "pt-BR": "/blog/pt-br/rss.xml",
+      "es-MX": "/blog/es/rss.xml",
+      "fr-CA": "/blog/fr/rss.xml",
+      "en-US": "/blog/en/rss.xml",
+    };
+
+    try {
+      const response = await fetch(localeToFeed[locale] || localeToFeed["en-US"]);
+      if (!response.ok) throw new Error(`RSS returned ${response.status}`);
+      const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+      const items = Array.from(xml.querySelectorAll("item")).slice(0, 3);
+      if (!items.length) throw new Error("No RSS items found");
+
+      container.replaceChildren();
+      items.forEach((item) => {
+        const title = item.querySelector("title")?.textContent?.trim() || "Field note";
+        const link = item.querySelector("link")?.textContent?.trim();
+        const description = item.querySelector("description")?.textContent?.trim() || "";
+        if (!link) return;
+
+        const article = document.createElement("article");
+        article.className = "rounded-xl border border-white/10 bg-white/5 p-4";
+        const heading = document.createElement("h3");
+        heading.className = "text-sm font-bold text-white";
+        const anchor = document.createElement("a");
+        anchor.className = "transition hover:text-red-200";
+        anchor.href = link;
+        anchor.textContent = title;
+        heading.appendChild(anchor);
+        const summary = document.createElement("p");
+        summary.className = "mt-2 line-clamp-3 text-xs leading-5 text-slate-400";
+        const descriptionNode = document.createElement("div");
+        descriptionNode.innerHTML = description;
+        const cleanDescription = (descriptionNode.textContent || "")
+          .replace(/\s+/g, " ")
+          .trim();
+        summary.textContent = cleanDescription;
+        article.append(heading, summary);
+        container.appendChild(article);
+      });
+    } catch (error) {
+      container.innerHTML = '<p class="text-sm text-slate-400">Visit the <a class="text-red-200 underline" href="/blog/en/articles/">SQL From Hell article index</a>.</p>';
+    }
+  }
+
+  loadLatestBlogPosts(currentLocale);
 });
