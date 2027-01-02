@@ -69,8 +69,6 @@ Cross-database Service Broker dialogs fit controlled SQL Server topologies that 
 
 For Azure SQL Database, use Azure Service Bus or Queue Storage with an explicit outbox. Azure SQL Managed Instance can support Service Broker, but network and route policy still require validation.
 
-
-
 ## Define Matching Message Types
 
 Both databases need matching request and response message types.
@@ -243,8 +241,6 @@ Activation is appropriate for database-local work that benefits from ordered del
 
 Use activation for bounded database work, keep external calls outside the SQL transaction, and store correlation IDs so retries and duplicate delivery remain observable. Azure SQL Database does not support Service Broker queues; use Azure Queue Storage or Azure Service Bus for that platform.
 
-
-
 ## Create the Queue
 
 The queue stores application messages and starts no worker until activation is enabled.
@@ -389,8 +385,6 @@ flowchart LR
 - **Null semantics**: Default `ELEMENTS` (equivalent to `ELEMENTS ABSENT`) omits `NULL` columns completely. Use `ELEMENTS XSINIL` when consumers distinguish missing elements from explicit null values.
 - **Binary payloads**: `BINARY BASE64` expands payload size by roughly 33 percent. For large files or images, store blobs in object storage and emit a signed URL or identifier instead of embedding raw bytes in XML.
 - **Azure SQL compatibility**: `FOR XML RAW`, `AUTO`, `PATH`, `EXPLICIT`, `TYPE`, `XSINIL`, and `BINARY BASE64` behave consistently across SQL Server 2022 and Azure SQL Database.
-
-
 
 ## Reuse the Same Two Tables
 
@@ -657,8 +651,6 @@ flowchart LR
 - **Mutation scope**: Each `.modify()` call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via `FOR XML`.
 - **Azure SQL compatibility**: All five XQuery methods and `WITH XMLNAMESPACES` behave identically in SQL Server 2022 and Azure SQL Database.
 
-
-
 ## Reuse Two XML Notes
 
 The examples use one reusable document in `dbo.XQueryDocumentProbe`:
@@ -885,8 +877,6 @@ Expected result: one XML row containing `1001`, followed by a drained queue.
 - **Single-database vs. cross-instance**: `WITH ENCRYPTION = OFF` is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.
 - **Azure SQL compatibility warning**: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and **Azure SQL Managed Instance**, but is **not** supported in single-database **Azure SQL Database**. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.
 
-
-
 ## Define the Message Type
 
 A message type describes what is allowed inside a message.
@@ -1017,8 +1007,6 @@ This separation keeps the blog publication completely independent from the runna
 - **Port collisions and memory limits**: SQL Server on Linux requires at least 2 GB of container RAM. If another instance already listens on `1433`, set `SQLSERVER_PORT=14331`.
 - **Platform differences**: Azure SQL Database does not support cross-database `USE` statements or server-scoped settings the same way as SQL Server in Docker; test Azure-specific constraints against Azure SQL Edge or an Azure SQL staging instance when targeting PaaS.
 
-
-
 ## Start the Container
 
 The compose command builds the image and waits for the SQL Server healthcheck.
@@ -1122,8 +1110,6 @@ flowchart TD
 - **Clustered PK requirement**: SQL Server rejects `CREATE PRIMARY XML INDEX` if the base table does not have a clustered primary key, or if `SET QUOTED_IDENTIFIER` / `ANSI_NULLS` / `ANSI_PADDING` / `ANSI_WARNINGS` / `ARITHABORT` / `CONCAT_NULL_YIELDS_NULL` are misconfigured.
 - **Typed XML (XSD collections)**: Bind an XML Schema Collection only when schema validation inside the database is a hard requirement; evolving bound XSD schemas on large tables requires careful migration planning.
 - **Azure SQL compatibility**: Primary and secondary XML indexes (as well as selective XML indexes) are supported in both SQL Server 2022 and Azure SQL Database.
-
-
 
 ## Reuse One XML Document Table
 

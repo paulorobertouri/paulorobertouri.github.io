@@ -47,34 +47,87 @@ flowchart LR
 - **Portée de `.modify()`** : Chaque appel effectue une seule opération XML DML.
 - **Azure SQL** : L'ensemble de ces méthodes se comporte à l'identique sur SQL Server 2022 et Azure SQL Database.
 
-## Exemple Court Exécutable
+## Réutiliser Deux Documents XML
 
-### Créer un petit résultat
+Les exemples utilisent `dbo.XQueryDocumentProbe`: le document 1 contient `Heading=Reminder`, le document 2 contient `Heading=Reply`.
+
+## value(): Extraire une Valeur Typée
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+SELECT
+  probe.DocumentId,
+  noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
 ```
-
-Résultat attendu:
 
 ```text
-1 | Bike Rack
-PASS: matching Product was found.
+1 | Reminder
+2 | Reply
 ```
 
-### Vérifier le résultat
+## exist(): Tester l'Existence d'un Chemin
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+```text
+DocumentId
+2
+```
+
+## nodes(): Transformer des Nœuds en Lignes
+
+```sql
+SELECT
+  probe.DocumentId,
+  noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+1 | 2026-01-15
+2 | 2026-01-16
+```
+
+## modify(): Remplacer un Texte et un Attribut
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="4">Adidas</Product></Wardrobe>
+```
+
+## WITH XMLNAMESPACES: Lire les Espaces de Noms
+
+Déclarez l'espace de noms par défaut et les préfixes avant l'expression XPath:
+
+```sql
+WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/',
+                    'http://tempuri2.org/' AS ns2)
+SELECT regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+```
+
+```text
+Active
+```
+
+La configuration complète, les tests et les preuves sont disponibles dans le [laboratoire XQuery](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+
+## Articles Connexes
+
+- [Générer du XML avec FOR XML](/fr/articles/generating-xml-with-for-xml/)
+- [Colonnes XML et Index XML](/fr/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusion et Références
 

@@ -67,41 +67,92 @@ Expected result: one XML row containing `1001`, followed by a drained queue.
 - **Single-database vs. cross-instance**: `WITH ENCRYPTION = OFF` is valid for same-database dialogs in local labs; cross-instance Service Broker topologies require endpoints, certificates, routes, and database master keys.
 - **Azure SQL compatibility warning**: Service Broker is supported in SQL Server (on-premises, VMs, Docker) and **Azure SQL Managed Instance**, but is **not** supported in single-database **Azure SQL Database**. For Azure SQL Database workloads, use a transactional outbox table paired with Azure Service Bus or Azure Queue Storage.
 
-## Short, Runnable Example
+## Define the Message Type
 
-### Create one small result
+A message type describes what is allowed inside a message.
+
+```sql
+CREATE MESSAGE TYPE SqlFromHellRequest
+VALIDATION = WELL_FORMED_XML;
+```
+
+This type accepts XML, but rejects malformed XML:
+
+```text
+WELL_FORMED_XML: valid XML accepted
+malformed XML: rejected
+```
+
+## Define the Contract
+
+The contract tells Service Broker who may send each message type.
+
+```sql
+CREATE CONTRACT SqlFromHellContract
+(
+  SqlFromHellRequest SENT BY INITIATOR
+);
+```
+
+In this monologue, only the initiator sends `SqlFromHellRequest`.
+
+## Create the Queue and Service
+
+The queue stores messages. The service binds that queue to the contract.
+
+```sql
+CREATE QUEUE dbo.SqlFromHellQueue;
+
+CREATE SERVICE SqlFromHellService
+ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+```
+
+## Open a Dialog and Send
+
+A dialog handle correlates the send and receive operations.
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
+FROM SERVICE SqlFromHellService
+TO SERVICE N'SqlFromHellService'
+ON CONTRACT SqlFromHellContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
+MESSAGE TYPE SqlFromHellRequest
+(N'<Request><OrderId>1001</OrderId></Request>');
 ```
 
-Expected result:
+## Receive and Close
+
+Receive the XML body, extract the order number, and close both the conversation and dialog.
+
+```sql
+DECLARE @Message XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SqlFromHellQueue;
+
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+END CONVERSATION @DialogHandle;
+```
 
 ```text
 1001
 PASS: monologue delivered and drained.
 ```
 
-### Verify the result
+The complete setup, activation procedure, assertions, and output are in the [monologue lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
 
-```sql
-DECLARE @Message XML;
+## Related Articles
 
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML)
-FROM dbo.SqlFromHellQueue;
-
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-```
-
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
+- [Service Broker Cross-Database Dialog](/en/articles/service-broker-cross-database-dialog/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 

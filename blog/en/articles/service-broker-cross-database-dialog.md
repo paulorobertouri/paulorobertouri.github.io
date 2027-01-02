@@ -74,41 +74,91 @@ Cross-database Service Broker dialogs fit controlled SQL Server topologies that 
 
 For Azure SQL Database, use Azure Service Bus or Queue Storage with an explicit outbox. Azure SQL Managed Instance can support Service Broker, but network and route policy still require validation.
 
-## Short, Runnable Example
+## Define Matching Message Types
 
-### Create one small result
+Both databases need matching request and response message types.
+
+```sql
+CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
+CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
+```
+
+## Define the Matching Contract
+
+The target may send only `SfhResponse`; the initiator sends `SfhRequest`.
+
+```sql
+CREATE CONTRACT SfhDialogContract
+(
+  SfhRequest SENT BY INITIATOR,
+  SfhResponse SENT BY TARGET
+);
+```
+
+## Send the Request
+
+The initiator opens the dialog and sends the correlation key.
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
-ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
+FROM SERVICE SfhInitiatorService
+TO SERVICE N'SfhTargetService'
+ON CONTRACT SfhDialogContract
+WITH ENCRYPTION = OFF;
 
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest (N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
+MESSAGE TYPE SfhRequest
+(N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
 ```
 
-Expected result:
+## Receive the Request and Send a Response
+
+The target reads the XML and replies on the same conversation handle.
+
+```sql
+DECLARE @Request XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Request = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhTargetQueue;
+
+SEND ON CONVERSATION @DialogHandle
+MESSAGE TYPE SfhResponse
+(N'<Response><CorrelationKey>REQ-1001</CorrelationKey><Status>processed</Status></Response>');
+```
+
+## Receive the Response and Close
+
+The initiator records the matching response and closes the conversation.
+
+```sql
+DECLARE @Response XML;
+DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML),
+  @DialogHandle = conversation_handle
+FROM dbo.SfhInitiatorQueue;
+
+SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+END CONVERSATION @DialogHandle;
+```
 
 ```text
 processed
 PASS: REQ-1001 response recorded.
 ```
 
-### Verify the result
+The complete two-database setup, routes, assertions, and evidence are in the [cross-database lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
 
-```sql
-DECLARE @Response XML;
+## Related Articles
 
-RECEIVE TOP (1)
-  @Response = CAST(message_body AS XML)
-FROM dbo.SfhInitiatorQueue;
-
-SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
-```
-
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
+- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
+- [Service Broker Queue Activation](/en/articles/service-broker-queue-activation/)
 
 ## Conclusion and References
 

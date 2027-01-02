@@ -22,10 +22,11 @@ El objetivo es un diseño híbrido: mantener claves estables (`DocumentId`, `Sea
 
 ```mermaid
 flowchart TD
-  Table[(dbo.XmlDocumentProbe + PK Clustered)] --> Primary[Índice XML Primario: todos los nodos]
-  Primary --> Prop[Secundario FOR PROPERTY: múltiples propiedades]
-  Primary --> Path[Secundario FOR PATH: filtros exist() por ruta]
-  Primary --> Val[Secundario FOR VALUE: búsqueda por valor]
+  Table[dbo.XmlDocumentProbe + Clustered PK] --> Primary[PRIMARY XML Index]
+  Primary --> Property[Secondary FOR PROPERTY]
+  Primary --> Path[Secondary FOR PATH]
+  Property --> Reads[value() for known properties]
+  Path --> Filters[exist() for status paths]
 ```
 
 - **Índice XML Primario**: requisito obligatorio para crear índices secundarios.
@@ -39,33 +40,78 @@ flowchart TD
 - **Clave primaria clustered**: Es obligatoria en la tabla base antes de crear el índice XML primario.
 - **Azure SQL**: Compatible tanto en SQL Server 2022 como en Azure SQL Database.
 
-## Ejemplo Corto Ejecutable
-
-### Crear un resultado pequeño
+## Reutiliza los Mismos Tres Documentos
 
 ```sql
-CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
-ON dbo.XmlDocumentProbe(DocumentXml);
+SELECT DocumentId, SearchKey
+FROM dbo.XmlDocumentProbe;
 ```
-
-Resultado esperado:
 
 ```text
-Primary index: 1
-Secondary PROPERTY index: 1
-PASS: XML indexes verified.
+1 | 1001 | Paid | 49.90
+2 | 1002 | Pending | 89.90
+3 | 1003 | Paid | 125.00
 ```
 
-### Verificar el resultado
+## PRIMARY: Crea el Índice XML Principal
 
 ```sql
-CREATE XML INDEX IX_XmlDocument_Property
-ON dbo.XmlDocumentProbe(DocumentXml)
-USING XML INDEX IX_XmlDocument_Primary
+CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
+ON dbo.XmlDocumentProbe(Payload);
+```
+
+```text
+IX_XmlDocumentProbe_Payload | PRIMARY_XML
+```
+
+## PROPERTY: Crea un Índice Secundario por Propiedad
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
 FOR PROPERTY;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+## PATH: Filtra Elementos con exist()
+
+```sql
+CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
+ON dbo.XmlDocumentProbe(Payload)
+USING XML INDEX IX_XmlDocumentProbe_Payload
+FOR PATH;
+
+SELECT DocumentId
+FROM dbo.XmlDocumentProbe
+WHERE Payload.exist('/Document/Status[.="Paid"]') = 1;
+```
+
+```text
+1
+3
+```
+
+## value(): Lee Valores Tipados
+
+```sql
+SELECT DocumentId,
+       Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
+       Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
+FROM dbo.XmlDocumentProbe;
+```
+
+```text
+1 | 1001 | Paid
+2 | 1002 | Pending
+3 | 1003 | Paid
+```
+
+La configuración completa y todas las evidencias están en el [laboratorio de índices XML](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes).
+
+## Artículos Relacionados
+
+- [Generar XML con FOR XML](/es/articles/generating-xml-with-for-xml/)
+- [Consultar XML con XQuery](/es/articles/querying-xml-with-xquery/)
 
 ## Conclusión y Referencias
 

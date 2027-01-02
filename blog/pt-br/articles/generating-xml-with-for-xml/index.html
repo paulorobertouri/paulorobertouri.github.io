@@ -1,760 +1,62 @@
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#171915" />
-    <title>Gerando XML com FOR XML no SQL Server | SQL From Hell</title>
-    <meta
-      name="description"
-      content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."
-    />
-    <link
-      rel="canonical"
-      href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"
-    />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="Gerando XML com FOR XML no SQL Server" />
-    <meta
-      property="og:description"
-      content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."
-    />
-    <meta
-      property="og:url"
-      content="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"
-    />
-    <meta
-      property="og:image"
-      content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"
-    />
-    <meta property="og:site_name" content="SQL From Hell" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Gerando XML com FOR XML no SQL Server"
-    />
-    <meta
-      name="twitter:description"
-      content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."
-    />
-    <meta
-      name="twitter:image"
-      content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"
-    />
-    <link rel="icon" href="/blog/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title="SQL From Hell"
-      href="/blog/pt-br/rss.xml"
-    />
-    <link
-      rel="alternate"
-      type="text/markdown"
-      title="Gerando XML com FOR XML no SQL Server Markdown"
-      href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml.md"
-    />
-    <link
-      rel="alternate"
-      hreflang="en"
-      href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"
-    />
-    <link
-      rel="alternate"
-      hreflang="pt-BR"
-      href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"
-    />
-    <link
-      rel="alternate"
-      hreflang="es"
-      href="https://paulorobertouri.github.io/blog/es/articles/generating-xml-with-for-xml/"
-    />
-    <link
-      rel="alternate"
-      hreflang="fr"
-      href="https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/"
-    />
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"
-    />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "name": "Gerando XML com FOR XML no SQL Server",
-        "headline": "Gerando XML com FOR XML no SQL Server",
-        "description": "Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.",
-        "url": "https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/",
-        "inLanguage": "pt-BR",
-        "datePublished": "2026-12-31T00:00:00.000Z",
-        "dateModified": "2027-01-01T00:00:00.000Z",
-        "author": {
-          "@type": "Person",
-          "name": "Paulo R. Pereira Jr.",
-          "url": "https://paulorobertouri.github.io/"
-        },
-        "publisher": { "@type": "Person", "name": "Paulo R. Pereira Jr." }
-      }
-    </script>
-    <link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Pular para o conteúdo</a>
-    <header class="site-header">
-      <a
-        href="/blog/pt-br/"
-        class="brand"
-        aria-label="Página inicial do SQL From Hell"
-        ><span class="brand-mark" aria-hidden="true">&gt;_</span
-        ><span class="brand-name">SQL <b>FROM</b> HELL</span></a
-      >
-      <nav aria-label="Navegação principal">
-        <details id="blog-project-links" class="project-dropdown">
-          <summary aria-label="Open project navigation">
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
-              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
-              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
-              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
-              <rect x="9" y="9" width="6" height="6" rx="1"></rect></svg
-            ><span class="project-label">Projects</span>
-          </summary>
-          <div class="project-menu">
-            <a href="https://paulorobertouri.github.io/">Profile</a
-            ><a href="https://paulorobertouri.github.io/curriculum-tools/"
-              >CV Tools</a
-            ><a href="https://paulorobertouri.github.io/ai-image-detector/"
-              >Image AI</a
-            ><a href="/blog/pt-br/" aria-current="page">Blog</a>
-          </div>
-        </details>
-        <a href="/blog/pt-br/articles/">Artigos</a
-        ><a href="/blog/pt-br/about/">Sobre</a
-        ><button
-          id="blog-theme-toggle"
-          class="theme-toggle"
-          type="button"
-          aria-label="Switch theme"
-        >
-          <svg
-            class="theme-icon theme-icon-light"
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-          >
-            <circle
-              cx="8"
-              cy="8"
-              r="3"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            ></circle>
-            <path
-              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            ></path></svg
-          ><svg
-            class="theme-icon theme-icon-dark"
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-          >
-            <path
-              d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            ></path></svg
-          ><span class="theme-label">Light</span>
-        </button>
-        <details class="language-switcher">
-          <summary aria-label="Selecionar idioma">
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-              <circle
-                cx="8"
-                cy="8"
-                r="6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              ></circle>
-              <path
-                d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.25"
-              ></path></svg
-            ><span class="language-label">Language</span>
-          </summary>
-          <div class="language-menu">
-            <a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en"
-              >English</a
-            ><a
-              href="/blog/pt-br/articles/generating-xml-with-for-xml/"
-              lang="pt-BR"
-              aria-current="page"
-              >Português</a
-            ><a href="/blog/es/articles/generating-xml-with-for-xml/" lang="es"
-              >Español</a
-            ><a href="/blog/fr/articles/generating-xml-with-for-xml/" lang="fr"
-              >Français</a
-            >
-          </div>
-        </details>
-      </nav>
-      <script type="module">
-        var e = document.querySelector(`#blog-theme-toggle`),
-          t = localStorage.getItem(`sqlfromhell.theme.v1`),
-          n = (t) => {
-            if (((document.documentElement.dataset.theme = t), e)) {
-              let n = e.querySelector(`.theme-label`);
-              (n && (n.textContent = t === `light` ? `Light` : `Dark`),
-                (e.dataset.mode = t),
-                e.setAttribute(
-                  `aria-label`,
-                  t === `light`
-                    ? `Switch to dark mode`
-                    : `Switch to light mode`,
-                ));
-            }
-          };
-        (n(t === `dark` ? `dark` : `light`),
-          e?.addEventListener(`click`, () => {
-            let e =
-              document.documentElement.dataset.theme === `dark`
-                ? `light`
-                : `dark`;
-            (localStorage.setItem(`sqlfromhell.theme.v1`, e), n(e));
-          }));
-      </script>
-    </header>
-    <main id="main">
-      <article class="prose shell">
-        <p class="eyebrow">Development / intermediário / Laboratório Docker</p>
-        <h1>Gerando XML com FOR XML no SQL Server</h1>
-        <p class="hero-copy">
-          Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH,
-          EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente
-          e evidências reais.
-        </p>
-        <div class="article-meta">
-          <span>Por Paulo R. Pereira Jr.</span
-          ><span>Publicado: <time datetime="2026-12-31">2026-12-31</time></span
-          ><span>Atualizado: <time datetime="2027-01-01">2027-01-01</time></span
-          ><a href="/blog/pt-br/articles/generating-xml-with-for-xml.md"
-            >Markdown (.md)</a
-          ><a
-            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Abrir pasta do lab no GitHub</a
-          >
-        </div>
-        <figure class="hero-figure">
-          <img
-            src="/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"
-            alt="Diagrama mostrando conjuntos relacionais transformados em XML pelos modos RAW, AUTO, PATH e EXPLICIT."
-            width="1200"
-            height="675"
-          />
-        </figure>
-        <section class="lab-panel" aria-labelledby="lab-panel-heading">
-          <div class="lab-panel-header">
-            <div>
-              <p class="eyebrow">
-                Laboratório Reproduzível /
-                <code>generating-xml-with-for-xml</code>
-              </p>
-              <h2 id="lab-panel-heading">
-                Execute este artigo localmente com Docker
-              </h2>
-              <p class="lab-panel-intro">
-                Todos os arquivos de código, testes, Docker, scripts e
-                evidências de saída estão publicados em uma pasta independente
-                no GitHub para você inspecionar e rodar novamente no seu
-                ambiente.
-              </p>
-            </div>
-            <div class="lab-verified-box">
-              <span class="lab-status-pill">Saída verificada: PASSED</span>
-              <p class="lab-engine-meta">
-                mcr.microsoft.com/mssql/server:2022-latest
-              </p>
-              <p class="lab-engine-meta">2027-01-01</p>
-            </div>
-          </div>
-          <div class="lab-actions">
-            <a
-              class="button"
-              href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Abrir pasta do lab no GitHub</a
-            ><a
-              class="button secondary"
-              href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/README.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              >README do lab</a
-            >
-          </div>
-        </section>
-        <h2>Problema</h2>
-        <p>
-          Consultas relacionais resolvem a maior parte das integrações, mas
-          diversos contratos corporativos ainda exigem XML estrito: integrações
-          SOAP, documentos fiscais (como NF-e), feeds legados de ERP e mensagens
-          do Service Broker. Montar XML concatenando strings em T-SQL quebra com
-          caracteres especiais (<code>&lt;</code>, <code>&amp;</code>,
-          <code>"</code>), perde a semântica de valores <code>NULL</code> e gera
-          regressões silenciosas quando o layout muda.
-        </p>
-        <p>
-          A cláusula <code>FOR XML</code> do SQL Server resolve escape, tipagem,
-          nulos e codificação Base64 direto no motor. O ponto crítico é escolher
-          o modo certo (<code>RAW</code>, <code>AUTO</code>,
-          <code>PATH</code> ou <code>EXPLICIT</code>) e garantir que a estrutura
-          gerada continue válida com testes automatizados.
-        </p>
-        <h2>Solução e Arquitetura</h2>
-        <p>
-          Cada modo de <code>FOR XML</code> equilibra concisão e controle
-          explícito de hierarquia:
-        </p>
-        <figure class="diagram-figure">
-          <div class="diagram-canvas">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 767 440"
-              width="767"
-              height="440"
-              role="img"
-              class="mermaid-svg"
-            >
-              <title>
-                Diagram: ForXmlCategory + ForXmlProduct -&gt; RAW: um elemento
-                por linha -&gt; AUTO: hierarquia inferida por JOIN -&gt; PATH:
-                caminhos XPath explícitos -&gt; EXPLICIT: tabela universal
-                Tag/Parent -&gt; XML tipado com TYPE
-              </title>
-              <defs>
-                <marker
-                  id="sfh-arrow"
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#171915" />
-                </marker>
-              </defs>
-              <rect
-                width="767"
-                height="440"
-                fill="#ede8dc"
-                stroke="#b8b2a5"
-                stroke-width="1"
-              />
-              <path
-                d="M 219 220 C 255 220, 255 67, 291 67"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 219 220 C 255 220, 255 169, 291 169"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 219 220 C 255 220, 255 271, 291 271"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 219 220 C 255 220, 255 373, 291 373"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 476 67 C 512 67, 512 220, 548 220"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 476 169 C 512 169, 512 220, 548 220"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 476 271 C 512 271, 512 220, 548 220"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <path
-                d="M 476 373 C 512 373, 512 220, 548 220"
-                fill="none"
-                stroke="#171915"
-                stroke-width="2"
-                marker-end="url(#sfh-arrow)"
-              />
-              <g>
-                <rect
-                  x="34"
-                  y="187"
-                  width="185"
-                  height="66"
-                  rx="12"
-                  fill="#171915"
-                  stroke="#b72822"
-                  stroke-width="2"
-                />
-                <text
-                  x="126.5"
-                  y="217"
-                  text-anchor="middle"
-                  fill="#f3f0e8"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  ForXmlCategory +
-                </text>
-                <text
-                  x="126.5"
-                  y="233"
-                  text-anchor="middle"
-                  fill="#f3f0e8"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  ForXmlProduct
-                </text>
-              </g>
-              <g>
-                <rect
-                  x="291"
-                  y="34"
-                  width="185"
-                  height="66"
-                  rx="4"
-                  fill="#f3f0e8"
-                  stroke="#171915"
-                  stroke-width="2"
-                />
-                <text
-                  x="383.5"
-                  y="64"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  RAW: um elemento por
-                </text>
-                <text
-                  x="383.5"
-                  y="80"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  linha
-                </text>
-              </g>
-              <g>
-                <rect
-                  x="291"
-                  y="136"
-                  width="185"
-                  height="66"
-                  rx="4"
-                  fill="#f3f0e8"
-                  stroke="#171915"
-                  stroke-width="2"
-                />
-                <text
-                  x="383.5"
-                  y="166"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  AUTO: hierarquia
-                </text>
-                <text
-                  x="383.5"
-                  y="182"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  inferida por JOIN
-                </text>
-              </g>
-              <g>
-                <rect
-                  x="291"
-                  y="238"
-                  width="185"
-                  height="66"
-                  rx="4"
-                  fill="#f3f0e8"
-                  stroke="#171915"
-                  stroke-width="2"
-                />
-                <text
-                  x="383.5"
-                  y="268"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  PATH: caminhos XPath
-                </text>
-                <text
-                  x="383.5"
-                  y="284"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  explícitos
-                </text>
-              </g>
-              <g>
-                <rect
-                  x="291"
-                  y="340"
-                  width="185"
-                  height="66"
-                  rx="4"
-                  fill="#f3f0e8"
-                  stroke="#171915"
-                  stroke-width="2"
-                />
-                <text
-                  x="383.5"
-                  y="370"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  EXPLICIT: tabela
-                </text>
-                <text
-                  x="383.5"
-                  y="386"
-                  text-anchor="middle"
-                  fill="#171915"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  universal Tag/Parent
-                </text>
-              </g>
-              <g>
-                <rect
-                  x="548"
-                  y="187"
-                  width="185"
-                  height="66"
-                  rx="4"
-                  fill="#171915"
-                  stroke="#b72822"
-                  stroke-width="2"
-                />
-                <text
-                  x="640.5"
-                  y="225"
-                  text-anchor="middle"
-                  fill="#f3f0e8"
-                  font-family="IBM Plex Mono, monospace"
-                  font-size="12.5"
-                  font-weight="600"
-                >
-                  XML tipado com TYPE
-                </text>
-              </g>
-            </svg>
-          </div>
-          <details class="diagram-source">
-            <summary>Ver código Mermaid</summary>
-            <pre><code class="language-mermaid">flowchart LR
-  Rows[(ForXmlCategory + ForXmlProduct)] --&gt; Raw[RAW: um elemento por linha]
-  Rows --&gt; Auto[AUTO: hierarquia inferida por JOIN]
-  Rows --&gt; Path[PATH: caminhos XPath explícitos]
-  Rows --&gt; Explicit[EXPLICIT: tabela universal Tag/Parent]
-  Raw --&gt; Xml[XML tipado com TYPE]
-  Auto --&gt; Xml
-  Path --&gt; Xml
-  Explicit --&gt; Xml</code></pre>
-          </details>
-        </figure>
-        <ul>
-          <li>
-            <strong>RAW</strong> gera um elemento por linha (atributos por
-            padrão, ou elementos filhos com <code>ELEMENTS</code>).
-          </li>
-          <li>
-            <strong>AUTO</strong> infere o aninhamento pela ordem dos
-            <code>JOIN</code>s; é rápido para exportações simples, mas frágil
-            para contratos externos rígidos.
-          </li>
-          <li>
-            <strong>PATH</strong> é o padrão moderno recomendado: os aliases
-            definem atributos (<code>@id</code>) e elementos filhos
-            (<code>Name/text()</code>) sem ambiguidade.
-          </li>
-          <li>
-            <strong>EXPLICIT</strong> usa colunas <code>Tag</code> e
-            <code>Parent</code> para layouts legados com regras incomuns de
-            conteúdo misto.
-          </li>
-          <li>
-            Sempre inclua <code>TYPE</code> ao atribuir o resultado a uma
-            variável <code>xml</code> ou compor subconsultas para manter o tipo
-            nativo <code>xml</code> em vez de uma string escapada.
-          </li>
-        </ul>
-        <p>
-          z de depender de capturas de tela, os testes validam predicados XPath
-          exatos com <code>exist()</code>, confirmam que
-          <code>ELEMENTS ABSENT</code> omite nulos enquanto
-          <code>ELEMENTS XSINIL</code> gera <code>xsi:nil="true"</code> e
-          verificam que <code>BINARY BASE64</code> codifica o cabeçalho
-          <code>GIF89a</code> (<code>0x474946383961</code>) como
-          <code>R0lGODlh</code>:
-        </p>
-        <h2>Casos de Uso, Tradeoffs e Pegadinhas Reais</h2>
-        <ul>
-          <li>
-            <strong
-              >Pegadinha real 1 (aliases com <code>@</code> em RAW e
-              AUTO)</strong
-            >: No <code>FOR XML PATH</code>, <code>@id</code> cria um atributo
-            XML. Já em <code>RAW</code> e <code>AUTO</code>, as colunas já viram
-            atributos por padrão; usar <code>@id</code> faz o SQL Server escapar
-            o caractere como <code>_x0040_id</code>. Use aliases normais (<code
-              >AS id</code
-            >) em <code>RAW</code> e <code>AUTO</code>, reservando
-            <code>@</code> para <code>PATH</code>.
-          </li>
-          <li>
-            <strong
-              >Pegadinha real 2 (<code>Msg 1086</code> com
-              <code>EXPLICIT</code> + <code>UNION ALL</code>)</strong
-            >: Atribuir uma consulta <code>FOR XML EXPLICIT</code> com
-            <code>UNION ALL</code> direto em uma subconsulta (<code
-              >DECLARE @Xml xml = (SELECT ... UNION ALL ... FOR XML EXPLICIT,
-              TYPE)</code
-            >) dispara o erro 1086 no SQL Server. Envolva o
-            <code>UNION ALL</code> em uma tabela derivada ou CTE antes do
-            <code>FOR XML EXPLICIT</code>, exatamente como em
-            <code>src/03-demo-modes.sql</code>.
-          </li>
-          <li>
-            <strong>Semântica de nulos</strong>:
-            <code>ELEMENTS</code> (equivalente a <code>ELEMENTS ABSENT</code>)
-            remove nós nulos; use <code>ELEMENTS XSINIL</code> quando o
-            consumidor diferencia campo ausente de valor nulo explícito.
-          </li>
-          <li>
-            <strong>Payloads binários</strong>:
-            <code>BINARY BASE64</code> aumenta o tamanho do payload em cerca de
-            33%. Para arquivos ou imagens grandes, prefira armazenar em object
-            storage e trafegar apenas a referência no XML.
-          </li>
-          <li>
-            <strong>Compatibilidade com Azure SQL</strong>: Todos os modos
-            demonstrados (<code>RAW</code>, <code>AUTO</code>,
-            <code>PATH</code>, <code>EXPLICIT</code>, <code>TYPE</code>,
-            <code>XSINIL</code>, <code>BINARY BASE64</code>) funcionam de forma
-            equivalente no SQL Server 2022 e no Azure SQL Database.
-          </li>
-        </ul>
-        <h2>Reutilize as Mesmas Tabelas</h2>
-        <p>
-          Os exemplos abaixo usam o mesmo cenário com duas tabelas pequenas:
-        </p>
-        <pre><code class="language-sql">SELECT CategoryId, CategoryName
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Gerando XML com FOR XML no SQL Server | SQL From Hell</title><meta name="description" content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."><link rel="canonical" href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"><meta property="og:type" content="article"><meta property="og:title" content="Gerando XML com FOR XML no SQL Server"><meta property="og:description" content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."><meta property="og:url" content="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Gerando XML com FOR XML no SQL Server"><meta name="twitter:description" content="Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/pt-br/rss.xml"><link rel="alternate" type="text/markdown" title="Gerando XML com FOR XML no SQL Server Markdown" href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/generating-xml-with-for-xml/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/generating-xml-with-for-xml/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Gerando XML com FOR XML no SQL Server","headline":"Gerando XML com FOR XML no SQL Server","description":"Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.","url":"https://paulorobertouri.github.io/blog/pt-br/articles/generating-xml-with-for-xml/","inLanguage":"pt-BR","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Pular para o conteúdo</a><header class="site-header"><a href="/blog/pt-br/" class="brand" aria-label="Página inicial do SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegação principal"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/pt-br/" aria-current="page">Blog</a></div></details><a href="/blog/pt-br/articles/">Artigos</a><a href="/blog/pt-br/about/">Sobre</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Selecionar idioma"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/generating-xml-with-for-xml/" lang="en">English</a><a href="/blog/pt-br/articles/generating-xml-with-for-xml/" lang="pt-BR" aria-current="page">Português</a><a href="/blog/es/articles/generating-xml-with-for-xml/" lang="es">Español</a><a href="/blog/fr/articles/generating-xml-with-for-xml/" lang="fr">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermediário / Laboratório Docker</p><h1>Gerando XML com FOR XML no SQL Server</h1><p class="hero-copy">Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.</p><div class="article-meta"><span>Por Paulo R. Pereira Jr.</span><span>Publicado: <time datetime="2026-12-31">2026-12-31</time></span><span>Atualizado: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/pt-br/articles/generating-xml-with-for-xml.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Abrir pasta do lab no GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/generating-xml-with-for-xml/images/001-generating-xml-with-for-xml.svg" alt="Diagrama mostrando conjuntos relacionais transformados em XML pelos modos RAW, AUTO, PATH e EXPLICIT." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratório Reproduzível / <code>generating-xml-with-for-xml</code></p><h2 id="lab-panel-heading">Execute este artigo localmente com Docker</h2><p class="lab-panel-intro">Todos os arquivos de código, testes, Docker, scripts e evidências de saída estão publicados em uma pasta independente no GitHub para você inspecionar e rodar novamente no seu ambiente.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Saída verificada: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml" target="_blank" rel="noopener noreferrer">Abrir pasta do lab no GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/generating-xml-with-for-xml/README.md" target="_blank" rel="noopener noreferrer">README do lab</a></div></section><h2>Problema</h2>
+<p>Consultas relacionais resolvem a maior parte das integrações, mas diversos contratos corporativos ainda exigem XML estrito: integrações SOAP, documentos fiscais (como NF-e), feeds legados de ERP e mensagens do Service Broker. Montar XML concatenando strings em T-SQL quebra com caracteres especiais (<code>&lt;</code>, <code>&amp;</code>, <code>"</code>), perde a semântica de valores <code>NULL</code> e gera regressões silenciosas quando o layout muda.</p>
+<p>A cláusula <code>FOR XML</code> do SQL Server resolve escape, tipagem, nulos e codificação Base64 direto no motor. O ponto crítico é escolher o modo certo (<code>RAW</code>, <code>AUTO</code>, <code>PATH</code> ou <code>EXPLICIT</code>) e garantir que a estrutura gerada continue válida com testes automatizados.</p>
+<h2>Solução e Arquitetura</h2>
+<p>Cada modo de <code>FOR XML</code> equilibra concisão e controle explícito de hierarquia:</p>
+<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 767 440" width="767" height="440" role="img" class="mermaid-svg"><title>Diagram: ForXmlCategory + ForXmlProduct -&gt; RAW: one element per row -&gt; AUTO: nested by joined tables -&gt; PATH: explicit attributes and elements -&gt; EXPLICIT: explicit Tag and Parent -&gt; XML result plus TYPE</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="767" height="440" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 219 220 C 255 220, 255 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 169, 291 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 271, 291 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 373, 291 373" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 67 C 512 67, 512 220, 548 220" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 169 C 512 169, 512 220, 548 220" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 271 C 512 271, 512 220, 548 220" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 373 C 512 373, 512 220, 548 220" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="34" y="187" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="126.5" y="217" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">ForXmlCategory +</text><text x="126.5" y="233" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">ForXmlProduct</text></g><g><rect x="291" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">RAW: one element per</text><text x="383.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">row</text></g><g><rect x="291" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="166" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">AUTO: nested by</text><text x="383.5" y="182" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">joined tables</text></g><g><rect x="291" y="238" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="260" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">PATH: explicit</text><text x="383.5" y="276" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">attributes and</text><text x="383.5" y="292" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">elements</text></g><g><rect x="291" y="340" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="370" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">EXPLICIT: explicit</text><text x="383.5" y="386" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Tag and Parent</text></g><g><rect x="548" y="187" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="640.5" y="225" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">XML result plus TYPE</text></g></svg></div><details class="diagram-source"><summary>Ver código Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+  Query[ForXmlCategory + ForXmlProduct] --&gt; Raw[RAW: one element per row]
+  Query --&gt; Auto[AUTO: nested by joined tables]
+  Query --&gt; Path[PATH: explicit attributes and elements]
+  Query --&gt; Explicit[EXPLICIT: explicit Tag and Parent]
+  Raw --&gt; Result[XML result plus TYPE]
+  Auto --&gt; Result
+  Path --&gt; Result
+  Explicit --&gt; Result</code></pre></details></figure>
+<ul>
+<li><strong>RAW</strong> gera um elemento por linha (atributos por padrão, ou elementos filhos com <code>ELEMENTS</code>).</li>
+<li><strong>AUTO</strong> infere o aninhamento pela ordem dos <code>JOIN</code>s; é rápido para exportações simples, mas frágil para contratos externos rígidos.</li>
+<li><strong>PATH</strong> é o padrão moderno recomendado: os aliases definem atributos (<code>@id</code>) e elementos filhos (<code>Name/text()</code>) sem ambiguidade.</li>
+<li><strong>EXPLICIT</strong> usa colunas <code>Tag</code> e <code>Parent</code> para layouts legados com regras incomuns de conteúdo misto.</li>
+<li>Sempre inclua <code>TYPE</code> ao atribuir o resultado a uma variável <code>xml</code> ou compor subconsultas para manter o tipo nativo <code>xml</code> em vez de uma string escapada.</li>
+</ul>
+<p>z de depender de capturas de tela, os testes validam predicados XPath exatos com <code>exist()</code>, confirmam que <code>ELEMENTS ABSENT</code> omite nulos enquanto <code>ELEMENTS XSINIL</code> gera <code>xsi:nil="true"</code> e verificam que <code>BINARY BASE64</code> codifica o cabeçalho <code>GIF89a</code> (<code>0x474946383961</code>) como <code>R0lGODlh</code>:</p>
+<h2>Casos de Uso, Tradeoffs e Pegadinhas Reais</h2>
+<ul>
+<li><strong>Pegadinha real 1 (aliases com <code>@</code> em RAW e AUTO)</strong>: No <code>FOR XML PATH</code>, <code>@id</code> cria um atributo XML. Já em <code>RAW</code> e <code>AUTO</code>, as colunas já viram atributos por padrão; usar <code>@id</code> faz o SQL Server escapar o caractere como <code>_x0040_id</code>. Use aliases normais (<code>AS id</code>) em <code>RAW</code> e <code>AUTO</code>, reservando <code>@</code> para <code>PATH</code>.</li>
+<li><strong>Pegadinha real 2 (<code>Msg 1086</code> com <code>EXPLICIT</code> + <code>UNION ALL</code>)</strong>: Atribuir uma consulta <code>FOR XML EXPLICIT</code> com <code>UNION ALL</code> direto em uma subconsulta (<code>DECLARE @Xml xml = (SELECT ... UNION ALL ... FOR XML EXPLICIT, TYPE)</code>) dispara o erro 1086 no SQL Server. Envolva o <code>UNION ALL</code> em uma tabela derivada ou CTE antes do <code>FOR XML EXPLICIT</code>, exatamente como em <code>src/03-demo-modes.sql</code>.</li>
+<li><strong>Semântica de nulos</strong>: <code>ELEMENTS</code> (equivalente a <code>ELEMENTS ABSENT</code>) remove nós nulos; use <code>ELEMENTS XSINIL</code> quando o consumidor diferencia campo ausente de valor nulo explícito.</li>
+<li><strong>Payloads binários</strong>: <code>BINARY BASE64</code> aumenta o tamanho do payload em cerca de 33%. Para arquivos ou imagens grandes, prefira armazenar em object storage e trafegar apenas a referência no XML.</li>
+<li><strong>Compatibilidade com Azure SQL</strong>: Todos os modos demonstrados (<code>RAW</code>, <code>AUTO</code>, <code>PATH</code>, <code>EXPLICIT</code>, <code>TYPE</code>, <code>XSINIL</code>, <code>BINARY BASE64</code>) funcionam de forma equivalente no SQL Server 2022 e no Azure SQL Database.</li>
+</ul>
+<h2>Reutilize as Mesmas Tabelas</h2>
+<p>Os exemplos abaixo usam o mesmo cenário com duas tabelas pequenas:</p>
+<pre><code class="language-sql">SELECT CategoryId, CategoryName
 FROM dbo.ForXmlCategory;
 
 SELECT ProductId, CategoryId, ProductName, MiddleName
 FROM dbo.ForXmlProduct;
 </code></pre>
-        <p>
-          Você verá categorias como <code>Accessories</code> e
-          <code>Clothing</code>, além de produtos como <code>Bike Rack</code> e
-          <code>Bike Stand</code>. Assim, muda apenas o modo XML que está sendo
-          observado.
-        </p>
-        <pre><code class="language-text">Accessories (1) | Clothing (2)
+<p>Você verá categorias como <code>Accessories</code> e <code>Clothing</code>, além de produtos como <code>Bike Rack</code> e <code>Bike Stand</code>. Assim, muda apenas o modo XML que está sendo observado.</p>
+<pre><code class="language-text">Accessories (1) | Clothing (2)
 Bike Rack (1) | Bike Stand (2) | Road Helmet (3)
 </code></pre>
-        <h2>FOR XML RAW: Um Elemento por Linha</h2>
-        <p>
-          O <code>RAW</code> é a forma mais direta. Cada linha vira um elemento,
-          e os aliases das colunas são atributos por padrão.
-        </p>
-        <pre><code class="language-sql">SELECT ProductId AS id, ProductName, CategoryId
+<h2>FOR XML RAW: Um Elemento por Linha</h2>
+<p>O <code>RAW</code> é a forma mais direta. Cada linha vira um elemento, e os aliases das colunas são atributos por padrão.</p>
+<pre><code class="language-sql">SELECT ProductId AS id, ProductName, CategoryId
 FROM dbo.ForXmlProduct
 ORDER BY ProductId
 FOR XML RAW('Product'), ROOT('Products'), TYPE;
 </code></pre>
-        <p>Cada produto fica em um elemento separado:</p>
-        <pre><code class="language-text">&lt;Products&gt;
+<p>Cada produto fica em um elemento separado:</p>
+<pre><code class="language-text">&lt;Products&gt;
   &lt;Product id="1" ProductName="Bike Rack" CategoryId="1"/&gt;
   &lt;Product id="2" ProductName="Bike Stand" CategoryId="1"/&gt;
 &lt;/Products&gt;
 </code></pre>
-        <p>
-          Use aliases simples com <code>RAW</code>. Com <code>AS @id</code>, o
-          caractere <code>@</code> pode ser codificado como
-          <code>_x0040_id</code>.
-        </p>
-        <h2>FOR XML AUTO: Deixe o JOIN Definir a Hierarquia</h2>
-        <p>
-          O <code>AUTO</code> usa a ordem das tabelas e dos JOINs para inferir a
-          hierarquia.
-        </p>
-        <pre><code class="language-sql">SELECT category.CategoryName AS name,
+<p>Use aliases simples com <code>RAW</code>. Com <code>AS @id</code>, o caractere <code>@</code> pode ser codificado como <code>_x0040_id</code>.</p>
+<h2>FOR XML AUTO: Deixe o JOIN Definir a Hierarquia</h2>
+<p>O <code>AUTO</code> usa a ordem das tabelas e dos JOINs para inferir a hierarquia.</p>
+<pre><code class="language-sql">SELECT category.CategoryName AS name,
        product.ProductName AS Product
 FROM dbo.ForXmlCategory AS category
 INNER JOIN dbo.ForXmlProduct AS product
@@ -762,8 +64,8 @@ INNER JOIN dbo.ForXmlProduct AS product
 ORDER BY category.CategoryId, product.ProductId
 FOR XML AUTO, ROOT('Catalog'), TYPE;
 </code></pre>
-        <p>O resultado organiza os produtos por categoria:</p>
-        <pre><code class="language-text">&lt;Catalog&gt;
+<p>O resultado organiza os produtos por categoria:</p>
+<pre><code class="language-text">&lt;Catalog&gt;
   &lt;category name="Accessories"&gt;
     &lt;product Product="Bike Rack"/&gt;
     &lt;product Product="Bike Stand"/&gt;
@@ -773,17 +75,10 @@ FOR XML AUTO, ROOT('Catalog'), TYPE;
   &lt;/category&gt;
 &lt;/Catalog&gt;
 </code></pre>
-        <p>
-          Esse formato é conciso, mas não use uma hierarquia inferida em
-          contratos externos rígidos que podem mudar.
-        </p>
-        <h2>FOR XML PATH: Controle Cada Atributo e Elemento</h2>
-        <p>
-          O <code>PATH</code> costuma ser o padrão recomendado.
-          <code>@id</code> cria um atributo, enquanto
-          <code>Name/text()</code> cria um elemento filho.
-        </p>
-        <pre><code class="language-sql">SELECT product.ProductId AS '@id',
+<p>Esse formato é conciso, mas não use uma hierarquia inferida em contratos externos rígidos que podem mudar.</p>
+<h2>FOR XML PATH: Controle Cada Atributo e Elemento</h2>
+<p>O <code>PATH</code> costuma ser o padrão recomendado. <code>@id</code> cria um atributo, enquanto <code>Name/text()</code> cria um elemento filho.</p>
+<pre><code class="language-sql">SELECT product.ProductId AS '@id',
        product.ProductName AS 'Name/text()',
        category.CategoryName AS 'Category/text()'
 FROM dbo.ForXmlProduct AS product
@@ -792,8 +87,8 @@ INNER JOIN dbo.ForXmlCategory AS category
 WHERE product.ProductId &lt;= 2
 FOR XML PATH('Product'), ROOT('Products'), TYPE;
 </code></pre>
-        <p>A estrutura fica explícita e fácil de validar:</p>
-        <pre><code class="language-text">&lt;Products&gt;
+<p>A estrutura fica explícita e fácil de validar:</p>
+<pre><code class="language-text">&lt;Products&gt;
   &lt;Product id="1"&gt;
     &lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;Category&gt;Accessories&lt;/Category&gt;
   &lt;/Product&gt;
@@ -802,12 +97,9 @@ FOR XML PATH('Product'), ROOT('Products'), TYPE;
   &lt;/Product&gt;
 &lt;/Products&gt;
 </code></pre>
-        <h2>FOR XML EXPLICIT: Reserve para Contratos Legados</h2>
-        <p>
-          O <code>EXPLICIT</code> é verboso, mas permite definir estruturas
-          históricas incomuns com <code>Tag</code> e <code>Parent</code>.
-        </p>
-        <pre><code class="language-sql">SELECT
+<h2>FOR XML EXPLICIT: Reserve para Contratos Legados</h2>
+<p>O <code>EXPLICIT</code> é verboso, mas permite definir estruturas históricas incomuns com <code>Tag</code> e <code>Parent</code>.</p>
+<pre><code class="language-sql">SELECT
   1 AS Tag, NULL AS Parent,
   category.CategoryId AS [Category!1!Id],
   category.CategoryName AS [Category!1!Name],
@@ -822,117 +114,58 @@ JOIN dbo.ForXmlProduct AS product
   ON product.CategoryId = category.CategoryId
 FOR XML EXPLICIT, ROOT('Catalog'), TYPE;
 </code></pre>
-        <pre><code class="language-text">&lt;Catalog&gt;
+<pre><code class="language-text">&lt;Catalog&gt;
   &lt;Category Id="1" Name="Accessories"&gt;
     &lt;Product Id="1" Name="Bike Rack"/&gt;
   &lt;/Category&gt;
 &lt;/Catalog&gt;
 </code></pre>
-        <p>
-          Prefira <code>PATH</code>, a menos que seja preciso manter um contrato
-          legado baseado em <code>EXPLICIT</code>.
-        </p>
-        <h2>ELEMENTS ABSENT: Remova Colunas Nulas</h2>
-        <p>
-          Com <code>ELEMENTS ABSENT</code>, uma coluna <code>NULL</code> não
-          vira um elemento no XML.
-        </p>
-        <pre><code class="language-sql">SELECT ProductName, MiddleName
+<p>Prefira <code>PATH</code>, a menos que seja preciso manter um contrato legado baseado em <code>EXPLICIT</code>.</p>
+<h2>ELEMENTS ABSENT: Remova Colunas Nulas</h2>
+<p>Com <code>ELEMENTS ABSENT</code>, uma coluna <code>NULL</code> não vira um elemento no XML.</p>
+<pre><code class="language-sql">SELECT ProductName, MiddleName
 FROM dbo.ForXmlProduct
 WHERE ProductId = 1
 FOR XML RAW('Product'), ELEMENTS ABSENT, TYPE;
 </code></pre>
-        <pre><code class="language-text">&lt;Product&gt;
+<pre><code class="language-text">&lt;Product&gt;
   &lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;
 &lt;/Product&gt;
 </code></pre>
-        <h2>ELEMENTS XSINIL: Mantenha a Coluna Nula</h2>
-        <p>
-          Com <code>XSINIL</code>, o valor nulo continua representado no
-          contrato como um elemento.
-        </p>
-        <pre><code class="language-sql">SELECT ProductName, MiddleName
+<h2>ELEMENTS XSINIL: Mantenha a Coluna Nula</h2>
+<p>Com <code>XSINIL</code>, o valor nulo continua representado no contrato como um elemento.</p>
+<pre><code class="language-sql">SELECT ProductName, MiddleName
 FROM dbo.ForXmlProduct
 WHERE ProductId = 1
 FOR XML RAW('Product'), ELEMENTS XSINIL, TYPE;
 </code></pre>
-        <pre><code class="language-text">&lt;Product xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
+<pre><code class="language-text">&lt;Product xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;
   &lt;ProductName&gt;Bike Rack&lt;/ProductName&gt;
   &lt;MiddleName xsi:nil="true"/&gt;
 &lt;/Product&gt;
 </code></pre>
-        <p>
-          Use <code>XSINIL</code> quando o consumidor precisa distinguir campo
-          ausente de valor nulo explícito.
-        </p>
-        <h2>BINARY BASE64: Codifique um Binário</h2>
-        <p>
-          Use <code>BINARY BASE64</code> somente quando o contrato realmente
-          espera o conteúdo binário no XML.
-        </p>
-        <pre><code class="language-sql">SELECT ProductId, Thumbnail
+<p>Use <code>XSINIL</code> quando o consumidor precisa distinguir campo ausente de valor nulo explícito.</p>
+<h2>BINARY BASE64: Codifique um Binário</h2>
+<p>Use <code>BINARY BASE64</code> somente quando o contrato realmente espera o conteúdo binário no XML.</p>
+<pre><code class="language-sql">SELECT ProductId, Thumbnail
 FROM dbo.ForXmlProduct
 WHERE ProductId = 1
 FOR XML RAW('Product'), BINARY BASE64, TYPE;
 </code></pre>
-        <pre><code class="language-text">&lt;Product ProductId="1" Thumbnail="R0lGODlh"/&gt;
+<pre><code class="language-text">&lt;Product ProductId="1" Thumbnail="R0lGODlh"/&gt;
 </code></pre>
-        <p>
-          Para arquivos maiores, object storage e uma URL assinada normalmente
-          são uma opção melhor.
-        </p>
-        <p>
-          A configuração completa, os seis formatos, as asserções e toda a
-          evidência estão no
-          <a
-            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml"
-            >laboratório de FOR XML</a
-          >.
-        </p>
-        <h2>Conclusão e Referências</h2>
-        <p>
-          Adote <code>FOR XML PATH</code> com <code>TYPE</code> como padrão para
-          contratos XML legíveis e estáveis no SQL Server. Use
-          <code>RAW</code> em exportações planas simples, reserve
-          <code>EXPLICIT</code> apenas para contratos legados específicos e
-          proteja o layout com asserções XPath rodando em Docker.
-        </p>
-        <ul>
-          <li>
-            <a
-              href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/generating-xml-with-for-xml-sql-server"
-              >Microsoft Learn: FOR XML (SQL Server)</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-generating-xml-with-for-xml"
-              >Microsoft Learn: Use PATH mode with FOR XML</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-generating-xml-with-for-xml-queries"
-              >Microsoft Learn: TYPE directive in FOR XML queries</a
-            >
-          </li>
-        </ul>
-      </article>
-    </main>
-    <footer class="site-footer">
-      <p>
-        SQL From Hell <span aria-hidden="true">/</span> Dados, código,
-        arquitetura e evidência reproduzível em Docker.
-      </p>
-      <div>
-        <a href="/blog/pt-br/rss.xml">RSS</a
-        ><a href="/blog/llms.txt">Índice para IA</a
-        ><a href="/blog/sitemap-index.xml">Mapa do site</a
-        ><a
-          href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs"
-          >GitHub Labs</a
-        >
-      </div>
-    </footer>
-  </body>
-</html>
+<p>Para arquivos maiores, object storage e uma URL assinada normalmente são uma opção melhor.</p>
+<p>A configuração completa, os seis formatos, as asserções e toda a evidência estão no <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/generating-xml-with-for-xml">laboratório de FOR XML</a>.</p>
+<h2>Artigos Relacionados</h2>
+<ul>
+<li><a href="/pt-br/articles/querying-xml-with-xquery/">Consultando XML com XQuery</a></li>
+<li><a href="/pt-br/articles/xml-columns-and-primary-xml-indexes/">Colunas XML e Índices XML</a></li>
+</ul>
+<h2>Conclusão e Referências</h2>
+<p>Adote <code>FOR XML PATH</code> com <code>TYPE</code> como padrão para contratos XML legíveis e estáveis no SQL Server. Use <code>RAW</code> em exportações planas simples, reserve <code>EXPLICIT</code> apenas para contratos legados específicos e proteja o layout com asserções XPath rodando em Docker.</p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/generating-xml-with-for-xml-sql-server">Microsoft Learn: FOR XML (SQL Server)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/use-path-mode-with-generating-xml-with-for-xml">Microsoft Learn: Use PATH mode with FOR XML</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/type-directive-in-generating-xml-with-for-xml-queries">Microsoft Learn: TYPE directive in FOR XML queries</a></li>
+</ul>
+</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Dados, código, arquitetura e evidência reproduzível em Docker.</p><div><a href="/blog/pt-br/rss.xml">RSS</a><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa do site</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>

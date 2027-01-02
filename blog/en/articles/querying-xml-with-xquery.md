@@ -49,34 +49,163 @@ flowchart LR
 - **Mutation scope**: Each `.modify()` call performs one XML DML operation (one replace, one insert, or one delete). For heavy structural rewrites of large documents, rebuild the document in application code or via `FOR XML`.
 - **Azure SQL compatibility**: All five XQuery methods and `WITH XMLNAMESPACES` behave identically in SQL Server 2022 and Azure SQL Database.
 
-## Short, Runnable Example
+## Reuse Two XML Notes
 
-### Create one small result
+The examples use one reusable document in `dbo.XQueryDocumentProbe`:
 
 ```sql
-DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
-
-SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
-       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
+SELECT DocumentId, Payload, CategoryName
+FROM dbo.XQueryDocumentProbe;
 ```
 
-Expected result:
+The first note has `id=1`, `heading=Reminder`, and `date=2026-01-15`. The second has `id=2` and `heading=Reply`. That is enough to test reading, filtering, shredding, and mutation.
 
 ```text
-1 | Bike Rack
-PASS: matching Product was found.
+Document 1: Reminder
+Document 2: Reply
 ```
 
-### Verify the result
+## value(): Extract One Typed Scalar
+
+Use `[1]` when the XQuery path should return one value. The result is cast directly to a T-SQL type.
+
+```sql
+SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+DocumentId  NoteId  Heading
+1           1       Reminder
+2           2       Reply
+```
+
+## value(): Read an Attribute
+
+Attribute paths use `@mail` instead of a child-element path.
+
+```sql
+SELECT
+    noteNode.value('from[1]/@mail', 'varchar(50)') AS SenderMail,
+    noteNode.value('to[1]/@mail', 'varchar(50)') AS RecipientMail
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+ana@example.com | maria@example.com
+maria@example.com | ana@example.com
+```
+
+## exist(): Test Whether a Path Exists
+
+Use `exist()` for filtering. It returns `1`, `0`, or `NULL`, without forcing one XML value into a scalar column.
+
+```sql
+SELECT DocumentId
+FROM dbo.XQueryDocumentProbe
+WHERE Payload.exist('/note[id="2"]') = 1;
+```
+
+```text
+DocumentId
+2
+```
+
+## nodes(): Shred Repeating Elements into Rows
+
+Use `nodes()` when one XML document should produce one or more relational rows.
+
+```sql
+SELECT
+    probe.DocumentId,
+    noteNode.value('id[1]', 'int') AS NoteId,
+    noteNode.value('date[1]', 'date') AS EventDate
+FROM dbo.XQueryDocumentProbe AS probe
+CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+```
+
+```text
+1 | 1 | 2026-01-15
+2 | 2 | 2026-01-16
+```
+
+## query(): Return an XML Fragment
+
+Use `query()` when the consumer needs an XML fragment rather than a scalar value.
 
 ```sql
 DECLARE @Xml XML = N'<Catalog><Product Id="1"><Name>Bike Rack</Name></Product></Catalog>';
 
-IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
-  PRINT 'PASS: matching Product was found.';
+SELECT @Xml.query('/Catalog/Product[@Id=1]') AS MatchingProduct;
 ```
 
-The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+```text
+<Product Id="1"><Name>Bike Rack</Name></Product>
+```
+
+## modify(): Replace Text and an Attribute
+
+XML DML is atomic and uses `modify()` for replace, insert, and delete operations.
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+
+SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
+SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
+
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="4">Adidas</Product></Wardrobe>
+```
+
+## modify(): Insert and Delete Nodes
+
+Each `modify()` call performs one focused XML DML action.
+
+```sql
+DECLARE @Xml XML = N'<Wardrobe><Product Id="1">Nike</Product></Wardrobe>';
+
+SET @Xml.modify('insert <Product Id="5">Reebok</Product> as last into (/Wardrobe)[1]');
+SET @Xml.modify('delete (/Wardrobe/Product[1])[1]');
+
+SELECT @Xml;
+```
+
+```text
+<Wardrobe><Product Id="5">Reebok</Product></Wardrobe>
+```
+
+## WITH XMLNAMESPACES: Read Default and Prefixed Namespaces
+
+A namespace mismatch returns no rows without necessarily raising an error. Declare every namespace used by the XPath expression.
+
+```sql
+WITH XMLNAMESPACES (
+    DEFAULT 'http://tempuri.org/',
+    'http://tempuri2.org/' AS ns2
+)
+SELECT regionNode.value('@Name', 'varchar(25)') AS StateName,
+       regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
+FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
+```
+
+```text
+Parana | Active
+```
+
+The complete setup, mutations, namespace scenario, assertions, and full evidence are in the [XQuery lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery).
+
+## Related Articles
+
+- [Generating XML with FOR XML](/en/articles/generating-xml-with-for-xml/)
+- [XML Columns and Primary XML Indexes](/en/articles/xml-columns-and-primary-xml-indexes/)
 
 ## Conclusion and References
 
