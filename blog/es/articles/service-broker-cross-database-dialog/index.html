@@ -1,9 +1,343 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Service Broker: diálogos de solicitud y respuesta entre bases de datos | SQL From Hell</title><meta name="description" content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."><link rel="canonical" href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"><meta property="og:type" content="article"><meta property="og:title" content="Service Broker: diálogos de solicitud y respuesta entre bases de datos"><meta property="og:description" content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."><meta property="og:url" content="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Service Broker: diálogos de solicitud y respuesta entre bases de datos"><meta name="twitter:description" content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/es/rss.xml"><link rel="alternate" type="text/markdown" title="Service Broker: diálogos de solicitud y respuesta entre bases de datos Markdown" href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/service-broker-cross-database-dialog/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/service-broker-cross-database-dialog/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Service Broker: diálogos de solicitud y respuesta entre bases de datos","headline":"Service Broker: diálogos de solicitud y respuesta entre bases de datos","description":"Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos.","url":"https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/","inLanguage":"es","datePublished":"2027-01-01T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Saltar al contenido</a><header class="site-header"><a href="/blog/es/" class="brand" aria-label="Página de inicio de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navegación principal"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/es/" aria-current="page">Blog</a></div></details><a href="/blog/es/articles/">Artículos</a><a href="/blog/es/about/">Acerca de</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Seleccionar idioma"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/service-broker-cross-database-dialog/" lang="en">English</a><a href="/blog/pt-br/articles/service-broker-cross-database-dialog/" lang="pt-BR">Português</a><a href="/blog/es/articles/service-broker-cross-database-dialog/" lang="es" aria-current="page">Español</a><a href="/blog/fr/articles/service-broker-cross-database-dialog/" lang="fr">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avanzado / Laboratorio Docker</p><h1>Service Broker: diálogos de solicitud y respuesta entre bases de datos</h1><p class="hero-copy">Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos.</p><div class="article-meta"><span>Por Paulo R. Pereira Jr.</span><span>Publicado: <time datetime="2027-01-01">2027-01-01</time></span><span>Actualizado: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/es/articles/service-broker-cross-database-dialog.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog" target="_blank" rel="noopener noreferrer">Abrir carpeta del lab en GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg" alt="Diagrama de una conversación de solicitud y respuesta entre dos bases de datos con Service Broker." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratorio Reproducible / <code>service-broker-cross-database-dialog</code></p><h2 id="lab-panel-heading">Ejecuta este artículo localmente con Docker</h2><p class="lab-panel-intro">Todos los archivos fuente, pruebas, configuración Docker, scripts y evidencias de salida están publicados en una carpeta independiente en GitHub para que puedas inspeccionarlos o volver a ejecutarlos.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Salida verificada: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog" target="_blank" rel="noopener noreferrer">Abrir carpeta del lab en GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/README.md" target="_blank" rel="noopener noreferrer">README del lab</a></div></section><h2>Problema</h2>
-<p>El trabajo distribuido suele requerir que una base solicite un resultado a otra mientras conserva la operación iniciadora. Una procedure remota deja fuera del motor los reintentos, la entrega y la correlación de la respuesta.</p>
-<p>Service Broker puede transportar la solicitud y la respuesta como una conversación transacional y ordenada. La topología solo es confiable cuando los tipos de mensaje y los contratos coinciden en ambas bases y el modelo de seguridad es deliberado.</p>
-<h2>Ejemplo Mínimo</h2>
-<p>Una sola conversación puede enviar una solicitud antes de implementar por completo el servicio de destino:</p>
-<pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171915" />
+    <title>
+      Service Broker: diálogos de solicitud y respuesta entre bases de datos |
+      SQL From Hell
+    </title>
+    <meta
+      name="description"
+      content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."
+    />
+    <link
+      rel="canonical"
+      href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Service Broker: diálogos de solicitud y respuesta entre bases de datos"
+    />
+    <meta
+      property="og:description"
+      content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."
+    />
+    <meta
+      property="og:url"
+      content="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"
+    />
+    <meta
+      property="og:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg"
+    />
+    <meta property="og:site_name" content="SQL From Hell" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Service Broker: diálogos de solicitud y respuesta entre bases de datos"
+    />
+    <meta
+      name="twitter:description"
+      content="Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos."
+    />
+    <meta
+      name="twitter:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg"
+    />
+    <link rel="icon" href="/blog/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="SQL From Hell"
+      href="/blog/es/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Service Broker: diálogos de solicitud y respuesta entre bases de datos Markdown"
+      href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog.md"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://paulorobertouri.github.io/blog/pt-br/articles/service-broker-cross-database-dialog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://paulorobertouri.github.io/blog/fr/articles/service-broker-cross-database-dialog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://paulorobertouri.github.io/blog/en/articles/service-broker-cross-database-dialog/"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "Service Broker: diálogos de solicitud y respuesta entre bases de datos",
+        "headline": "Service Broker: diálogos de solicitud y respuesta entre bases de datos",
+        "description": "Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos.",
+        "url": "https://paulorobertouri.github.io/blog/es/articles/service-broker-cross-database-dialog/",
+        "inLanguage": "es",
+        "datePublished": "2027-01-01T00:00:00.000Z",
+        "dateModified": "2027-01-01T00:00:00.000Z",
+        "author": {
+          "@type": "Person",
+          "name": "Paulo R. Pereira Jr.",
+          "url": "https://paulorobertouri.github.io/"
+        },
+        "publisher": { "@type": "Person", "name": "Paulo R. Pereira Jr." }
+      }
+    </script>
+    <link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="site-header">
+      <a
+        href="/blog/es/"
+        class="brand"
+        aria-label="Página de inicio de SQL From Hell"
+        ><span class="brand-mark" aria-hidden="true">&gt;_</span
+        ><span class="brand-name">SQL <b>FROM</b> HELL</span></a
+      >
+      <nav aria-label="Navegación principal">
+        <details id="blog-project-links" class="project-dropdown">
+          <summary aria-label="Open project navigation">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect></svg
+            ><span class="project-label">Projects</span>
+          </summary>
+          <div class="project-menu">
+            <a href="https://paulorobertouri.github.io/">Profile</a
+            ><a href="https://paulorobertouri.github.io/curriculum-tools/"
+              >CV Tools</a
+            ><a href="https://paulorobertouri.github.io/ai-image-detector/"
+              >Image AI</a
+            ><a href="/blog/es/" aria-current="page">Blog</a>
+          </div>
+        </details>
+        <a href="/blog/es/articles/">Artículos</a
+        ><a href="/blog/es/about/">Acerca de</a
+        ><button
+          id="blog-theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="theme-icon theme-icon-light"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <circle
+              cx="8"
+              cy="8"
+              r="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></circle>
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><svg
+            class="theme-icon theme-icon-dark"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <path
+              d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><span class="theme-label">Light</span>
+        </button>
+        <details class="language-switcher">
+          <summary aria-label="Seleccionar idioma">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path
+                d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+              ></path></svg
+            ><span class="language-label">Language</span>
+          </summary>
+          <div class="language-menu">
+            <a
+              href="/blog/en/articles/service-broker-cross-database-dialog/"
+              lang="en"
+              >English</a
+            ><a
+              href="/blog/pt-br/articles/service-broker-cross-database-dialog/"
+              lang="pt-BR"
+              >Português</a
+            ><a
+              href="/blog/es/articles/service-broker-cross-database-dialog/"
+              lang="es"
+              aria-current="page"
+              >Español</a
+            ><a
+              href="/blog/fr/articles/service-broker-cross-database-dialog/"
+              lang="fr"
+              >Français</a
+            >
+          </div>
+        </details>
+      </nav>
+      <script type="module">
+        var e = document.querySelector(`#blog-theme-toggle`),
+          t = localStorage.getItem(`sqlfromhell.theme.v1`),
+          n = (t) => {
+            if (((document.documentElement.dataset.theme = t), e)) {
+              let n = e.querySelector(`.theme-label`);
+              (n && (n.textContent = t === `light` ? `Light` : `Dark`),
+                (e.dataset.mode = t),
+                e.setAttribute(
+                  `aria-label`,
+                  t === `light`
+                    ? `Switch to dark mode`
+                    : `Switch to light mode`,
+                ));
+            }
+          };
+        (n(t === `dark` ? `dark` : `light`),
+          e?.addEventListener(`click`, () => {
+            let e =
+              document.documentElement.dataset.theme === `dark`
+                ? `light`
+                : `dark`;
+            (localStorage.setItem(`sqlfromhell.theme.v1`, e), n(e));
+          }));
+      </script>
+    </header>
+    <main id="main">
+      <article class="prose shell">
+        <p class="eyebrow">Development / avanzado / Laboratorio Docker</p>
+        <h1>
+          Service Broker: diálogos de solicitud y respuesta entre bases de datos
+        </h1>
+        <p class="hero-copy">
+          Diseña una conversación entre dos bases de datos SQL Server con
+          contratos, rutas, permisos y manejo de errores explícitos.
+        </p>
+        <div class="article-meta">
+          <span>Por Paulo R. Pereira Jr.</span
+          ><span>Publicado: <time datetime="2027-01-01">2027-01-01</time></span
+          ><span
+            >Actualizado: <time datetime="2027-01-01">2027-01-01</time></span
+          ><a href="/blog/es/articles/service-broker-cross-database-dialog.md"
+            >Markdown (.md)</a
+          ><a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Abrir carpeta del lab en GitHub</a
+          >
+        </div>
+        <figure class="hero-figure">
+          <img
+            src="/blog/labs/service-broker-cross-database-dialog/images/001-service-broker-cross-database-dialog.svg"
+            alt="Diagrama de una conversación de solicitud y respuesta entre dos bases de datos con Service Broker."
+            width="1200"
+            height="675"
+          />
+        </figure>
+        <section class="lab-panel" aria-labelledby="lab-panel-heading">
+          <div class="lab-panel-header">
+            <div>
+              <p class="eyebrow">
+                Laboratorio Reproducible /
+                <code>service-broker-cross-database-dialog</code>
+              </p>
+              <h2 id="lab-panel-heading">
+                Ejecuta este artículo localmente con Docker
+              </h2>
+              <p class="lab-panel-intro">
+                Todos los archivos fuente, pruebas, configuración Docker,
+                scripts y evidencias de salida están publicados en una carpeta
+                independiente en GitHub para que puedas inspeccionarlos o volver
+                a ejecutarlos.
+              </p>
+            </div>
+            <div class="lab-verified-box">
+              <span class="lab-status-pill">Salida verificada: PASSED</span>
+              <p class="lab-engine-meta">
+                mcr.microsoft.com/mssql/server:2022-latest
+              </p>
+              <p class="lab-engine-meta">2027-01-01</p>
+            </div>
+          </div>
+          <div class="lab-actions">
+            <a
+              class="button"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir carpeta del lab en GitHub</a
+            ><a
+              class="button secondary"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/service-broker-cross-database-dialog/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >README del lab</a
+            >
+          </div>
+        </section>
+        <h2>Problema</h2>
+        <p>
+          El trabajo distribuido suele requerir que una base solicite un
+          resultado a otra mientras conserva la operación iniciadora. Una
+          procedure remota deja fuera del motor los reintentos, la entrega y la
+          correlación de la respuesta.
+        </p>
+        <p>
+          Service Broker puede transportar la solicitud y la respuesta como una
+          conversación transacional y ordenada. La topología solo es confiable
+          cuando los tipos de mensaje y los contratos coinciden en ambas bases y
+          el modelo de seguridad es deliberado.
+        </p>
+        <h2>Ejemplo Mínimo</h2>
+        <p>
+          Una sola conversación puede enviar una solicitud antes de implementar
+          por completo el servicio de destino:
+        </p>
+        <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
 
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SfhInitiatorService
@@ -14,10 +348,338 @@ WITH ENCRYPTION = OFF;
 SEND ON CONVERSATION @DialogHandle
 MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
 </code></pre>
-<p>Resultado esperado: un mensaje <code>SfhRequest</code> entregado con <code>REQ-1001</code>.</p>
-<h2>Modelo de Conversación</h2>
-<p>La conversación tiene un iniciador y un destino. El iniciador envía una solicitud, el destino la recibe y responde con el mismo identificador de conversación, y cada lado finaliza después de procesar el último mensaje de aplicación o sistema.</p>
-<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 494" width="910" height="494" role="img" class="mermaid-svg"><title>Sequence diagram: Base de la Aplicación, Cola del Iniciador, Cola de Destino, Base de Destino</title><defs><marker id="sfh-seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="910" height="494" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><g><line x1="125" y1="70" x2="125" y2="472" stroke="#b8b2a5" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="43" y="26" width="164" height="44" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="125" y="53" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Base de la Aplicación</text></g><g><line x1="345" y1="70" x2="345" y2="472" stroke="#b8b2a5" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="263" y="26" width="164" height="44" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="345" y="53" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Cola del Iniciador</text></g><g><line x1="565" y1="70" x2="565" y2="472" stroke="#b8b2a5" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="483" y="26" width="164" height="44" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="565" y="53" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Cola de Destino</text></g><g><line x1="785" y1="70" x2="785" y2="472" stroke="#b8b2a5" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="703" y="26" width="164" height="44" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="785" y="53" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Base de Destino</text></g><g><line x1="125" y1="104" x2="345" y2="104" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="235" y="95" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Iniciar diálogo</text></g><g><line x1="345" y1="158" x2="565" y2="158" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="455" y="149" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Enviar solicitud XML</text></g><g><line x1="785" y1="212" x2="565" y2="212" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="675" y="203" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Recibir solicitud</text></g><g><line x1="785" y1="266" x2="345" y2="266" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="565" y="257" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Enviar respuesta XML</text></g><g><line x1="125" y1="320" x2="345" y2="320" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="235" y="311" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Recibir respuesta</text></g><g><line x1="125" y1="374" x2="345" y2="374" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="235" y="365" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Finalizar conversación</text></g><g><line x1="785" y1="428" x2="565" y2="428" stroke="#171915" stroke-width="2" marker-end="url(#sfh-seq-arrow)"/><text x="675" y="419" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">Finalizar conversación</text></g></svg></div><details class="diagram-source"><summary>Ver código Mermaid</summary><pre><code class="language-mermaid">sequenceDiagram
+        <p>
+          Resultado esperado: un mensaje <code>SfhRequest</code> entregado con
+          <code>REQ-1001</code>.
+        </p>
+        <h2>Modelo de Conversación</h2>
+        <p>
+          La conversación tiene un iniciador y un destino. El iniciador envía
+          una solicitud, el destino la recibe y responde con el mismo
+          identificador de conversación, y cada lado finaliza después de
+          procesar el último mensaje de aplicación o sistema.
+        </p>
+        <figure class="diagram-figure">
+          <div class="diagram-canvas">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 910 494"
+              width="910"
+              height="494"
+              role="img"
+              class="mermaid-svg"
+            >
+              <title>
+                Sequence diagram: Base de la Aplicación, Cola del Iniciador,
+                Cola de Destino, Base de Destino
+              </title>
+              <defs>
+                <marker
+                  id="sfh-seq-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#171915" />
+                </marker>
+              </defs>
+              <rect
+                width="910"
+                height="494"
+                fill="#ede8dc"
+                stroke="#b8b2a5"
+                stroke-width="1"
+              />
+              <g>
+                <line
+                  x1="125"
+                  y1="70"
+                  x2="125"
+                  y2="472"
+                  stroke="#b8b2a5"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <rect
+                  x="43"
+                  y="26"
+                  width="164"
+                  height="44"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="125"
+                  y="53"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Base de la Aplicación
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="345"
+                  y1="70"
+                  x2="345"
+                  y2="472"
+                  stroke="#b8b2a5"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <rect
+                  x="263"
+                  y="26"
+                  width="164"
+                  height="44"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="345"
+                  y="53"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Cola del Iniciador
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="565"
+                  y1="70"
+                  x2="565"
+                  y2="472"
+                  stroke="#b8b2a5"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <rect
+                  x="483"
+                  y="26"
+                  width="164"
+                  height="44"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="565"
+                  y="53"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Cola de Destino
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="785"
+                  y1="70"
+                  x2="785"
+                  y2="472"
+                  stroke="#b8b2a5"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 5"
+                />
+                <rect
+                  x="703"
+                  y="26"
+                  width="164"
+                  height="44"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="785"
+                  y="53"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Base de Destino
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="125"
+                  y1="104"
+                  x2="345"
+                  y2="104"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="235"
+                  y="95"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Iniciar diálogo
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="345"
+                  y1="158"
+                  x2="565"
+                  y2="158"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="455"
+                  y="149"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Enviar solicitud XML
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="785"
+                  y1="212"
+                  x2="565"
+                  y2="212"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="675"
+                  y="203"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Recibir solicitud
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="785"
+                  y1="266"
+                  x2="345"
+                  y2="266"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="565"
+                  y="257"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Enviar respuesta XML
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="125"
+                  y1="320"
+                  x2="345"
+                  y2="320"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="235"
+                  y="311"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Recibir respuesta
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="125"
+                  y1="374"
+                  x2="345"
+                  y2="374"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="235"
+                  y="365"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Finalizar conversación
+                </text>
+              </g>
+              <g>
+                <line
+                  x1="785"
+                  y1="428"
+                  x2="565"
+                  y2="428"
+                  stroke="#171915"
+                  stroke-width="2"
+                  marker-end="url(#sfh-seq-arrow)"
+                />
+                <text
+                  x="675"
+                  y="419"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="11.5"
+                  font-weight="600"
+                >
+                  Finalizar conversación
+                </text>
+              </g>
+            </svg>
+          </div>
+          <details class="diagram-source">
+            <summary>Ver código Mermaid</summary>
+            <pre><code class="language-mermaid">sequenceDiagram
   participant A as Base de la Aplicación
   participant I as Cola del Iniciador
   participant T as Cola de Destino
@@ -28,59 +690,123 @@ MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/Cor
   B-&gt;&gt;I: Enviar respuesta XML
   A-&gt;&gt;I: Recibir respuesta
   A-&gt;&gt;I: Finalizar conversación
-  B-&gt;&gt;T: Finalizar conversación</code></pre></details></figure>
-<h2>Seguridad y Rutas</h2>
-<p>Los tipos de mensaje y los nombres de contrato deben tener definiciones equivalentes en ambas bases. Los diálogos dentro de la misma instancia pueden usar rutas y certificados limitados; las instalaciones remotas también requieren endpoints y seguridad de ruta.</p>
-<p>No uses <code>TRUSTWORTHY ON</code> como sustituto general de la autorización de Service Broker. Otorga acceso amplio a la base y solo debe usarse cuando la política lo exija. Prefiere certificados o autenticación de Windows con permisos mínimos.</p>
-<h2>Límites de Confiabilidad</h2>
-<p>El identificador de conversación correlaciona una solicitud y una respuesta. No reutilices identificadores cerrados ni revertidos por rollback. No asumas que la respuesta llegará antes del commit de la transacción iniciadora.</p>
-<p>Gestiona explícitamente los mensajes <code>Error</code> y <code>EndDialog</code>. Monitorea <code>sys.transmission_queue</code> para mensajes no entregados y <code>sys.conversation_endpoints</code> para el estado de las conversaciones. Define timeout, reintento y dead-letter en la aplicación.</p>
-<h2>Casos de Uso y Compromisos</h2>
-<p>Los diálogos entre bases son adecuados para topologías controladas de SQL Server que requieren intercambios transaccionales, ordenados y asincrónicos. No son una buena opción para servicios expuestos a internet, payloads grandes o sistemas que necesitan APIs independientes con reintentos externos durables.</p>
-<p>En Azure SQL Database, usa Azure Service Bus o Queue Storage con outbox explícito. Azure SQL Managed Instance puede admitir Service Broker, pero la red y las rutas aún requieren validación.</p>
-<h2>Tipos de Mensaje Coincidentes</h2>
-<pre><code class="language-sql">CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
-CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
-</code></pre>
-<h2>Contrato Coincidente</h2>
-<pre><code class="language-sql">CREATE CONTRACT SfhDialogContract
-(
-  SfhRequest SENT BY INITIATOR,
-  SfhResponse SENT BY TARGET
-);
-</code></pre>
-<h2>Enviar la Solicitud</h2>
-<pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
+  B-&gt;&gt;T: Finalizar conversación</code></pre>
+          </details>
+        </figure>
+        <h2>Seguridad y Rutas</h2>
+        <p>
+          Los tipos de mensaje y los nombres de contrato deben tener
+          definiciones equivalentes en ambas bases. Los diálogos dentro de la
+          misma instancia pueden usar rutas y certificados limitados; las
+          instalaciones remotas también requieren endpoints y seguridad de ruta.
+        </p>
+        <p>
+          No uses <code>TRUSTWORTHY ON</code> como sustituto general de la
+          autorización de Service Broker. Otorga acceso amplio a la base y solo
+          debe usarse cuando la política lo exija. Prefiere certificados o
+          autenticación de Windows con permisos mínimos.
+        </p>
+        <h2>Límites de Confiabilidad</h2>
+        <p>
+          El identificador de conversación correlaciona una solicitud y una
+          respuesta. No reutilices identificadores cerrados ni revertidos por
+          rollback. No asumas que la respuesta llegará antes del commit de la
+          transacción iniciadora.
+        </p>
+        <p>
+          Gestiona explícitamente los mensajes <code>Error</code> y
+          <code>EndDialog</code>. Monitorea
+          <code>sys.transmission_queue</code> para mensajes no entregados y
+          <code>sys.conversation_endpoints</code> para el estado de las
+          conversaciones. Define timeout, reintento y dead-letter en la
+          aplicación.
+        </p>
+        <h2>Casos de Uso y Compromisos</h2>
+        <p>
+          Los diálogos entre bases son adecuados para topologías controladas de
+          SQL Server que requieren intercambios transaccionales, ordenados y
+          asincrónicos. No son una buena opción para servicios expuestos a
+          internet, payloads grandes o sistemas que necesitan APIs
+          independientes con reintentos externos durables.
+        </p>
+        <p>
+          En Azure SQL Database, usa Azure Service Bus o Queue Storage con
+          outbox explícito. Azure SQL Managed Instance puede admitir Service
+          Broker, pero la red y las rutas aún requieren validación.
+        </p>
+        <h2>Ejemplo Corto Ejecutable</h2>
+        <h3>Crear un resultado pequeño</h3>
+        <pre><code class="language-sql">DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
 ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
+
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest
-(N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
+MESSAGE TYPE SfhRequest (N'&lt;Request&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;/Request&gt;');
 </code></pre>
-<h2>Responder en la Base de Destino</h2>
-<pre><code class="language-sql">RECEIVE TOP (1) @Request = CAST(message_body AS XML),
-  @DialogHandle = conversation_handle
-FROM dbo.SfhTargetQueue;
-SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhResponse
-(N'&lt;Response&gt;&lt;CorrelationKey&gt;REQ-1001&lt;/CorrelationKey&gt;&lt;Status&gt;processed&lt;/Status&gt;&lt;/Response&gt;');
-</code></pre>
-<h2>Recibir la Respuesta y Finalizar</h2>
-<pre><code class="language-text">processed
+        <p>Resultado esperado:</p>
+        <pre><code class="language-text">processed
 PASS: REQ-1001 response recorded.
 </code></pre>
-<p>La configuración completa está en el <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog">laboratorio cross-database</a>.</p>
-<h2>Artículos Relacionados</h2>
-<ul>
-<li><a href="/es/articles/service-broker-monologue-in-docker/">Monólogo de Service Broker</a></li>
-<li><a href="/es/articles/service-broker-queue-activation/">Activación de Cola de Service Broker</a></li>
-</ul>
-<h2>Conclusión y Referencias</h2>
-<p>Usa contratos explícitos de solicitud y respuesta, una conversación por operación lógica y observabilidad del ciclo de vida. El laboratorio verifica el intercambio completo en SQL Server 2022.</p>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker">Microsoft Learn: Service Broker</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-security">Microsoft Learn: Seguridad de Service Broker</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/routes">Microsoft Learn: Rutas</a></li>
-</ul>
-</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Datos, código, arquitectura y evidencia reproducible en Docker.</p><div><a href="/blog/es/rss.xml">RSS</a><a href="/blog/llms.txt">Índice para IA</a><a href="/blog/sitemap-index.xml">Mapa del sitio</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>
+        <h3>Verificar el resultado</h3>
+        <pre><code class="language-sql">DECLARE @Response XML;
+
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML)
+FROM dbo.SfhInitiatorQueue;
+
+SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+</code></pre>
+        <p>
+          The complete setup, assertion scripts, and full evidence are in the
+          <a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog"
+            >runnable lab</a
+          >.
+        </p>
+        <h2>Conclusión y Referencias</h2>
+        <p>
+          Usa contratos explícitos de solicitud y respuesta, una conversación
+          por operación lógica y observabilidad del ciclo de vida. El
+          laboratorio verifica el intercambio completo en SQL Server 2022.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker"
+              >Microsoft Learn: Service Broker</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-service-broker-security"
+              >Microsoft Learn: Seguridad de Service Broker</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/routes"
+              >Microsoft Learn: Rutas</a
+            >
+          </li>
+        </ul>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>
+        SQL From Hell <span aria-hidden="true">/</span> Datos, código,
+        arquitectura y evidencia reproducible en Docker.
+      </p>
+      <div>
+        <a href="/blog/es/rss.xml">RSS</a
+        ><a href="/blog/llms.txt">Índice para IA</a
+        ><a href="/blog/sitemap-index.xml">Mapa del sitio</a
+        ><a
+          href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs"
+          >GitHub Labs</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

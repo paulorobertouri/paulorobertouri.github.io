@@ -45,8 +45,6 @@ flowchart LR
 - **Valores nulos y binarios**: `ELEMENTS ABSENT` omite nodos nulos, `ELEMENTS XSINIL` genera `xsi:nil="true"`, y `BINARY BASE64` incrementa el tamaño del payload en un 33% aproximado.
 - **Azure SQL**: Todos los modos mostrados funcionan de manera equivalente en SQL Server 2022 y Azure SQL Database.
 
-
-
 ## Reutiliza las Mismas Tablas
 
 Estos ejemplos usan el mismo escenario de dos tablas pequeñas:

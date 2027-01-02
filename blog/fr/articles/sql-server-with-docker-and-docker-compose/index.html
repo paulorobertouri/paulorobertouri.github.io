@@ -1,18 +1,671 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Exécuter SQL Server avec Docker et Docker Compose | SQL From Hell</title><meta name="description" content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"><meta property="og:type" content="article"><meta property="og:title" content="Exécuter SQL Server avec Docker et Docker Compose"><meta property="og:description" content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Exécuter SQL Server avec Docker et Docker Compose"><meta name="twitter:description" content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Exécuter SQL Server avec Docker et Docker Compose Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/sql-server-with-docker-and-docker-compose/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Exécuter SQL Server avec Docker et Docker Compose","headline":"Exécuter SQL Server avec Docker et Docker Compose","description":"Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles.","url":"https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/","inLanguage":"fr","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/fr/" aria-current="page">Blog</a></div></details><a href="/blog/fr/articles/">Articles</a><a href="/blog/fr/about/">À propos</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Sélectionner la langue"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/sql-server-with-docker-and-docker-compose/" lang="en">English</a><a href="/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/" lang="pt-BR">Português</a><a href="/blog/es/articles/sql-server-with-docker-and-docker-compose/" lang="es">Español</a><a href="/blog/fr/articles/sql-server-with-docker-and-docker-compose/" lang="fr" aria-current="page">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermédiaire / Laboratoire Docker</p><h1>Exécuter SQL Server avec Docker et Docker Compose</h1><p class="hero-copy">Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles.</p><div class="article-meta"><span>Par Paulo R. Pereira Jr.</span><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/fr/articles/sql-server-with-docker-and-docker-compose.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg" alt="Diagramme du cycle de vie d'un laboratoire SQL Server sous Docker : démarrage, préparation, validation et nettoyage." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratoire Reproductible / <code>sql-server-with-docker-and-docker-compose</code></p><h2 id="lab-panel-heading">Exécutez cet article localement avec Docker</h2><p class="lab-panel-intro">Tous les fichiers source, tests, fichiers Docker, scripts et sorties capturées sont publiés dans un dossier autonome sur GitHub afin que vous puissiez inspecter ou relancer chaque test.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Sortie vérifiée: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/README.md" target="_blank" rel="noopener noreferrer">README du lab</a></div></section><h2>Problème</h2>
-<p>Tester du T-SQL sur un serveur de développement partagé ou sur une installation locale ancienne introduit un état caché. Des tables oubliées, des options de base modifiées et des différences d'outillage entre Windows et Linux rendent toute expérience difficile à reproduire.</p>
-<p>L'objectif est de fournir un environnement autonome SQL Server 2022 Developer Edition via Docker Compose qui démarre proprement, attend le healthcheck SQL réel, exécute la préparation et les assertions dans le conteneur, enregistre les sorties dans <code>/output</code> et nettoie tout à la fin.</p>
-<h2>Solution et Architecture</h2>
-<p>Docker constitue la frontière d'exécution portable. L'image <code>mcr.microsoft.com/mssql/server:2022-latest</code> embarque déjà <code>/opt/mssql-tools18/bin/sqlcmd</code>, évitant toute installation SQL sur l'hôte. Un script Node.js unique (<code>run.mjs</code>) gère le cycle complet tandis que <code>run.sh</code> et <code>run.ps1</code> relaient simplement les arguments.</p>
-<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1795 134" width="1795" height="134" role="img" class="mermaid-svg"><title>Diagram: Runner: run.mjs / .sh / .ps1 -&gt; Docker Compose up --wait -&gt; Conteneur SQL Server 2022 -&gt; src/01..03 Étapes SQL -&gt; tests/01-verify.sql -&gt; output/demo.txt + tests.txt -&gt; src/09-cleanup.sql + down -v</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="1795" height="134" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 219 67 C 255 67, 255 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 67 C 512 67, 512 67, 548 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 733 67 C 769 67, 769 67, 805 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 990 67 C 1026 67, 1026 67, 1062 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 1247 67 C 1283 67, 1283 67, 1319 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 1504 67 C 1540 67, 1540 67, 1576 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="34" y="34" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="126.5" y="64" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Runner: run.mjs /</text><text x="126.5" y="80" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">.sh / .ps1</text></g><g><rect x="291" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Docker Compose up</text><text x="383.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">--wait</text></g><g><rect x="548" y="34" width="185" height="66" rx="12" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="640.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Conteneur SQL Server</text><text x="640.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">2022</text></g><g><rect x="805" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="897.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">src/01..03 Étapes</text><text x="897.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">SQL</text></g><g><rect x="1062" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="1154.5" y="72" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">tests/01-verify.sql</text></g><g><rect x="1319" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="1411.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">output/demo.txt +</text><text x="1411.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">tests.txt</text></g><g><rect x="1576" y="34" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="1668.5" y="64" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">src/09-cleanup.sql +</text><text x="1668.5" y="80" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">down -v</text></g></svg></div><details class="diagram-source"><summary>Voir la source Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171915" />
+    <title>
+      Exécuter SQL Server avec Docker et Docker Compose | SQL From Hell
+    </title>
+    <meta
+      name="description"
+      content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."
+    />
+    <link
+      rel="canonical"
+      href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Exécuter SQL Server avec Docker et Docker Compose"
+    />
+    <meta
+      property="og:description"
+      content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."
+    />
+    <meta
+      property="og:url"
+      content="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <meta
+      property="og:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg"
+    />
+    <meta property="og:site_name" content="SQL From Hell" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Exécuter SQL Server avec Docker et Docker Compose"
+    />
+    <meta
+      name="twitter:description"
+      content="Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles."
+    />
+    <meta
+      name="twitter:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg"
+    />
+    <link rel="icon" href="/blog/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="SQL From Hell"
+      href="/blog/fr/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Exécuter SQL Server avec Docker et Docker Compose Markdown"
+      href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose.md"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://paulorobertouri.github.io/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://paulorobertouri.github.io/blog/es/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://paulorobertouri.github.io/blog/en/articles/sql-server-with-docker-and-docker-compose/"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "Exécuter SQL Server avec Docker et Docker Compose",
+        "headline": "Exécuter SQL Server avec Docker et Docker Compose",
+        "description": "Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles.",
+        "url": "https://paulorobertouri.github.io/blog/fr/articles/sql-server-with-docker-and-docker-compose/",
+        "inLanguage": "fr",
+        "datePublished": "2026-12-31T00:00:00.000Z",
+        "dateModified": "2027-01-01T00:00:00.000Z",
+        "author": {
+          "@type": "Person",
+          "name": "Paulo R. Pereira Jr.",
+          "url": "https://paulorobertouri.github.io/"
+        },
+        "publisher": { "@type": "Person", "name": "Paulo R. Pereira Jr." }
+      }
+    </script>
+    <link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"
+        ><span class="brand-mark" aria-hidden="true">&gt;_</span
+        ><span class="brand-name">SQL <b>FROM</b> HELL</span></a
+      >
+      <nav aria-label="Navigation principale">
+        <details id="blog-project-links" class="project-dropdown">
+          <summary aria-label="Open project navigation">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect></svg
+            ><span class="project-label">Projects</span>
+          </summary>
+          <div class="project-menu">
+            <a href="https://paulorobertouri.github.io/">Profile</a
+            ><a href="https://paulorobertouri.github.io/curriculum-tools/"
+              >CV Tools</a
+            ><a href="https://paulorobertouri.github.io/ai-image-detector/"
+              >Image AI</a
+            ><a href="/blog/fr/" aria-current="page">Blog</a>
+          </div>
+        </details>
+        <a href="/blog/fr/articles/">Articles</a
+        ><a href="/blog/fr/about/">À propos</a
+        ><button
+          id="blog-theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="theme-icon theme-icon-light"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <circle
+              cx="8"
+              cy="8"
+              r="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></circle>
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><svg
+            class="theme-icon theme-icon-dark"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <path
+              d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><span class="theme-label">Light</span>
+        </button>
+        <details class="language-switcher">
+          <summary aria-label="Sélectionner la langue">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path
+                d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+              ></path></svg
+            ><span class="language-label">Language</span>
+          </summary>
+          <div class="language-menu">
+            <a
+              href="/blog/en/articles/sql-server-with-docker-and-docker-compose/"
+              lang="en"
+              >English</a
+            ><a
+              href="/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/"
+              lang="pt-BR"
+              >Português</a
+            ><a
+              href="/blog/es/articles/sql-server-with-docker-and-docker-compose/"
+              lang="es"
+              >Español</a
+            ><a
+              href="/blog/fr/articles/sql-server-with-docker-and-docker-compose/"
+              lang="fr"
+              aria-current="page"
+              >Français</a
+            >
+          </div>
+        </details>
+      </nav>
+      <script type="module">
+        var e = document.querySelector(`#blog-theme-toggle`),
+          t = localStorage.getItem(`sqlfromhell.theme.v1`),
+          n = (t) => {
+            if (((document.documentElement.dataset.theme = t), e)) {
+              let n = e.querySelector(`.theme-label`);
+              (n && (n.textContent = t === `light` ? `Light` : `Dark`),
+                (e.dataset.mode = t),
+                e.setAttribute(
+                  `aria-label`,
+                  t === `light`
+                    ? `Switch to dark mode`
+                    : `Switch to light mode`,
+                ));
+            }
+          };
+        (n(t === `dark` ? `dark` : `light`),
+          e?.addEventListener(`click`, () => {
+            let e =
+              document.documentElement.dataset.theme === `dark`
+                ? `light`
+                : `dark`;
+            (localStorage.setItem(`sqlfromhell.theme.v1`, e), n(e));
+          }));
+      </script>
+    </header>
+    <main id="main">
+      <article class="prose shell">
+        <p class="eyebrow">Development / intermédiaire / Laboratoire Docker</p>
+        <h1>Exécuter SQL Server avec Docker et Docker Compose</h1>
+        <p class="hero-copy">
+          Créez un environnement local reproductible SQL Server 2022 avec Docker
+          Compose, des scripts multiplateformes, des tests automatisés et des
+          preuves réelles.
+        </p>
+        <div class="article-meta">
+          <span>Par Paulo R. Pereira Jr.</span
+          ><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span
+          ><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span
+          ><a
+            href="/blog/fr/articles/sql-server-with-docker-and-docker-compose.md"
+            >Markdown (.md)</a
+          ><a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Ouvrir le dossier du lab sur GitHub</a
+          >
+        </div>
+        <figure class="hero-figure">
+          <img
+            src="/blog/labs/sql-server-with-docker-and-docker-compose/images/001-sql-server-with-docker-and-docker-compose.svg"
+            alt="Diagramme du cycle de vie d'un laboratoire SQL Server sous Docker : démarrage, préparation, validation et nettoyage."
+            width="1200"
+            height="675"
+          />
+        </figure>
+        <section class="lab-panel" aria-labelledby="lab-panel-heading">
+          <div class="lab-panel-header">
+            <div>
+              <p class="eyebrow">
+                Laboratoire Reproductible /
+                <code>sql-server-with-docker-and-docker-compose</code>
+              </p>
+              <h2 id="lab-panel-heading">
+                Exécutez cet article localement avec Docker
+              </h2>
+              <p class="lab-panel-intro">
+                Tous les fichiers source, tests, fichiers Docker, scripts et
+                sorties capturées sont publiés dans un dossier autonome sur
+                GitHub afin que vous puissiez inspecter ou relancer chaque test.
+              </p>
+            </div>
+            <div class="lab-verified-box">
+              <span class="lab-status-pill">Sortie vérifiée: PASSED</span>
+              <p class="lab-engine-meta">
+                mcr.microsoft.com/mssql/server:2022-latest
+              </p>
+              <p class="lab-engine-meta">2027-01-01</p>
+            </div>
+          </div>
+          <div class="lab-actions">
+            <a
+              class="button"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ouvrir le dossier du lab sur GitHub</a
+            ><a
+              class="button secondary"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/sql-server-with-docker-and-docker-compose/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >README du lab</a
+            >
+          </div>
+        </section>
+        <h2>Problème</h2>
+        <p>
+          Tester du T-SQL sur un serveur de développement partagé ou sur une
+          installation locale ancienne introduit un état caché. Des tables
+          oubliées, des options de base modifiées et des différences d'outillage
+          entre Windows et Linux rendent toute expérience difficile à
+          reproduire.
+        </p>
+        <p>
+          L'objectif est de fournir un environnement autonome SQL Server 2022
+          Developer Edition via Docker Compose qui démarre proprement, attend le
+          healthcheck SQL réel, exécute la préparation et les assertions dans le
+          conteneur, enregistre les sorties dans <code>/output</code> et nettoie
+          tout à la fin.
+        </p>
+        <h2>Solution et Architecture</h2>
+        <p>
+          Docker constitue la frontière d'exécution portable. L'image
+          <code>mcr.microsoft.com/mssql/server:2022-latest</code> embarque déjà
+          <code>/opt/mssql-tools18/bin/sqlcmd</code>, évitant toute installation
+          SQL sur l'hôte. Un script Node.js unique (<code>run.mjs</code>) gère
+          le cycle complet tandis que <code>run.sh</code> et
+          <code>run.ps1</code> relaient simplement les arguments.
+        </p>
+        <figure class="diagram-figure">
+          <div class="diagram-canvas">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 1795 134"
+              width="1795"
+              height="134"
+              role="img"
+              class="mermaid-svg"
+            >
+              <title>
+                Diagram: Runner: run.mjs / .sh / .ps1 -&gt; Docker Compose up
+                --wait -&gt; Conteneur SQL Server 2022 -&gt; src/01..03 Étapes
+                SQL -&gt; tests/01-verify.sql -&gt; output/demo.txt + tests.txt
+                -&gt; src/09-cleanup.sql + down -v
+              </title>
+              <defs>
+                <marker
+                  id="sfh-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#171915" />
+                </marker>
+              </defs>
+              <rect
+                width="1795"
+                height="134"
+                fill="#ede8dc"
+                stroke="#b8b2a5"
+                stroke-width="1"
+              />
+              <path
+                d="M 219 67 C 255 67, 255 67, 291 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 476 67 C 512 67, 512 67, 548 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 733 67 C 769 67, 769 67, 805 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 990 67 C 1026 67, 1026 67, 1062 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 1247 67 C 1283 67, 1283 67, 1319 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 1504 67 C 1540 67, 1540 67, 1576 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <g>
+                <rect
+                  x="34"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="126.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Runner: run.mjs /
+                </text>
+                <text
+                  x="126.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  .sh / .ps1
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="291"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="383.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Docker Compose up
+                </text>
+                <text
+                  x="383.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  --wait
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="548"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="12"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="640.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Conteneur SQL Server
+                </text>
+                <text
+                  x="640.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  2022
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="805"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="897.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  src/01..03 Étapes
+                </text>
+                <text
+                  x="897.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  SQL
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="1062"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="1154.5"
+                  y="72"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  tests/01-verify.sql
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="1319"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="1411.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  output/demo.txt +
+                </text>
+                <text
+                  x="1411.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  tests.txt
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="1576"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="1668.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  src/09-cleanup.sql +
+                </text>
+                <text
+                  x="1668.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  down -v
+                </text>
+              </g>
+            </svg>
+          </div>
+          <details class="diagram-source">
+            <summary>Voir la source Mermaid</summary>
+            <pre><code class="language-mermaid">flowchart LR
   Host[Runner: run.mjs / .sh / .ps1] --&gt; Compose[Docker Compose up --wait]
   Compose --&gt; Sql[(Conteneur SQL Server 2022)]
   Sql --&gt; Setup[src/01..03 Étapes SQL]
   Setup --&gt; Verify[tests/01-verify.sql]
   Verify --&gt; Output[output/demo.txt + tests.txt]
-  Output --&gt; Cleanup[src/09-cleanup.sql + down -v]</code></pre></details></figure>
-<p>Le blog reste totalement indépendant des fichiers exécutables : vous pouvez récupérer uniquement le dossier <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"><code>blog/labs/sql-server-with-docker-and-docker-compose</code></a> et exécuter tous les tests sans <code>npm install</code>.</p>
-<p>z le scénario complet depuis le dossier du laboratoire :</p>
-<pre><code class="language-bash"># Linux / macOS
+  Output --&gt; Cleanup[src/09-cleanup.sql + down -v]</code></pre>
+          </details>
+        </figure>
+        <p>
+          Le blog reste totalement indépendant des fichiers exécutables : vous
+          pouvez récupérer uniquement le dossier
+          <a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
+            ><code>blog/labs/sql-server-with-docker-and-docker-compose</code></a
+          >
+          et exécuter tous les tests sans <code>npm install</code>.
+        </p>
+        <p>z le scénario complet depuis le dossier du laboratoire :</p>
+        <pre><code class="language-bash"># Linux / macOS
 ./run.sh test
 
 # Windows PowerShell
@@ -21,50 +674,99 @@
 # Node.js direct
 node run.mjs test
 </code></pre>
-<h2>Cas d'Usage, Compromis et Limites</h2>
-<ul>
-<li><strong>Cas d'usage</strong> : développement local T-SQL, répétition de migrations, reproduction d'anomalies de plans ou de verrous et pipelines CI.</li>
-<li><strong>Hors périmètre</strong> : production ou benchmarks dépendants d'un stockage SAN matériel.</li>
-<li><strong>Sécurité</strong> : le mot de passe par défaut du laboratoire et <code>sqlcmd -C</code> ne conviennent qu'aux conteneurs jetables locaux. En production, imposez la validation TLS et des comptes à moindre privilège.</li>
-<li><strong>Mémoire et ports</strong> : SQL Server sous Linux exige au moins 2 Go de RAM ; définissez <code>SQLSERVER_PORT=14331</code> si le port <code>1433</code> est déjà utilisé.</li>
-<li><strong>Différences Azure SQL</strong> : Azure SQL Database restreint les instructions <code>USE</code> inter-bases et plusieurs paramètres au niveau serveur.</li>
-</ul>
-<h2>Démarrer le Conteneur</h2>
-<p>Compose construit l'image et attend le healthcheck réel de SQL Server:</p>
-<pre><code class="language-bash">docker compose up -d --build --wait
-</code></pre>
-<h2>Vérifier le Moteur</h2>
-<pre><code class="language-sql">SELECT @@VERSION AS SqlServerVersion;
+        <h2>Cas d'Usage, Compromis et Limites</h2>
+        <ul>
+          <li>
+            <strong>Cas d'usage</strong> : développement local T-SQL, répétition
+            de migrations, reproduction d'anomalies de plans ou de verrous et
+            pipelines CI.
+          </li>
+          <li>
+            <strong>Hors périmètre</strong> : production ou benchmarks
+            dépendants d'un stockage SAN matériel.
+          </li>
+          <li>
+            <strong>Sécurité</strong> : le mot de passe par défaut du
+            laboratoire et <code>sqlcmd -C</code> ne conviennent qu'aux
+            conteneurs jetables locaux. En production, imposez la validation TLS
+            et des comptes à moindre privilège.
+          </li>
+          <li>
+            <strong>Mémoire et ports</strong> : SQL Server sous Linux exige au
+            moins 2 Go de RAM ; définissez <code>SQLSERVER_PORT=14331</code> si
+            le port <code>1433</code> est déjà utilisé.
+          </li>
+          <li>
+            <strong>Différences Azure SQL</strong> : Azure SQL Database
+            restreint les instructions <code>USE</code> inter-bases et plusieurs
+            paramètres au niveau serveur.
+          </li>
+        </ul>
+        <h2>Exemple Court Exécutable</h2>
+        <h3>Créer un petit résultat</h3>
+        <pre><code class="language-sql">SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 </code></pre>
-<pre><code class="language-text">Microsoft SQL Server 2022
-SqlFromHellLab
+        <p>Résultat attendu:</p>
+        <pre><code class="language-text">SQL Server 2022 | SqlFromHellLab
+PASS: environment and assertions verified.
 </code></pre>
-<h2>Exécuter la Préparation et la Démonstration</h2>
-<pre><code class="language-bash">node run.mjs run
+        <h3>Vérifier le résultat</h3>
+        <pre><code class="language-sql">SELECT COUNT(*) AS CurrentUserDatabases
+FROM sys.databases
+WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
 </code></pre>
-<p>Les scripts créent des données déterministes et affichent la sortie réelle. Toute la préparation est dans <code>src/02-setup.sql</code>.</p>
-<h2>Exécuter les Assertions</h2>
-<pre><code class="language-bash">node run.mjs test
-</code></pre>
-<pre><code class="language-text">PASS: SQL Server 2022 est accessible.
-PASS: la base SqlFromHellLab a été créée.
-PASS: les lignes démontrées sont valides.
-</code></pre>
-<h2>Supprimer Tous les Éléments</h2>
-<pre><code class="language-bash">./run.sh down
-</code></pre>
-<p>Cette commande supprime le conteneur et le volume jetable. Tous les scripts sont dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose">laboratoire Docker</a>.</p>
-<h2>Articles Connexes</h2>
-<ul>
-<li><a href="/fr/articles/service-broker-monologue-in-docker/">Monologue Service Broker</a></li>
-<li><a href="/fr/articles/service-broker-queue-activation/">Activation de File Service Broker</a></li>
-</ul>
-<h2>Conclusion et Références</h2>
-<p>Traitez vos instances locales SQL Server comme une infrastructure jetable. Réunir préparation, démonstration, assertions et nettoyage dans un dossier Docker Compose autonome transforme des extraits fragiles en preuves reproductibles.</p>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker">Microsoft Learn: Quickstart: Run SQL Server Linux container images with Docker</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-docker-container-configure">Microsoft Learn: Configure and customize SQL Server Docker containers</a></li>
-<li><a href="https://docs.docker.com/reference/compose-file/services/#healthcheck">Docker Docs: Compose file healthcheck reference</a></li>
-</ul>
-</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves reproductibles sous Docker.</p><div><a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>
+        <p>
+          The complete setup, assertion scripts, and full evidence are in the
+          <a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose"
+            >runnable lab</a
+          >.
+        </p>
+        <h2>Conclusion et Références</h2>
+        <p>
+          Traitez vos instances locales SQL Server comme une infrastructure
+          jetable. Réunir préparation, démonstration, assertions et nettoyage
+          dans un dossier Docker Compose autonome transforme des extraits
+          fragiles en preuves reproductibles.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker"
+              >Microsoft Learn: Quickstart: Run SQL Server Linux container
+              images with Docker</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-docker-container-configure"
+              >Microsoft Learn: Configure and customize SQL Server Docker
+              containers</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://docs.docker.com/reference/compose-file/services/#healthcheck"
+              >Docker Docs: Compose file healthcheck reference</a
+            >
+          </li>
+        </ul>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>
+        SQL From Hell <span aria-hidden="true">/</span> Données, code,
+        architecture et preuves reproductibles sous Docker.
+      </p>
+      <div>
+        <a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a
+        ><a href="/blog/sitemap-index.xml">Plan du site</a
+        ><a
+          href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs"
+          >GitHub Labs</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

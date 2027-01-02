@@ -13,13 +13,24 @@
   nav.className = "cross-site-nav";
   nav.setAttribute("aria-label", "Paulo's project network");
   const path = location.pathname;
-  const links = [["Profile", "/", "profile"],["CV Tools", "/curriculum-tools/", "curriculum"],["Image AI", "/ai-image-detector/", "detector"],["Blog", "/blog/en/", "blog"]];
+  const links = [
+    ["Profile", "/", "profile"],
+    ["CV Tools", "/curriculum-tools/", "curriculum"],
+    ["Image AI", "/ai-image-detector/", "detector"],
+    ["Blog", "/blog/en/", "blog"],
+  ];
   links.forEach(([label, href, key]) => {
     const link = document.createElement("a");
     link.href = href;
     link.textContent = label;
-    const active = key === "profile" ? path === "/" : path.startsWith(key === "blog" ? "/blog/" : href);
-    if (active) { link.className = "current"; link.setAttribute("aria-current", "page"); }
+    const active =
+      key === "profile"
+        ? path === "/"
+        : path.startsWith(key === "blog" ? "/blog/" : href);
+    if (active) {
+      link.className = "current";
+      link.setAttribute("aria-current", "page");
+    }
     nav.appendChild(link);
   });
   document.body.appendChild(nav);

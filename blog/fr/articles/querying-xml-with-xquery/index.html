@@ -1,8 +1,630 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Interroger et modifier du XML avec XQuery dans SQL Server | SQL From Hell</title><meta name="description" content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"><meta property="og:type" content="article"><meta property="og:title" content="Interroger et modifier du XML avec XQuery dans SQL Server"><meta property="og:description" content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Interroger et modifier du XML avec XQuery dans SQL Server"><meta name="twitter:description" content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Interroger et modifier du XML avec XQuery dans SQL Server Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Interroger et modifier du XML avec XQuery dans SQL Server","headline":"Interroger et modifier du XML avec XQuery dans SQL Server","description":"Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES.","url":"https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/","inLanguage":"fr","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/fr/" aria-current="page">Blog</a></div></details><a href="/blog/fr/articles/">Articles</a><a href="/blog/fr/about/">À propos</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Sélectionner la langue"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/querying-xml-with-xquery/" lang="en">English</a><a href="/blog/pt-br/articles/querying-xml-with-xquery/" lang="pt-BR">Português</a><a href="/blog/es/articles/querying-xml-with-xquery/" lang="es">Español</a><a href="/blog/fr/articles/querying-xml-with-xquery/" lang="fr" aria-current="page">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / intermédiaire / Laboratoire Docker</p><h1>Interroger et modifier du XML avec XQuery dans SQL Server</h1><p class="hero-copy">Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES.</p><div class="article-meta"><span>Par Paulo R. Pereira Jr.</span><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/fr/articles/querying-xml-with-xquery.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg" alt="Diagramme des méthodes XQuery de lecture (query, value, exist, nodes) et de modification atomique (modify)." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratoire Reproductible / <code>querying-xml-with-xquery</code></p><h2 id="lab-panel-heading">Exécutez cet article localement avec Docker</h2><p class="lab-panel-intro">Tous les fichiers source, tests, fichiers Docker, scripts et sorties capturées sont publiés dans un dossier autonome sur GitHub afin que vous puissiez inspecter ou relancer chaque test.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Sortie vérifiée: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/README.md" target="_blank" rel="noopener noreferrer">README du lab</a></div></section><h2>Problème</h2>
-<p>Stocker du XML dans SQL Server reste peu utile si les requêtes doivent recourir à <code>LIKE</code> sur du texte ou rapatrier tout le document côté application. De plus, dès qu'un document déclare un espace de noms par défaut (<code>xmlns="http://..."</code>), un chemin XPath sans <code>WITH XMLNAMESPACES</code> renvoie silencieusement zéro ligne.</p>
-<p>L'objectif est d'extraire des colonnes typées, projeter des nœuds répétés en lignes, modifier des nœuds de manière atomique via XML DML et résoudre les espaces de noms dans SQL Server 2022.</p>
-<h2>Solution et Architecture</h2>
-<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 767 440" width="767" height="440" role="img" class="mermaid-svg"><title>Diagram: Charge xml -&gt; query / value / exist -&gt; nodes via CROSS APPLY -&gt; modify: replace / insert / delete -&gt; WITH XMLNAMESPACES -&gt; Valeurs T-SQL typées -&gt; Document xml mis à jour</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="767" height="440" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 219 220 C 255 220, 255 67, 291 67" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 169, 291 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 271, 291 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 219 220 C 255 220, 255 373, 291 373" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 67 C 512 67, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 169 C 512 169, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 271 C 512 271, 512 271, 548 271" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 476 373 C 512 373, 512 169, 548 169" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="34" y="187" width="185" height="66" rx="12" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="126.5" y="225" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Charge xml</text></g><g><rect x="291" y="34" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="64" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">query / value /</text><text x="383.5" y="80" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">exist</text></g><g><rect x="291" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="166" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">nodes via CROSS</text><text x="383.5" y="182" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">APPLY</text></g><g><rect x="291" y="238" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="268" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">modify: replace /</text><text x="383.5" y="284" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">insert / delete</text></g><g><rect x="291" y="340" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="383.5" y="378" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">WITH XMLNAMESPACES</text></g><g><rect x="548" y="136" width="185" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="640.5" y="174" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Valeurs T-SQL typées</text></g><g><rect x="548" y="238" width="185" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="640.5" y="268" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Document xml mis à</text><text x="640.5" y="284" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">jour</text></g></svg></div><details class="diagram-source"><summary>Voir la source Mermaid</summary><pre><code class="language-mermaid">flowchart LR
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171915" />
+    <title>
+      Interroger et modifier du XML avec XQuery dans SQL Server | SQL From Hell
+    </title>
+    <meta
+      name="description"
+      content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."
+    />
+    <link
+      rel="canonical"
+      href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Interroger et modifier du XML avec XQuery dans SQL Server"
+    />
+    <meta
+      property="og:description"
+      content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."
+    />
+    <meta
+      property="og:url"
+      content="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"
+    />
+    <meta
+      property="og:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg"
+    />
+    <meta property="og:site_name" content="SQL From Hell" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Interroger et modifier du XML avec XQuery dans SQL Server"
+    />
+    <meta
+      name="twitter:description"
+      content="Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES."
+    />
+    <meta
+      name="twitter:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg"
+    />
+    <link rel="icon" href="/blog/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="SQL From Hell"
+      href="/blog/fr/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Interroger et modifier du XML avec XQuery dans SQL Server Markdown"
+      href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery.md"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"
+    />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://paulorobertouri.github.io/blog/pt-br/articles/querying-xml-with-xquery/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://paulorobertouri.github.io/blog/es/articles/querying-xml-with-xquery/"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://paulorobertouri.github.io/blog/en/articles/querying-xml-with-xquery/"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "Interroger et modifier du XML avec XQuery dans SQL Server",
+        "headline": "Interroger et modifier du XML avec XQuery dans SQL Server",
+        "description": "Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES.",
+        "url": "https://paulorobertouri.github.io/blog/fr/articles/querying-xml-with-xquery/",
+        "inLanguage": "fr",
+        "datePublished": "2026-12-31T00:00:00.000Z",
+        "dateModified": "2027-01-01T00:00:00.000Z",
+        "author": {
+          "@type": "Person",
+          "name": "Paulo R. Pereira Jr.",
+          "url": "https://paulorobertouri.github.io/"
+        },
+        "publisher": { "@type": "Person", "name": "Paulo R. Pereira Jr." }
+      }
+    </script>
+    <link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"
+        ><span class="brand-mark" aria-hidden="true">&gt;_</span
+        ><span class="brand-name">SQL <b>FROM</b> HELL</span></a
+      >
+      <nav aria-label="Navigation principale">
+        <details id="blog-project-links" class="project-dropdown">
+          <summary aria-label="Open project navigation">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect></svg
+            ><span class="project-label">Projects</span>
+          </summary>
+          <div class="project-menu">
+            <a href="https://paulorobertouri.github.io/">Profile</a
+            ><a href="https://paulorobertouri.github.io/curriculum-tools/"
+              >CV Tools</a
+            ><a href="https://paulorobertouri.github.io/ai-image-detector/"
+              >Image AI</a
+            ><a href="/blog/fr/" aria-current="page">Blog</a>
+          </div>
+        </details>
+        <a href="/blog/fr/articles/">Articles</a
+        ><a href="/blog/fr/about/">À propos</a
+        ><button
+          id="blog-theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="theme-icon theme-icon-light"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <circle
+              cx="8"
+              cy="8"
+              r="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></circle>
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><svg
+            class="theme-icon theme-icon-dark"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <path
+              d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><span class="theme-label">Light</span>
+        </button>
+        <details class="language-switcher">
+          <summary aria-label="Sélectionner la langue">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path
+                d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+              ></path></svg
+            ><span class="language-label">Language</span>
+          </summary>
+          <div class="language-menu">
+            <a href="/blog/en/articles/querying-xml-with-xquery/" lang="en"
+              >English</a
+            ><a
+              href="/blog/pt-br/articles/querying-xml-with-xquery/"
+              lang="pt-BR"
+              >Português</a
+            ><a href="/blog/es/articles/querying-xml-with-xquery/" lang="es"
+              >Español</a
+            ><a
+              href="/blog/fr/articles/querying-xml-with-xquery/"
+              lang="fr"
+              aria-current="page"
+              >Français</a
+            >
+          </div>
+        </details>
+      </nav>
+      <script type="module">
+        var e = document.querySelector(`#blog-theme-toggle`),
+          t = localStorage.getItem(`sqlfromhell.theme.v1`),
+          n = (t) => {
+            if (((document.documentElement.dataset.theme = t), e)) {
+              let n = e.querySelector(`.theme-label`);
+              (n && (n.textContent = t === `light` ? `Light` : `Dark`),
+                (e.dataset.mode = t),
+                e.setAttribute(
+                  `aria-label`,
+                  t === `light`
+                    ? `Switch to dark mode`
+                    : `Switch to light mode`,
+                ));
+            }
+          };
+        (n(t === `dark` ? `dark` : `light`),
+          e?.addEventListener(`click`, () => {
+            let e =
+              document.documentElement.dataset.theme === `dark`
+                ? `light`
+                : `dark`;
+            (localStorage.setItem(`sqlfromhell.theme.v1`, e), n(e));
+          }));
+      </script>
+    </header>
+    <main id="main">
+      <article class="prose shell">
+        <p class="eyebrow">Development / intermédiaire / Laboratoire Docker</p>
+        <h1>Interroger et modifier du XML avec XQuery dans SQL Server</h1>
+        <p class="hero-copy">
+          Lisez, décomposez en lignes, modifiez et interrogez du XML avec
+          espaces de noms dans SQL Server 2022 via query(), value(), exist(),
+          nodes(), modify() et WITH XMLNAMESPACES.
+        </p>
+        <div class="article-meta">
+          <span>Par Paulo R. Pereira Jr.</span
+          ><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span
+          ><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span
+          ><a href="/blog/fr/articles/querying-xml-with-xquery.md"
+            >Markdown (.md)</a
+          ><a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Ouvrir le dossier du lab sur GitHub</a
+          >
+        </div>
+        <figure class="hero-figure">
+          <img
+            src="/blog/labs/querying-xml-with-xquery/images/001-xquery-in-sql-server.svg"
+            alt="Diagramme des méthodes XQuery de lecture (query, value, exist, nodes) et de modification atomique (modify)."
+            width="1200"
+            height="675"
+          />
+        </figure>
+        <section class="lab-panel" aria-labelledby="lab-panel-heading">
+          <div class="lab-panel-header">
+            <div>
+              <p class="eyebrow">
+                Laboratoire Reproductible /
+                <code>querying-xml-with-xquery</code>
+              </p>
+              <h2 id="lab-panel-heading">
+                Exécutez cet article localement avec Docker
+              </h2>
+              <p class="lab-panel-intro">
+                Tous les fichiers source, tests, fichiers Docker, scripts et
+                sorties capturées sont publiés dans un dossier autonome sur
+                GitHub afin que vous puissiez inspecter ou relancer chaque test.
+              </p>
+            </div>
+            <div class="lab-verified-box">
+              <span class="lab-status-pill">Sortie vérifiée: PASSED</span>
+              <p class="lab-engine-meta">
+                mcr.microsoft.com/mssql/server:2022-latest
+              </p>
+              <p class="lab-engine-meta">2027-01-01</p>
+            </div>
+          </div>
+          <div class="lab-actions">
+            <a
+              class="button"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ouvrir le dossier du lab sur GitHub</a
+            ><a
+              class="button secondary"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/querying-xml-with-xquery/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >README du lab</a
+            >
+          </div>
+        </section>
+        <h2>Problème</h2>
+        <p>
+          Stocker du XML dans SQL Server reste peu utile si les requêtes doivent
+          recourir à <code>LIKE</code> sur du texte ou rapatrier tout le
+          document côté application. De plus, dès qu'un document déclare un
+          espace de noms par défaut (<code>xmlns="http://..."</code>), un chemin
+          XPath sans <code>WITH XMLNAMESPACES</code> renvoie silencieusement
+          zéro ligne.
+        </p>
+        <p>
+          L'objectif est d'extraire des colonnes typées, projeter des nœuds
+          répétés en lignes, modifier des nœuds de manière atomique via XML DML
+          et résoudre les espaces de noms dans SQL Server 2022.
+        </p>
+        <h2>Solution et Architecture</h2>
+        <figure class="diagram-figure">
+          <div class="diagram-canvas">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 767 440"
+              width="767"
+              height="440"
+              role="img"
+              class="mermaid-svg"
+            >
+              <title>
+                Diagram: Charge xml -&gt; query / value / exist -&gt; nodes via
+                CROSS APPLY -&gt; modify: replace / insert / delete -&gt; WITH
+                XMLNAMESPACES -&gt; Valeurs T-SQL typées -&gt; Document xml mis
+                à jour
+              </title>
+              <defs>
+                <marker
+                  id="sfh-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#171915" />
+                </marker>
+              </defs>
+              <rect
+                width="767"
+                height="440"
+                fill="#ede8dc"
+                stroke="#b8b2a5"
+                stroke-width="1"
+              />
+              <path
+                d="M 219 220 C 255 220, 255 67, 291 67"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 219 220 C 255 220, 255 169, 291 169"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 219 220 C 255 220, 255 271, 291 271"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 219 220 C 255 220, 255 373, 291 373"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 476 67 C 512 67, 512 169, 548 169"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 476 169 C 512 169, 512 169, 548 169"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 476 271 C 512 271, 512 271, 548 271"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 476 373 C 512 373, 512 169, 548 169"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <g>
+                <rect
+                  x="34"
+                  y="187"
+                  width="185"
+                  height="66"
+                  rx="12"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="126.5"
+                  y="225"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Charge xml
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="291"
+                  y="34"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="383.5"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  query / value /
+                </text>
+                <text
+                  x="383.5"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  exist
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="291"
+                  y="136"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="383.5"
+                  y="166"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  nodes via CROSS
+                </text>
+                <text
+                  x="383.5"
+                  y="182"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  APPLY
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="291"
+                  y="238"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="383.5"
+                  y="268"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  modify: replace /
+                </text>
+                <text
+                  x="383.5"
+                  y="284"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  insert / delete
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="291"
+                  y="340"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="383.5"
+                  y="378"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  WITH XMLNAMESPACES
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="548"
+                  y="136"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="640.5"
+                  y="174"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Valeurs T-SQL typées
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="548"
+                  y="238"
+                  width="185"
+                  height="66"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="640.5"
+                  y="268"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Document xml mis à
+                </text>
+                <text
+                  x="640.5"
+                  y="284"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  jour
+                </text>
+              </g>
+            </svg>
+          </div>
+          <details class="diagram-source">
+            <summary>Voir la source Mermaid</summary>
+            <pre><code class="language-mermaid">flowchart LR
   Doc[(Charge xml)] --&gt; Read[query / value / exist]
   Doc --&gt; Shred[nodes via CROSS APPLY]
   Doc --&gt; Mutate[modify: replace / insert / delete]
@@ -10,81 +632,126 @@
   Read --&gt; Result[Valeurs T-SQL typées]
   Shred --&gt; Result
   Mutate --&gt; Updated[Document xml mis à jour]
-  Ns --&gt; Result</code></pre></details></figure>
-<ul>
-<li><code>query()</code> retourne un fragment XML.</li>
-<li><code>value()</code> extrait une valeur scalaire typée (exige un singleton <code>[1]</code>).</li>
-<li><code>exist()</code> évalue un prédicat booléen dans <code>WHERE</code>.</li>
-<li><code>nodes()</code> décompose les éléments répétés en lignes avec <code>CROSS APPLY</code>.</li>
-<li><code>modify()</code> applique les opérations XML DML (<code>replace value of</code>, <code>insert</code>, <code>delete</code>).</li>
-<li><code>WITH XMLNAMESPACES</code> déclare les espaces de noms par défaut et préfixés.</li>
-</ul>
-<h2>Cas d'Usage, Compromis et Limites</h2>
-<ul>
-<li><strong>Espaces de noms silencieux</strong> : Omettre <code>WITH XMLNAMESPACES</code> sur un XML avec <code>xmlns</code> renvoie un jeu vide sans erreur.</li>
-<li><strong>Option de session requise</strong> : <code>SET QUOTED_IDENTIFIER ON</code> est indispensable pour toute méthode du type <code>xml</code>.</li>
-<li><strong>Filtrage</strong> : Privilégiez <code>.exist()</code> à <code>.value()</code> dans <code>WHERE</code> afin d'exploiter les index XML.</li>
-<li><strong>Portée de <code>.modify()</code></strong> : Chaque appel effectue une seule opération XML DML.</li>
-<li><strong>Azure SQL</strong> : L'ensemble de ces méthodes se comporte à l'identique sur SQL Server 2022 et Azure SQL Database.</li>
-</ul>
-<h2>Réutiliser Deux Documents XML</h2>
-<p>Les exemples utilisent <code>dbo.XQueryDocumentProbe</code>: le document 1 contient <code>Heading=Reminder</code>, le document 2 contient <code>Heading=Reply</code>.</p>
-<h2>value(): Extraire une Valeur Typée</h2>
-<pre><code class="language-sql">SELECT
-  probe.DocumentId,
-  noteNode.value('heading[1]', 'nvarchar(30)') AS Heading
-FROM dbo.XQueryDocumentProbe AS probe
-CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
+  Ns --&gt; Result</code></pre>
+          </details>
+        </figure>
+        <ul>
+          <li><code>query()</code> retourne un fragment XML.</li>
+          <li>
+            <code>value()</code> extrait une valeur scalaire typée (exige un
+            singleton <code>[1]</code>).
+          </li>
+          <li>
+            <code>exist()</code> évalue un prédicat booléen dans
+            <code>WHERE</code>.
+          </li>
+          <li>
+            <code>nodes()</code> décompose les éléments répétés en lignes avec
+            <code>CROSS APPLY</code>.
+          </li>
+          <li>
+            <code>modify()</code> applique les opérations XML DML (<code
+              >replace value of</code
+            >, <code>insert</code>, <code>delete</code>).
+          </li>
+          <li>
+            <code>WITH XMLNAMESPACES</code> déclare les espaces de noms par
+            défaut et préfixés.
+          </li>
+        </ul>
+        <h2>Cas d'Usage, Compromis et Limites</h2>
+        <ul>
+          <li>
+            <strong>Espaces de noms silencieux</strong> : Omettre
+            <code>WITH XMLNAMESPACES</code> sur un XML avec
+            <code>xmlns</code> renvoie un jeu vide sans erreur.
+          </li>
+          <li>
+            <strong>Option de session requise</strong> :
+            <code>SET QUOTED_IDENTIFIER ON</code> est indispensable pour toute
+            méthode du type <code>xml</code>.
+          </li>
+          <li>
+            <strong>Filtrage</strong> : Privilégiez <code>.exist()</code> à
+            <code>.value()</code> dans <code>WHERE</code> afin d'exploiter les
+            index XML.
+          </li>
+          <li>
+            <strong>Portée de <code>.modify()</code></strong> : Chaque appel
+            effectue une seule opération XML DML.
+          </li>
+          <li>
+            <strong>Azure SQL</strong> : L'ensemble de ces méthodes se comporte
+            à l'identique sur SQL Server 2022 et Azure SQL Database.
+          </li>
+        </ul>
+        <h2>Exemple Court Exécutable</h2>
+        <h3>Créer un petit résultat</h3>
+        <pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
+
+SELECT @Xml.value('(Catalog/Product/@Id)[1]', 'INT') AS ProductId,
+       @Xml.value('(Catalog/Product/Name)[1]', 'NVARCHAR(100)') AS ProductName;
 </code></pre>
-<pre><code class="language-text">1 | Reminder
-2 | Reply
+        <p>Résultat attendu:</p>
+        <pre><code class="language-text">1 | Bike Rack
+PASS: matching Product was found.
 </code></pre>
-<h2>exist(): Tester l'Existence d'un Chemin</h2>
-<pre><code class="language-sql">SELECT DocumentId
-FROM dbo.XQueryDocumentProbe
-WHERE Payload.exist('/note[id="2"]') = 1;
+        <h3>Vérifier le résultat</h3>
+        <pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Catalog&gt;&lt;Product Id="1"&gt;&lt;Name&gt;Bike Rack&lt;/Name&gt;&lt;/Product&gt;&lt;/Catalog&gt;';
+
+IF @Xml.exist('/Catalog/Product[@Id=1]') = 1
+  PRINT 'PASS: matching Product was found.';
 </code></pre>
-<pre><code class="language-text">DocumentId
-2
-</code></pre>
-<h2>nodes(): Transformer des Nœuds en Lignes</h2>
-<pre><code class="language-sql">SELECT
-  probe.DocumentId,
-  noteNode.value('date[1]', 'date') AS EventDate
-FROM dbo.XQueryDocumentProbe AS probe
-CROSS APPLY probe.Payload.nodes('/note') AS shredded(noteNode);
-</code></pre>
-<pre><code class="language-text">1 | 2026-01-15
-2 | 2026-01-16
-</code></pre>
-<h2>modify(): Remplacer un Texte et un Attribut</h2>
-<pre><code class="language-sql">DECLARE @Xml XML = N'&lt;Wardrobe&gt;&lt;Product Id="1"&gt;Nike&lt;/Product&gt;&lt;/Wardrobe&gt;';
-SET @Xml.modify('replace value of (/Wardrobe/Product/text())[1] with ("Adidas")');
-SET @Xml.modify('replace value of (/Wardrobe/Product/@Id)[1] with ("4")');
-SELECT @Xml;
-</code></pre>
-<pre><code class="language-text">&lt;Wardrobe&gt;&lt;Product Id="4"&gt;Adidas&lt;/Product&gt;&lt;/Wardrobe&gt;
-</code></pre>
-<h2>WITH XMLNAMESPACES: Lire les Espaces de Noms</h2>
-<p>Déclarez l'espace de noms par défaut et les préfixes avant l'expression XPath:</p>
-<pre><code class="language-sql">WITH XMLNAMESPACES (DEFAULT 'http://tempuri.org/',
-                    'http://tempuri2.org/' AS ns2)
-SELECT regionNode.value('ns2:Status[1]', 'varchar(25)') AS StatusName
-FROM @NamespacedXml.nodes('/ArrayOfRegion/Region') AS shredded(regionNode);
-</code></pre>
-<pre><code class="language-text">Active
-</code></pre>
-<p>La configuration complète, les tests et les preuves sont disponibles dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery">laboratoire XQuery</a>.</p>
-<h2>Articles Connexes</h2>
-<ul>
-<li><a href="/fr/articles/generating-xml-with-for-xml/">Générer du XML avec FOR XML</a></li>
-<li><a href="/fr/articles/xml-columns-and-primary-xml-indexes/">Colonnes XML et Index XML</a></li>
-</ul>
-<h2>Conclusion et Références</h2>
-<p>Utilisez <code>nodes()</code> et <code>value()</code> pour l'extraction structurée, <code>exist()</code> pour le filtrage, <code>modify()</code> pour les retouches ciblées et <code>WITH XMLNAMESPACES</code> dès qu'un espace de noms est présent.</p>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-type-methods">Microsoft Learn: xml Data Type Methods</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-modification-language-xml-dml">Microsoft Learn: XML Data Modification Language (XML DML)</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/add-namespaces-to-queries-with-with-xmlnamespaces">Microsoft Learn: Add Namespaces to Queries with WITH XMLNAMESPACES</a></li>
-</ul>
-</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves reproductibles sous Docker.</p><div><a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>
+        <p>
+          The complete setup, assertion scripts, and full evidence are in the
+          <a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/querying-xml-with-xquery"
+            >runnable lab</a
+          >.
+        </p>
+        <h2>Conclusion et Références</h2>
+        <p>
+          Utilisez <code>nodes()</code> et <code>value()</code> pour
+          l'extraction structurée, <code>exist()</code> pour le filtrage,
+          <code>modify()</code> pour les retouches ciblées et
+          <code>WITH XMLNAMESPACES</code> dès qu'un espace de noms est présent.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-type-methods"
+              >Microsoft Learn: xml Data Type Methods</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/t-sql/xml/xml-data-modification-language-xml-dml"
+              >Microsoft Learn: XML Data Modification Language (XML DML)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/add-namespaces-to-queries-with-with-xmlnamespaces"
+              >Microsoft Learn: Add Namespaces to Queries with WITH
+              XMLNAMESPACES</a
+            >
+          </li>
+        </ul>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>
+        SQL From Hell <span aria-hidden="true">/</span> Données, code,
+        architecture et preuves reproductibles sous Docker.
+      </p>
+      <div>
+        <a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a
+        ><a href="/blog/sitemap-index.xml">Plan du site</a
+        ><a
+          href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs"
+          >GitHub Labs</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

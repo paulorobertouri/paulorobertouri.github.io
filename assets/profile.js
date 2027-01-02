@@ -12,8 +12,10 @@ document.addEventListener("DOMContentLoaded", function () {
     "pt-BR": {
       "language.label": "Idioma",
       "profile.seniorRole": "Desenvolvedor Full Stack Sênior",
-      "profile.summary": "Arquiteto de soluções e engenheiro de software de IA com mais de 25 anos de experiência desde 1998. Arquiteturo sistemas distribuídos, modernizo plataformas legadas, integro fluxos LLM e MCP e construo produtos de dados com .NET, Python, Rust, React, SQL Server, Docker e nuvem.",
-      "profile.accessibility": "Como profissional LGBTQIA+ com limitações de mobilidade, defendo acessibilidade digital e design inclusivo, mantendo soluções práticas, respeitosas e utilizáveis por mais pessoas.",
+      "profile.summary":
+        "Arquiteto de soluções e engenheiro de software de IA com mais de 25 anos de experiência desde 1998. Arquiteturo sistemas distribuídos, modernizo plataformas legadas, integro fluxos LLM e MCP e construo produtos de dados com .NET, Python, Rust, React, SQL Server, Docker e nuvem.",
+      "profile.accessibility":
+        "Como profissional LGBTQIA+ com limitações de mobilidade, defendo acessibilidade digital e design inclusivo, mantendo soluções práticas, respeitosas e utilizáveis por mais pessoas.",
       "profile.role.ai": "Engenheiro de Software de IA",
       "profile.role.fullstack": "Desenvolvedor Full Stack",
       "profile.role.architect": "Arquiteto de Soluções",
@@ -24,8 +26,10 @@ document.addEventListener("DOMContentLoaded", function () {
     "es-MX": {
       "language.label": "Idioma",
       "profile.seniorRole": "Desarrollador Full Stack Senior",
-      "profile.summary": "Arquitecto de soluciones e ingeniero de software de IA con más de 25 años de experiencia desde 1998. Diseño sistemas distribuidos, modernizo plataformas heredadas, integro flujos LLM y MCP y desarrollo productos de datos con .NET, Python, Rust, React, SQL Server, Docker y nube.",
-      "profile.accessibility": "Como profesional LGBTQIA+ con limitaciones de movilidad, promuevo la accesibilidad digital y el diseño inclusivo para que las soluciones sean prácticas, respetuosas y utilizables por más personas.",
+      "profile.summary":
+        "Arquitecto de soluciones e ingeniero de software de IA con más de 25 años de experiencia desde 1998. Diseño sistemas distribuidos, modernizo plataformas heredadas, integro flujos LLM y MCP y desarrollo productos de datos con .NET, Python, Rust, React, SQL Server, Docker y nube.",
+      "profile.accessibility":
+        "Como profesional LGBTQIA+ con limitaciones de movilidad, promuevo la accesibilidad digital y el diseño inclusivo para que las soluciones sean prácticas, respetuosas y utilizables por más personas.",
       "profile.role.ai": "Ingeniero de software de IA",
       "profile.role.fullstack": "Desarrollador Full Stack",
       "profile.role.architect": "Arquitecto de soluciones",
@@ -35,8 +39,10 @@ document.addEventListener("DOMContentLoaded", function () {
     "fr-CA": {
       "language.label": "Langue",
       "profile.seniorRole": "Développeur Full Stack sénior",
-      "profile.summary": "Architecte de solutions et ingénieur logiciel spécialisé en IA avec plus de 25 ans d’expérience depuis 1998. Je conçois des systèmes distribués, modernise les plateformes existantes, intègre les flux LLM et MCP et développe des produits de données avec .NET, Python, Rust, React, SQL Server, Docker et le nuage.",
-      "profile.accessibility": "En tant que professionnel LGBTQIA+ ayant des limitations de mobilité, je défends l'accessibilité numérique et la conception inclusive afin que les solutions soient pratiques, respectueuses et utilisables par davantage de personnes.",
+      "profile.summary":
+        "Architecte de solutions et ingénieur logiciel spécialisé en IA avec plus de 25 ans d’expérience depuis 1998. Je conçois des systèmes distribués, modernise les plateformes existantes, intègre les flux LLM et MCP et développe des produits de données avec .NET, Python, Rust, React, SQL Server, Docker et le nuage.",
+      "profile.accessibility":
+        "En tant que professionnel LGBTQIA+ ayant des limitations de mobilité, je défends l'accessibilité numérique et la conception inclusive afin que les solutions soient pratiques, respectueuses et utilisables par davantage de personnes.",
       "profile.role.ai": "Ingénieur logiciel IA",
       "profile.role.fullstack": "Développeur Full Stack",
       "profile.role.architect": "Architecte de solutions",
@@ -69,10 +75,18 @@ document.addEventListener("DOMContentLoaded", function () {
       "fr-CA": "Français",
     };
     if (languageLabel) languageLabel.textContent = localeLabels[locale];
-    document.querySelectorAll(".portfolio-language-option").forEach((option) => {
-      option.classList.toggle("bg-white/10", option.dataset.locale === locale);
-      option.setAttribute("aria-current", option.dataset.locale === locale ? "true" : "false");
-    });
+    document
+      .querySelectorAll(".portfolio-language-option")
+      .forEach((option) => {
+        option.classList.toggle(
+          "bg-white/10",
+          option.dataset.locale === locale,
+        );
+        option.setAttribute(
+          "aria-current",
+          option.dataset.locale === locale ? "true" : "false",
+        );
+      });
   }
 
   let currentLocale = readLocale();
@@ -86,7 +100,10 @@ document.addEventListener("DOMContentLoaded", function () {
   function applyTheme(theme) {
     document.body.classList.toggle("theme-light", theme === "light");
     if (themeToggle) {
-      themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+      themeToggle.setAttribute(
+        "aria-label",
+        theme === "light" ? "Switch to dark mode" : "Switch to light mode",
+      );
     }
     if (themeIcon) {
       themeIcon.className = theme === "light" ? "fas fa-moon" : "fas fa-sun";
@@ -100,14 +117,19 @@ document.addEventListener("DOMContentLoaded", function () {
   applyTheme(savedTheme === "light" ? "light" : "dark");
 
   themeToggle?.addEventListener("click", () => {
-    const nextTheme = document.body.classList.contains("theme-light") ? "dark" : "light";
+    const nextTheme = document.body.classList.contains("theme-light")
+      ? "dark"
+      : "light";
     localStorage.setItem(themeStorageKey, nextTheme);
     applyTheme(nextTheme);
   });
 
   const projectNav = document.querySelector("#portfolio-project-nav");
   document.addEventListener("click", (event) => {
-    if (projectNav instanceof HTMLDetailsElement && !projectNav.contains(event.target)) {
+    if (
+      projectNav instanceof HTMLDetailsElement &&
+      !projectNav.contains(event.target)
+    ) {
       projectNav.open = false;
     }
   });
@@ -247,7 +269,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (isFeatured && links[0]) {
         links[0].className = unifiedButtonClass;
-        const launchLabel = article.dataset.launchLabel || 'Open';
+        const launchLabel = article.dataset.launchLabel || "Open";
         links[0].innerHTML = launchLabel;
       }
     });
@@ -369,7 +391,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const galleryByArticle = new Map();
     const imageMeta = new Map();
     figureImages.forEach((img) => {
-      if (img.closest('a')) return;
+      if (img.closest("a")) return;
 
       const article = img.closest("article");
       if (!article) return;
@@ -447,7 +469,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     figureImages.forEach((img) => {
-      if (img.closest('a')) return;
+      if (img.closest("a")) return;
 
       const openFromImage = (event) => {
         const meta = imageMeta.get(img);
@@ -695,17 +717,24 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     try {
-      const response = await fetch(localeToFeed[locale] || localeToFeed["en-US"]);
+      const response = await fetch(
+        localeToFeed[locale] || localeToFeed["en-US"],
+      );
       if (!response.ok) throw new Error(`RSS returned ${response.status}`);
-      const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+      const xml = new DOMParser().parseFromString(
+        await response.text(),
+        "application/xml",
+      );
       const items = Array.from(xml.querySelectorAll("item")).slice(0, 3);
       if (!items.length) throw new Error("No RSS items found");
 
       container.replaceChildren();
       items.forEach((item) => {
-        const title = item.querySelector("title")?.textContent?.trim() || "Field note";
+        const title =
+          item.querySelector("title")?.textContent?.trim() || "Field note";
         const link = item.querySelector("link")?.textContent?.trim();
-        const description = item.querySelector("description")?.textContent?.trim() || "";
+        const description =
+          item.querySelector("description")?.textContent?.trim() || "";
         if (!link) return;
 
         const article = document.createElement("article");
@@ -718,7 +747,8 @@ document.addEventListener("DOMContentLoaded", function () {
         anchor.textContent = title;
         heading.appendChild(anchor);
         const summary = document.createElement("p");
-        summary.className = "mt-2 line-clamp-3 text-xs leading-5 text-slate-400";
+        summary.className =
+          "mt-2 line-clamp-3 text-xs leading-5 text-slate-400";
         const descriptionNode = document.createElement("div");
         descriptionNode.innerHTML = description;
         const cleanDescription = (descriptionNode.textContent || "")
@@ -729,7 +759,8 @@ document.addEventListener("DOMContentLoaded", function () {
         container.appendChild(article);
       });
     } catch (error) {
-      container.innerHTML = '<p class="text-sm text-slate-400">Visit the <a class="text-red-200 underline" href="/blog/en/articles/">SQL From Hell article index</a>.</p>';
+      container.innerHTML =
+        '<p class="text-sm text-slate-400">Visit the <a class="text-red-200 underline" href="/blog/en/articles/">SQL From Hell article index</a>.</p>';
     }
   }
 

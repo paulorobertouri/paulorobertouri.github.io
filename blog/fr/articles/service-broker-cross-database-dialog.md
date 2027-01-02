@@ -74,61 +74,41 @@ Les dialogues inter-bases conviennent aux topologies SQL Server contrôlées qui
 
 Pour Azure SQL Database, utilisez Azure Service Bus ou Queue Storage avec une outbox explicite. Azure SQL Managed Instance peut supporter Service Broker, mais le réseau et les routes doivent être validés.
 
+## Exemple Court Exécutable
 
-
-## Types de Messages Correspondants
-
-```sql
-CREATE MESSAGE TYPE SfhRequest VALIDATION = WELL_FORMED_XML;
-CREATE MESSAGE TYPE SfhResponse VALIDATION = WELL_FORMED_XML;
-```
-
-## Contrat Correspondant
-
-```sql
-CREATE CONTRACT SfhDialogContract
-(
-  SfhRequest SENT BY INITIATOR,
-  SfhResponse SENT BY TARGET
-);
-```
-
-## Envoyer la Requête
+### Créer un petit résultat
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SfhInitiatorService TO SERVICE N'SfhTargetService'
 ON CONTRACT SfhDialogContract WITH ENCRYPTION = OFF;
+
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhRequest
-(N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
+MESSAGE TYPE SfhRequest (N'<Request><CorrelationKey>REQ-1001</CorrelationKey></Request>');
 ```
 
-## Répondre dans la Base Cible
-
-```sql
-RECEIVE TOP (1) @Request = CAST(message_body AS XML),
-  @DialogHandle = conversation_handle
-FROM dbo.SfhTargetQueue;
-SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SfhResponse
-(N'<Response><CorrelationKey>REQ-1001</CorrelationKey><Status>processed</Status></Response>');
-```
-
-## Recevoir la Réponse et Fermer
+Résultat attendu:
 
 ```text
 processed
 PASS: REQ-1001 response recorded.
 ```
 
-La configuration complète est disponible dans le [laboratoire cross-database](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
+### Vérifier le résultat
 
-## Articles Connexes
+```sql
+DECLARE @Response XML;
 
-- [Monologue Service Broker](/fr/articles/service-broker-monologue-in-docker/)
-- [Activation de File Service Broker](/fr/articles/service-broker-queue-activation/)
+RECEIVE TOP (1)
+  @Response = CAST(message_body AS XML)
+FROM dbo.SfhInitiatorQueue;
+
+SELECT @Response.value('(Response/Status)[1]', 'NVARCHAR(100)') AS Status;
+```
+
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-cross-database-dialog).
 
 ## Conclusion et Références
 

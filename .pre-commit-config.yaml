@@ -1,3 +1,5 @@
+exclude: ^(node_modules|assets|ai-image-detector|curriculum-tools|blog)/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

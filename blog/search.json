@@ -6,12 +6,7 @@
     "description": "Design a request and response conversation between two SQL Server databases, with explicit contracts, routes, permissions, and failure handling.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "SQL Server",
-      "Dialog",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "SQL Server", "Dialog", "Docker"],
     "publishedAt": "2027-01-01",
     "url": "/blog/en/articles/service-broker-cross-database-dialog/",
     "markdownUrl": "/blog/en/articles/service-broker-cross-database-dialog.md",
@@ -42,12 +37,7 @@
     "description": "Generate deterministic XML in SQL Server 2022 with RAW, AUTO, PATH, EXPLICIT, XSINIL, and BINARY BASE64, backed by a standalone Docker lab and real outputs.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "FOR XML",
-      "XML",
-      "T-SQL",
-      "Docker"
-    ],
+    "tags": ["FOR XML", "XML", "T-SQL", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/generating-xml-with-for-xml/",
     "markdownUrl": "/blog/en/articles/generating-xml-with-for-xml.md",
@@ -60,12 +50,7 @@
     "description": "Read, shred, mutate, and query namespaced XML in SQL Server 2022 using query(), value(), exist(), nodes(), modify(), and WITH XMLNAMESPACES.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XQuery", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/querying-xml-with-xquery/",
     "markdownUrl": "/blog/en/articles/querying-xml-with-xquery.md",
@@ -78,12 +63,7 @@
     "description": "Run an asynchronous SQL Server 2022 Service Broker lab with XML-validated contracts, queues, internal activation, EndDialog cleanup, and real captured output.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/service-broker-monologue-in-docker/",
     "markdownUrl": "/blog/en/articles/service-broker-monologue-in-docker.md",
@@ -96,12 +76,7 @@
     "description": "Build a repeatable local SQL Server 2022 environment with Docker Compose, cross-platform runner scripts, automated assertions, and real captured output.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "Docker",
-      "Docker Compose",
-      "SQL Server",
-      "T-SQL"
-    ],
+    "tags": ["Docker", "Docker Compose", "SQL Server", "T-SQL"],
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/sql-server-with-docker-and-docker-compose/",
     "markdownUrl": "/blog/en/articles/sql-server-with-docker-and-docker-compose.md",
@@ -114,12 +89,7 @@
     "description": "Design hybrid relational and xml storage in SQL Server 2022, create primary and secondary XML indexes, and verify catalog metadata in Docker.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "XML",
-      "XML Index",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XML", "XML Index", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/en/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/en/articles/xml-columns-and-primary-xml-indexes.md",
@@ -132,12 +102,7 @@
     "description": "Projete uma conversa entre dois bancos SQL Server com contratos, rotas, permissões e tratamento de falhas explícitos.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "SQL Server",
-      "Diálogo",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "SQL Server", "Diálogo", "Docker"],
     "publishedAt": "2027-01-01",
     "url": "/blog/pt-br/articles/service-broker-cross-database-dialog/",
     "markdownUrl": "/blog/pt-br/articles/service-broker-cross-database-dialog.md",
@@ -150,12 +115,7 @@
     "description": "Processe mensagens assincronamente com procedures de ativação, loops bounded, proteção contra poison messages e resultados observáveis.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "Ativação de fila",
-      "Assíncrono",
-      "SQL Server"
-    ],
+    "tags": ["Service Broker", "Ativação de fila", "Assíncrono", "SQL Server"],
     "publishedAt": "2027-01-01",
     "url": "/blog/pt-br/articles/service-broker-queue-activation/",
     "markdownUrl": "/blog/pt-br/articles/service-broker-queue-activation.md",
@@ -168,12 +128,7 @@
     "description": "Gere XML determinístico no SQL Server 2022 com RAW, AUTO, PATH, EXPLICIT, XSINIL e BINARY BASE64, com laboratório Docker independente e evidências reais.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "FOR XML",
-      "XML",
-      "T-SQL",
-      "Docker"
-    ],
+    "tags": ["FOR XML", "XML", "T-SQL", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/pt-br/articles/generating-xml-with-for-xml/",
     "markdownUrl": "/blog/pt-br/articles/generating-xml-with-for-xml.md",
@@ -186,12 +141,7 @@
     "description": "Leia, fragmente em linhas, modifique e consulte XML com namespaces no SQL Server 2022 usando query(), value(), exist(), nodes(), modify() e WITH XMLNAMESPACES.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XQuery", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/pt-br/articles/querying-xml-with-xquery/",
     "markdownUrl": "/blog/pt-br/articles/querying-xml-with-xquery.md",
@@ -204,12 +154,7 @@
     "description": "Execute um laboratório assíncrono de Service Broker no SQL Server 2022 com contratos XML, filas, ativação interna, fechamento EndDialog e evidências reais.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/pt-br/articles/service-broker-monologue-in-docker/",
     "markdownUrl": "/blog/pt-br/articles/service-broker-monologue-in-docker.md",
@@ -222,12 +167,7 @@
     "description": "Crie um ambiente local reproduzível de SQL Server 2022 com Docker Compose, scripts multiplataforma, testes automatizados e evidências reais de saída.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "Docker",
-      "Docker Compose",
-      "SQL Server",
-      "T-SQL"
-    ],
+    "tags": ["Docker", "Docker Compose", "SQL Server", "T-SQL"],
     "publishedAt": "2026-12-31",
     "url": "/blog/pt-br/articles/sql-server-with-docker-and-docker-compose/",
     "markdownUrl": "/blog/pt-br/articles/sql-server-with-docker-and-docker-compose.md",
@@ -240,12 +180,7 @@
     "description": "Projete armazenamento híbrido relacional e xml no SQL Server 2022, crie índices XML primários e secundários e valide os metadados no Docker.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "XML",
-      "XML Index",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XML", "XML Index", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/pt-br/articles/xml-columns-and-primary-xml-indexes.md",
@@ -258,12 +193,7 @@
     "description": "Diseña una conversación entre dos bases de datos SQL Server con contratos, rutas, permisos y manejo de errores explícitos.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "SQL Server",
-      "Diálogo",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "SQL Server", "Diálogo", "Docker"],
     "publishedAt": "2027-01-01",
     "url": "/blog/es/articles/service-broker-cross-database-dialog/",
     "markdownUrl": "/blog/es/articles/service-broker-cross-database-dialog.md",
@@ -276,12 +206,7 @@
     "description": "Procesa mensajes de forma asincrónica con procedimientos de activación, ciclos acotados, poison messages y resultados observables.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "Activación",
-      "Asincrónico",
-      "SQL Server"
-    ],
+    "tags": ["Service Broker", "Activación", "Asincrónico", "SQL Server"],
     "publishedAt": "2027-01-01",
     "url": "/blog/es/articles/service-broker-queue-activation/",
     "markdownUrl": "/blog/es/articles/service-broker-queue-activation.md",
@@ -294,12 +219,7 @@
     "description": "Genera XML determinista en SQL Server 2022 con RAW, AUTO, PATH, EXPLICIT, XSINIL y BINARY BASE64, con laboratorio Docker independiente y evidencias reales.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "FOR XML",
-      "XML",
-      "T-SQL",
-      "Docker"
-    ],
+    "tags": ["FOR XML", "XML", "T-SQL", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/es/articles/generating-xml-with-for-xml/",
     "markdownUrl": "/blog/es/articles/generating-xml-with-for-xml.md",
@@ -312,12 +232,7 @@
     "description": "Lee, descompone en filas, modifica y consulta XML con espacios de nombres en SQL Server 2022 usando query(), value(), exist(), nodes(), modify() y WITH XMLNAMESPACES.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XQuery", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/es/articles/querying-xml-with-xquery/",
     "markdownUrl": "/blog/es/articles/querying-xml-with-xquery.md",
@@ -330,12 +245,7 @@
     "description": "Ejecuta un laboratorio asíncrono de Service Broker en SQL Server 2022 con contratos XML, colas, activación interna, cierre EndDialog y evidencias reales.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/es/articles/service-broker-monologue-in-docker/",
     "markdownUrl": "/blog/es/articles/service-broker-monologue-in-docker.md",
@@ -348,12 +258,7 @@
     "description": "Crea un entorno local reproducible de SQL Server 2022 con Docker Compose, scripts multiplataforma, pruebas automatizadas y evidencia real de salida.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "Docker",
-      "Docker Compose",
-      "SQL Server",
-      "T-SQL"
-    ],
+    "tags": ["Docker", "Docker Compose", "SQL Server", "T-SQL"],
     "publishedAt": "2026-12-31",
     "url": "/blog/es/articles/sql-server-with-docker-and-docker-compose/",
     "markdownUrl": "/blog/es/articles/sql-server-with-docker-and-docker-compose.md",
@@ -366,12 +271,7 @@
     "description": "Diseña almacenamiento híbrido relacional y xml en SQL Server 2022, crea índices XML primarios y secundarios y verifica los metadatos en Docker.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "XML",
-      "XML Index",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XML", "XML Index", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/es/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/es/articles/xml-columns-and-primary-xml-indexes.md",
@@ -384,12 +284,7 @@
     "description": "Concevez une conversation entre deux bases SQL Server avec contrats, routes, autorisations et gestion des erreurs explicites.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "SQL Server",
-      "Dialogue",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "SQL Server", "Dialogue", "Docker"],
     "publishedAt": "2027-01-01",
     "url": "/blog/fr/articles/service-broker-cross-database-dialog/",
     "markdownUrl": "/blog/fr/articles/service-broker-cross-database-dialog.md",
@@ -402,12 +297,7 @@
     "description": "Traitez les messages de façon asynchrone avec des procédures d'activation, des boucles bornées, la protection contre les messages empoisonnés et des résultats observables.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "Activation",
-      "Asynchrone",
-      "SQL Server"
-    ],
+    "tags": ["Service Broker", "Activation", "Asynchrone", "SQL Server"],
     "publishedAt": "2027-01-01",
     "url": "/blog/fr/articles/service-broker-queue-activation/",
     "markdownUrl": "/blog/fr/articles/service-broker-queue-activation.md",
@@ -420,12 +310,7 @@
     "description": "Générez du XML déterministe dans SQL Server 2022 avec RAW, AUTO, PATH, EXPLICIT, XSINIL et BINARY BASE64, accompagné d'un laboratoire Docker autonome.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "FOR XML",
-      "XML",
-      "T-SQL",
-      "Docker"
-    ],
+    "tags": ["FOR XML", "XML", "T-SQL", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/fr/articles/generating-xml-with-for-xml/",
     "markdownUrl": "/blog/fr/articles/generating-xml-with-for-xml.md",
@@ -438,12 +323,7 @@
     "description": "Lisez, décomposez en lignes, modifiez et interrogez du XML avec espaces de noms dans SQL Server 2022 via query(), value(), exist(), nodes(), modify() et WITH XMLNAMESPACES.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "XQuery",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XQuery", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/fr/articles/querying-xml-with-xquery/",
     "markdownUrl": "/blog/fr/articles/querying-xml-with-xquery.md",
@@ -456,12 +336,7 @@
     "description": "Exécutez un laboratoire asynchrone Service Broker dans SQL Server 2022 avec contrats XML, files, activation interne, fermeture EndDialog et preuves réelles.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "Service Broker",
-      "XML",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["Service Broker", "XML", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/fr/articles/service-broker-monologue-in-docker/",
     "markdownUrl": "/blog/fr/articles/service-broker-monologue-in-docker.md",
@@ -474,12 +349,7 @@
     "description": "Créez un environnement local reproductible SQL Server 2022 avec Docker Compose, des scripts multiplateformes, des tests automatisés et des preuves réelles.",
     "category": "Development",
     "level": "intermediate",
-    "tags": [
-      "Docker",
-      "Docker Compose",
-      "SQL Server",
-      "T-SQL"
-    ],
+    "tags": ["Docker", "Docker Compose", "SQL Server", "T-SQL"],
     "publishedAt": "2026-12-31",
     "url": "/blog/fr/articles/sql-server-with-docker-and-docker-compose/",
     "markdownUrl": "/blog/fr/articles/sql-server-with-docker-and-docker-compose.md",
@@ -492,12 +362,7 @@
     "description": "Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.",
     "category": "Development",
     "level": "advanced",
-    "tags": [
-      "XML",
-      "XML Index",
-      "SQL Server",
-      "Docker"
-    ],
+    "tags": ["XML", "XML Index", "SQL Server", "Docker"],
     "publishedAt": "2026-12-31",
     "url": "/blog/fr/articles/xml-columns-and-primary-xml-indexes/",
     "markdownUrl": "/blog/fr/articles/xml-columns-and-primary-xml-indexes.md",

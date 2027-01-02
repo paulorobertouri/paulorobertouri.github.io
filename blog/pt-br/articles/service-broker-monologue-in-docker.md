@@ -59,69 +59,41 @@ Resultado esperado: uma mensagem XML com `OrderId` igual a `1001`.
 - **Banco único vs. entre instâncias**: `WITH ENCRYPTION = OFF` atende diálogos locais no mesmo banco; comunicação entre servidores requer endpoints, certificados, rotas e Database Master Key.
 - **Diferença crítica no Azure SQL**: O Service Broker é suportado no SQL Server (local, VM, Docker) e no **Azure SQL Managed Instance**, mas **não** existe no **Azure SQL Database** (banco individual). Nesse caso, prefira tabela outbox transacional integrada ao Azure Service Bus ou Azure Queue Storage.
 
+## Exemplo Curto Executável
 
-
-## Tipo de Mensagem
-
-Um tipo de mensagem valida o conteúdo enviado:
-
-```sql
-CREATE MESSAGE TYPE SqlFromHellRequest
-VALIDATION = WELL_FORMED_XML;
-```
-
-## Contrato
-
-```sql
-CREATE CONTRACT SqlFromHellContract
-(
-  SqlFromHellRequest SENT BY INITIATOR
-);
-```
-
-## Fila e Serviço
-
-```sql
-CREATE QUEUE dbo.SqlFromHellQueue;
-CREATE SERVICE SqlFromHellService
-ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
-```
-
-## Abrir Diálogo e Enviar
+### Criar um pequeno resultado
 
 ```sql
 DECLARE @DialogHandle UNIQUEIDENTIFIER;
+
 BEGIN DIALOG CONVERSATION @DialogHandle
 FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
 ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
+
 SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest
-(N'<Request><OrderId>1001</OrderId></Request>');
+MESSAGE TYPE SqlFromHellRequest (N'<Request><OrderId>1001</OrderId></Request>');
 ```
 
-## Receber e Fechar
-
-```sql
-DECLARE @Message XML, @DialogHandle UNIQUEIDENTIFIER;
-RECEIVE TOP (1)
-  @Message = CAST(message_body AS XML),
-  @DialogHandle = conversation_handle
-FROM dbo.SqlFromHellQueue;
-SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
-END CONVERSATION @DialogHandle;
-```
+Resultado esperado:
 
 ```text
 1001
 PASS: monologue delivered and drained.
 ```
 
-A configuração completa está no [laboratório de monólogo](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
+### Verificar o resultado
 
-## Artigos Relacionados
+```sql
+DECLARE @Message XML;
 
-- [Diálogo Cross-Database do Service Broker](/pt-br/articles/service-broker-cross-database-dialog/)
-- [Ativação de Fila do Service Broker](/pt-br/articles/service-broker-queue-activation/)
+RECEIVE TOP (1)
+  @Message = CAST(message_body AS XML)
+FROM dbo.SqlFromHellQueue;
+
+SELECT @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
+```
+
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-monologue-in-docker).
 
 ## Conclusão e Referências
 

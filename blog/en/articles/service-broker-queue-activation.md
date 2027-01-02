@@ -23,25 +23,13 @@ An activation procedure is that reader. It starts automatically when SQL Server 
 The queue activates a procedure by starting readers when messages arrive. Each reader processes one or more messages in short receive loops, commits only successful work, and returns when no messages remain.
 
 ```mermaid
-sequenceDiagram
-  participant Sender as Sender transaction
-  participant Queue as Service Broker queue
-  participant Reader as Activation reader
-
-  Sender->>Queue: SEND XML message
-  Queue->>Reader: Wake activation reader
-  Reader->>Queue: WAITFOR RECEIVE
-
-  alt Application message
-    Reader->>Reader: Insert result and commit
-    Reader->>Queue: END CONVERSATION
-  else EndDialog or Error
-    Reader->>Queue: Close conversation handle
-  else Queue is empty
-    Reader->>Reader: Timeout, exit loop
-  end
-
-  Note over Queue,Reader: Repeat only for remaining messages
+flowchart LR
+  Sender[Sender transaction] --> Queue[Service Broker queue]
+  Queue --> Reader[Activation reader]
+  Reader --> Receive[WAITFOR RECEIVE]
+  Receive --> Commit[Process and commit]
+  Receive --> EndDialog[EndDialog or Error]
+  Commit --> Queue
 ```
 
 ## Smallest Working Example
@@ -85,50 +73,32 @@ Activation is appropriate for database-local work that benefits from ordered del
 
 Use activation for bounded database work, keep external calls outside the SQL transaction, and store correlation IDs so retries and duplicate delivery remain observable. Azure SQL Database does not support Service Broker queues; use Azure Queue Storage or Azure Service Bus for that platform.
 
+## Short, Runnable Example
 
-
-## Create the Queue
-
-The queue stores application messages and starts no worker until activation is enabled.
+### Create one small result
 
 ```sql
-CREATE QUEUE dbo.SqlFromHellQueue;
+DECLARE @Message XML, @MessageType SYSNAME;
 
-CREATE SERVICE SqlFromHellService
-ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
+WAITFOR (
+  RECEIVE TOP (1)
+    @Message = CAST(message_body AS XML),
+    @MessageType = message_type_name
+  FROM dbo.SqlFromHellQueue
+), TIMEOUT 1000;
+
+SELECT @MessageType AS MessageType,
+       @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
 ```
 
-## Create the Receive Procedure
+Expected result:
 
-The procedure receives one message, reads its type, and records the order number.
-
-```sql
-CREATE PROCEDURE dbo.ServiceBrokerActivationProc
-AS
-BEGIN
-  DECLARE @Message XML;
-  DECLARE @Handle UNIQUEIDENTIFIER;
-  DECLARE @Type SYSNAME;
-
-  WAITFOR (
-    RECEIVE TOP (1)
-      @Message = CAST(message_body AS XML),
-      @Handle = conversation_handle,
-      @Type = message_type_name
-    FROM dbo.SqlFromHellQueue
-  ), TIMEOUT 1000;
-
-  IF @Type = N'SqlFromHellRequest'
-  BEGIN
-    INSERT dbo.ServiceBrokerActivationResult(OrderId, MessageTypeName)
-    VALUES (@Message.value('(Request/OrderId)[1]', 'INT'), @Type);
-  END;
-END;
+```text
+SqlFromHellRequest | 1001
+PASS: activation processed 1001.
 ```
 
-## Enable Activation
-
-`MAX_QUEUE_READERS` limits how many copies of the procedure can run.
+### Verify the result
 
 ```sql
 ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
@@ -140,48 +110,7 @@ ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
 );
 ```
 
-## Send a Message
-
-The sender does not call the procedure directly. It only sends the XML and lets activation run.
-
-```sql
-DECLARE @DialogHandle UNIQUEIDENTIFIER;
-
-BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SqlFromHellService
-TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract
-WITH ENCRYPTION = OFF;
-
-SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest
-(N'<Request><OrderId>1001</OrderId></Request>');
-```
-
-## Verify the Asynchronous Result
-
-After activation has run, read the result table and queue depth:
-
-```sql
-SELECT OrderId, MessageTypeName
-FROM dbo.ServiceBrokerActivationResult;
-
-SELECT COUNT(*) AS PendingQueueMessages
-FROM dbo.SqlFromHellQueue;
-```
-
-```text
-1001 | SqlFromHellRequest
-0
-PASS: activation processed 1001 and drained the queue.
-```
-
-The complete procedure, queue activation, system-message handling, cleanup, and evidence are in the [queue activation lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
-
-## Related Articles
-
-- [Service Broker Monologue](/en/articles/service-broker-monologue-in-docker/)
-- [Service Broker Cross-Database Dialog](/en/articles/service-broker-cross-database-dialog/)
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
 
 ## Conclusion and References
 

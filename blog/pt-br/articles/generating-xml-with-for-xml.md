@@ -50,8 +50,6 @@ z de depender de capturas de tela, os testes validam predicados XPath exatos com
 - **Payloads binários**: `BINARY BASE64` aumenta o tamanho do payload em cerca de 33%. Para arquivos ou imagens grandes, prefira armazenar em object storage e trafegar apenas a referência no XML.
 - **Compatibilidade com Azure SQL**: Todos os modos demonstrados (`RAW`, `AUTO`, `PATH`, `EXPLICIT`, `TYPE`, `XSINIL`, `BINARY BASE64`) funcionam de forma equivalente no SQL Server 2022 e no Azure SQL Database.
 
-
-
 ## Reutilize as Mesmas Tabelas
 
 Os exemplos abaixo usam o mesmo cenário com duas tabelas pequenas:

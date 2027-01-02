@@ -1,79 +1,678 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171915"><title>Colonnes XML et index XML primaires ou secondaires | SQL From Hell</title><meta name="description" content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."><link rel="canonical" href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"><meta property="og:type" content="article"><meta property="og:title" content="Colonnes XML et index XML primaires ou secondaires"><meta property="og:description" content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."><meta property="og:url" content="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"><meta property="og:image" content="https://paulorobertouri.github.io/blog/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg"><meta property="og:site_name" content="SQL From Hell"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Colonnes XML et index XML primaires ou secondaires"><meta name="twitter:description" content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."><meta name="twitter:image" content="https://paulorobertouri.github.io/blog/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg"><link rel="icon" href="/blog/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="SQL From Hell" href="/blog/fr/rss.xml"><link rel="alternate" type="text/markdown" title="Colonnes XML et index XML primaires ou secondaires Markdown" href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes.md"><link rel="alternate" hreflang="en" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="pt-BR" href="https://paulorobertouri.github.io/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="es" href="https://paulorobertouri.github.io/blog/es/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="fr" href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"><link rel="alternate" hreflang="x-default" href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Colonnes XML et index XML primaires ou secondaires","headline":"Colonnes XML et index XML primaires ou secondaires","description":"Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.","url":"https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/","inLanguage":"fr","datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2027-01-01T00:00:00.000Z","author":{"@type":"Person","name":"Paulo R. Pereira Jr.","url":"https://paulorobertouri.github.io/"},"publisher":{"@type":"Person","name":"Paulo R. Pereira Jr."}}</script><link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css"></head><body><a class="skip-link" href="#main">Aller au contenu</a><header class="site-header"><a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"><span class="brand-mark" aria-hidden="true">&gt;_</span><span class="brand-name">SQL <b>FROM</b> HELL</span></a><nav aria-label="Navigation principale"><details id="blog-project-links" class="project-dropdown"><summary aria-label="Open project navigation"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg><span class="project-label">Projects</span></summary><div class="project-menu"><a href="https://paulorobertouri.github.io/">Profile</a><a href="https://paulorobertouri.github.io/curriculum-tools/">CV Tools</a><a href="https://paulorobertouri.github.io/ai-image-detector/">Image AI</a><a href="/blog/fr/" aria-current="page">Blog</a></div></details><a href="/blog/fr/articles/">Articles</a><a href="/blog/fr/about/">À propos</a><button id="blog-theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><svg class="theme-icon theme-icon-light" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><svg class="theme-icon theme-icon-dark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span class="theme-label">Light</span></button><details class="language-switcher"><summary aria-label="Sélectionner la langue"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" fill="none" stroke="currentColor" stroke-width="1.25"></path></svg><span class="language-label">Language</span></summary><div class="language-menu"><a href="/blog/en/articles/xml-columns-and-primary-xml-indexes/" lang="en">English</a><a href="/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/" lang="pt-BR">Português</a><a href="/blog/es/articles/xml-columns-and-primary-xml-indexes/" lang="es">Español</a><a href="/blog/fr/articles/xml-columns-and-primary-xml-indexes/" lang="fr" aria-current="page">Français</a></div></details></nav><script type="module">var e=document.querySelector(`#blog-theme-toggle`),t=localStorage.getItem(`sqlfromhell.theme.v1`),n=t=>{if(document.documentElement.dataset.theme=t,e){let n=e.querySelector(`.theme-label`);n&&(n.textContent=t===`light`?`Light`:`Dark`),e.dataset.mode=t,e.setAttribute(`aria-label`,t===`light`?`Switch to dark mode`:`Switch to light mode`)}};n(t===`dark`?`dark`:`light`),e?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;localStorage.setItem(`sqlfromhell.theme.v1`,e),n(e)});</script></header><main id="main"><article class="prose shell"><p class="eyebrow">Development / avancé / Laboratoire Docker</p><h1>Colonnes XML et index XML primaires ou secondaires</h1><p class="hero-copy">Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.</p><div class="article-meta"><span>Par Paulo R. Pereira Jr.</span><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span><a href="/blog/fr/articles/xml-columns-and-primary-xml-indexes.md">Markdown (.md)</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a></div><figure class="hero-figure"><img src="/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg" alt="Diagramme comparant XML typé, index XML primaire et index XML secondaires." width="1200" height="675"></figure><section class="lab-panel" aria-labelledby="lab-panel-heading"><div class="lab-panel-header"><div><p class="eyebrow">Laboratoire Reproductible / <code>xml-columns-and-primary-xml-indexes</code></p><h2 id="lab-panel-heading">Exécutez cet article localement avec Docker</h2><p class="lab-panel-intro">Tous les fichiers source, tests, fichiers Docker, scripts et sorties capturées sont publiés dans un dossier autonome sur GitHub afin que vous puissiez inspecter ou relancer chaque test.</p></div><div class="lab-verified-box"><span class="lab-status-pill">Sortie vérifiée: PASSED</span><p class="lab-engine-meta">mcr.microsoft.com/mssql/server:2022-latest</p><p class="lab-engine-meta">2027-01-01</p></div></div><div class="lab-actions"><a class="button" href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes" target="_blank" rel="noopener noreferrer">Ouvrir le dossier du lab sur GitHub</a><a class="button secondary" href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/README.md" target="_blank" rel="noopener noreferrer">README du lab</a></div></section><h2>Problème</h2>
-<p>Stocker des documents hiérarchiques en <code>nvarchar(max)</code> force SQL Server à ré-analyser le texte à chaque lecture sans garantie de validité XML. À l'inverse, interroger une colonne <code>xml</code> sans indexation entraîne une décomposition complète du document à chaque requête.</p>
-<p>L'objectif est un modèle hybride : conserver les clés stables (<code>DocumentId</code>, <code>SearchKey</code>) en colonnes relationnelles et placer la hiérarchie dans une colonne <code>xml</code> appuyée par un index XML primaire et des index secondaires <code>PROPERTY</code> et <code>PATH</code>.</p>
-<h2>Solution et Architecture</h2>
-<figure class="diagram-figure"><div class="diagram-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 524" width="570" height="524" role="img" class="mermaid-svg"><title>Diagram: dbo.XmlDocumentProbe + Clustered PK -&gt; PRIMARY XML Index -&gt; Secondary FOR PROPERTY -&gt; Secondary FOR PATH -&gt; value() for known properties -&gt; exist() for status paths</title><defs><marker id="sfh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#171915"/></marker></defs><rect width="570" height="524" fill="#ede8dc" stroke="#b8b2a5" stroke-width="1"/><path d="M 285 100 C 285 132, 285 132, 285 164" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 285 230 C 285 262, 149 262, 149 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 285 230 C 285 262, 421 262, 421 294" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 149 360 C 149 392, 149 392, 149 424" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><path d="M 421 360 C 421 392, 421 392, 421 424" fill="none" stroke="#171915" stroke-width="2" marker-end="url(#sfh-arrow)"/><g><rect x="170" y="34" width="230" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="285" y="64" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">dbo.XmlDocumentProbe +</text><text x="285" y="80" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Clustered PK</text></g><g><rect x="170" y="164" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="285" y="202" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">PRIMARY XML Index</text></g><g><rect x="34" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="149" y="332" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PROPERTY</text></g><g><rect x="306" y="294" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="421" y="332" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">Secondary FOR PATH</text></g><g><rect x="34" y="424" width="230" height="66" rx="4" fill="#f3f0e8" stroke="#171915" stroke-width="2"/><text x="149" y="454" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">value() for known</text><text x="149" y="470" text-anchor="middle" fill="#171915" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">properties</text></g><g><rect x="306" y="424" width="230" height="66" rx="4" fill="#171915" stroke="#b72822" stroke-width="2"/><text x="421" y="462" text-anchor="middle" fill="#f3f0e8" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">exist() for status paths</text></g></svg></div><details class="diagram-source"><summary>Voir la source Mermaid</summary><pre><code class="language-mermaid">flowchart TD
-  Table[dbo.XmlDocumentProbe + Clustered PK] --&gt; Primary[PRIMARY XML Index]
-  Primary --&gt; Property[Secondary FOR PROPERTY]
-  Primary --&gt; Path[Secondary FOR PATH]
-  Property --&gt; Reads[value() for known properties]
-  Path --&gt; Filters[exist() for status paths]</code></pre></details></figure>
-<ul>
-<li><strong>Index XML primaire</strong> : prérequis pour tout index XML secondaire.</li>
-<li><strong>Secondaire <code>FOR PROPERTY</code></strong> : optimise la lecture de plusieurs valeurs par ligne.</li>
-<li><strong>Secondaire <code>FOR PATH</code></strong> : accélère les prédicats <code>.exist()</code> ciblant un chemin XPath précis.</li>
-</ul>
-<h2>Cas d'Usage, Compromis et Limites</h2>
-<ul>
-<li><strong>Stockage et écritures</strong> : Un index XML primaire occupe souvent 2 à 5 fois la taille du XML brut et ralentit <code>INSERT</code>, <code>UPDATE</code> et <code>DELETE</code>.</li>
-<li><strong>Alternative relationnelle</strong> : Si seuls un ou deux champs scalaires servent au filtrage, préférez des colonnes relationnelles ou calculées persistées.</li>
-<li><strong>Clé primaire clustered</strong> : Indispensable sur la table de base avant la création de l'index XML primaire.</li>
-<li><strong>Azure SQL</strong> : Compatible sur SQL Server 2022 et Azure SQL Database.</li>
-</ul>
-<h2>Réutiliser les Trois Mêmes Documents</h2>
-<pre><code class="language-sql">SELECT DocumentId, SearchKey
-FROM dbo.XmlDocumentProbe;
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171915" />
+    <title>
+      Colonnes XML et index XML primaires ou secondaires | SQL From Hell
+    </title>
+    <meta
+      name="description"
+      content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."
+    />
+    <link
+      rel="canonical"
+      href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="Colonnes XML et index XML primaires ou secondaires"
+    />
+    <meta
+      property="og:description"
+      content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."
+    />
+    <meta
+      property="og:url"
+      content="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <meta
+      property="og:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg"
+    />
+    <meta property="og:site_name" content="SQL From Hell" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Colonnes XML et index XML primaires ou secondaires"
+    />
+    <meta
+      name="twitter:description"
+      content="Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker."
+    />
+    <meta
+      name="twitter:image"
+      content="https://paulorobertouri.github.io/blog/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg"
+    />
+    <link rel="icon" href="/blog/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="SQL From Hell"
+      href="/blog/fr/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Colonnes XML et index XML primaires ou secondaires Markdown"
+      href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes.md"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://paulorobertouri.github.io/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://paulorobertouri.github.io/blog/es/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://paulorobertouri.github.io/blog/en/articles/xml-columns-and-primary-xml-indexes/"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "Colonnes XML et index XML primaires ou secondaires",
+        "headline": "Colonnes XML et index XML primaires ou secondaires",
+        "description": "Concevez un stockage hybride relationnel et xml dans SQL Server 2022, créez des index XML primaires et secondaires et vérifiez les métadonnées sous Docker.",
+        "url": "https://paulorobertouri.github.io/blog/fr/articles/xml-columns-and-primary-xml-indexes/",
+        "inLanguage": "fr",
+        "datePublished": "2026-12-31T00:00:00.000Z",
+        "dateModified": "2027-01-01T00:00:00.000Z",
+        "author": {
+          "@type": "Person",
+          "name": "Paulo R. Pereira Jr.",
+          "url": "https://paulorobertouri.github.io/"
+        },
+        "publisher": { "@type": "Person", "name": "Paulo R. Pereira Jr." }
+      }
+    </script>
+    <link rel="stylesheet" href="/blog/_astro/BaseLayout.C-8aaAHH.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <a href="/blog/fr/" class="brand" aria-label="Accueil de SQL From Hell"
+        ><span class="brand-mark" aria-hidden="true">&gt;_</span
+        ><span class="brand-name">SQL <b>FROM</b> HELL</span></a
+      >
+      <nav aria-label="Navigation principale">
+        <details id="blog-project-links" class="project-dropdown">
+          <summary aria-label="Open project navigation">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect></svg
+            ><span class="project-label">Projects</span>
+          </summary>
+          <div class="project-menu">
+            <a href="https://paulorobertouri.github.io/">Profile</a
+            ><a href="https://paulorobertouri.github.io/curriculum-tools/"
+              >CV Tools</a
+            ><a href="https://paulorobertouri.github.io/ai-image-detector/"
+              >Image AI</a
+            ><a href="/blog/fr/" aria-current="page">Blog</a>
+          </div>
+        </details>
+        <a href="/blog/fr/articles/">Articles</a
+        ><a href="/blog/fr/about/">À propos</a
+        ><button
+          id="blog-theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="theme-icon theme-icon-light"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <circle
+              cx="8"
+              cy="8"
+              r="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></circle>
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><svg
+            class="theme-icon theme-icon-dark"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+          >
+            <path
+              d="M14 10.2A6 6 0 0 1 5.8 2 6 6 0 1 0 14 10.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></path></svg
+          ><span class="theme-label">Light</span>
+        </button>
+        <details class="language-switcher">
+          <summary aria-label="Sélectionner la langue">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path
+                d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+              ></path></svg
+            ><span class="language-label">Language</span>
+          </summary>
+          <div class="language-menu">
+            <a
+              href="/blog/en/articles/xml-columns-and-primary-xml-indexes/"
+              lang="en"
+              >English</a
+            ><a
+              href="/blog/pt-br/articles/xml-columns-and-primary-xml-indexes/"
+              lang="pt-BR"
+              >Português</a
+            ><a
+              href="/blog/es/articles/xml-columns-and-primary-xml-indexes/"
+              lang="es"
+              >Español</a
+            ><a
+              href="/blog/fr/articles/xml-columns-and-primary-xml-indexes/"
+              lang="fr"
+              aria-current="page"
+              >Français</a
+            >
+          </div>
+        </details>
+      </nav>
+      <script type="module">
+        var e = document.querySelector(`#blog-theme-toggle`),
+          t = localStorage.getItem(`sqlfromhell.theme.v1`),
+          n = (t) => {
+            if (((document.documentElement.dataset.theme = t), e)) {
+              let n = e.querySelector(`.theme-label`);
+              (n && (n.textContent = t === `light` ? `Light` : `Dark`),
+                (e.dataset.mode = t),
+                e.setAttribute(
+                  `aria-label`,
+                  t === `light`
+                    ? `Switch to dark mode`
+                    : `Switch to light mode`,
+                ));
+            }
+          };
+        (n(t === `dark` ? `dark` : `light`),
+          e?.addEventListener(`click`, () => {
+            let e =
+              document.documentElement.dataset.theme === `dark`
+                ? `light`
+                : `dark`;
+            (localStorage.setItem(`sqlfromhell.theme.v1`, e), n(e));
+          }));
+      </script>
+    </header>
+    <main id="main">
+      <article class="prose shell">
+        <p class="eyebrow">Development / avancé / Laboratoire Docker</p>
+        <h1>Colonnes XML et index XML primaires ou secondaires</h1>
+        <p class="hero-copy">
+          Concevez un stockage hybride relationnel et xml dans SQL Server 2022,
+          créez des index XML primaires et secondaires et vérifiez les
+          métadonnées sous Docker.
+        </p>
+        <div class="article-meta">
+          <span>Par Paulo R. Pereira Jr.</span
+          ><span>Publié: <time datetime="2026-12-31">2026-12-31</time></span
+          ><span>Mis à jour: <time datetime="2027-01-01">2027-01-01</time></span
+          ><a href="/blog/fr/articles/xml-columns-and-primary-xml-indexes.md"
+            >Markdown (.md)</a
+          ><a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Ouvrir le dossier du lab sur GitHub</a
+          >
+        </div>
+        <figure class="hero-figure">
+          <img
+            src="/blog/labs/xml-columns-and-primary-xml-indexes/images/001-xml-storage-in-sql-server.svg"
+            alt="Diagramme comparant XML typé, index XML primaire et index XML secondaires."
+            width="1200"
+            height="675"
+          />
+        </figure>
+        <section class="lab-panel" aria-labelledby="lab-panel-heading">
+          <div class="lab-panel-header">
+            <div>
+              <p class="eyebrow">
+                Laboratoire Reproductible /
+                <code>xml-columns-and-primary-xml-indexes</code>
+              </p>
+              <h2 id="lab-panel-heading">
+                Exécutez cet article localement avec Docker
+              </h2>
+              <p class="lab-panel-intro">
+                Tous les fichiers source, tests, fichiers Docker, scripts et
+                sorties capturées sont publiés dans un dossier autonome sur
+                GitHub afin que vous puissiez inspecter ou relancer chaque test.
+              </p>
+            </div>
+            <div class="lab-verified-box">
+              <span class="lab-status-pill">Sortie vérifiée: PASSED</span>
+              <p class="lab-engine-meta">
+                mcr.microsoft.com/mssql/server:2022-latest
+              </p>
+              <p class="lab-engine-meta">2027-01-01</p>
+            </div>
+          </div>
+          <div class="lab-actions">
+            <a
+              class="button"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ouvrir le dossier du lab sur GitHub</a
+            ><a
+              class="button secondary"
+              href="https://github.com/paulorobertouri/paulorobertouri.github.io/blob/main/blog/labs/xml-columns-and-primary-xml-indexes/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >README du lab</a
+            >
+          </div>
+        </section>
+        <h2>Problème</h2>
+        <p>
+          Stocker des documents hiérarchiques en
+          <code>nvarchar(max)</code> force SQL Server à ré-analyser le texte à
+          chaque lecture sans garantie de validité XML. À l'inverse, interroger
+          une colonne <code>xml</code> sans indexation entraîne une
+          décomposition complète du document à chaque requête.
+        </p>
+        <p>
+          L'objectif est un modèle hybride : conserver les clés stables
+          (<code>DocumentId</code>, <code>SearchKey</code>) en colonnes
+          relationnelles et placer la hiérarchie dans une colonne
+          <code>xml</code> appuyée par un index XML primaire et des index
+          secondaires <code>PROPERTY</code> et <code>PATH</code>.
+        </p>
+        <h2>Solution et Architecture</h2>
+        <figure class="diagram-figure">
+          <div class="diagram-canvas">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 842 394"
+              width="842"
+              height="394"
+              role="img"
+              class="mermaid-svg"
+            >
+              <title>
+                Diagram: dbo.XmlDocumentProbe + PK Clustered -&gt; Index XML
+                primaire : tous les nœuds -&gt; Secondaire FOR PROPERTY :
+                lectures multiples -&gt; Secondaire FOR PATH : filtres exist()
+                par chemin -&gt; Secondaire FOR VALUE : recherche par valeur
+              </title>
+              <defs>
+                <marker
+                  id="sfh-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#171915" />
+                </marker>
+              </defs>
+              <rect
+                width="842"
+                height="394"
+                fill="#ede8dc"
+                stroke="#b8b2a5"
+                stroke-width="1"
+              />
+              <path
+                d="M 421 100 C 421 132, 421 132, 421 164"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 421 230 C 421 262, 149 262, 149 294"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 421 230 C 421 262, 421 262, 421 294"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <path
+                d="M 421 230 C 421 262, 693 262, 693 294"
+                fill="none"
+                stroke="#171915"
+                stroke-width="2"
+                marker-end="url(#sfh-arrow)"
+              />
+              <g>
+                <rect
+                  x="306"
+                  y="34"
+                  width="230"
+                  height="66"
+                  rx="12"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="421"
+                  y="64"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  dbo.XmlDocumentProbe + PK
+                </text>
+                <text
+                  x="421"
+                  y="80"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Clustered
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="306"
+                  y="164"
+                  width="230"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="421"
+                  y="194"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Index XML primaire : tous
+                </text>
+                <text
+                  x="421"
+                  y="210"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  les nœuds
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="34"
+                  y="294"
+                  width="230"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="149"
+                  y="324"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Secondaire FOR PROPERTY :
+                </text>
+                <text
+                  x="149"
+                  y="340"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  lectures multiples
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="306"
+                  y="294"
+                  width="230"
+                  height="66"
+                  rx="4"
+                  fill="#f3f0e8"
+                  stroke="#171915"
+                  stroke-width="2"
+                />
+                <text
+                  x="421"
+                  y="324"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Secondaire FOR PATH :
+                </text>
+                <text
+                  x="421"
+                  y="340"
+                  text-anchor="middle"
+                  fill="#171915"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  filtres exist() par chemin
+                </text>
+              </g>
+              <g>
+                <rect
+                  x="578"
+                  y="294"
+                  width="230"
+                  height="66"
+                  rx="4"
+                  fill="#171915"
+                  stroke="#b72822"
+                  stroke-width="2"
+                />
+                <text
+                  x="693"
+                  y="324"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  Secondaire FOR VALUE :
+                </text>
+                <text
+                  x="693"
+                  y="340"
+                  text-anchor="middle"
+                  fill="#f3f0e8"
+                  font-family="IBM Plex Mono, monospace"
+                  font-size="12.5"
+                  font-weight="600"
+                >
+                  recherche par valeur
+                </text>
+              </g>
+            </svg>
+          </div>
+          <details class="diagram-source">
+            <summary>Voir la source Mermaid</summary>
+            <pre><code class="language-mermaid">flowchart TD
+  Table[(dbo.XmlDocumentProbe + PK Clustered)] --&gt; Primary[Index XML primaire : tous les nœuds]
+  Primary --&gt; Prop[Secondaire FOR PROPERTY : lectures multiples]
+  Primary --&gt; Path[Secondaire FOR PATH : filtres exist() par chemin]
+  Primary --&gt; Val[Secondaire FOR VALUE : recherche par valeur]</code></pre>
+          </details>
+        </figure>
+        <ul>
+          <li>
+            <strong>Index XML primaire</strong> : prérequis pour tout index XML
+            secondaire.
+          </li>
+          <li>
+            <strong>Secondaire <code>FOR PROPERTY</code></strong> : optimise la
+            lecture de plusieurs valeurs par ligne.
+          </li>
+          <li>
+            <strong>Secondaire <code>FOR PATH</code></strong> : accélère les
+            prédicats <code>.exist()</code> ciblant un chemin XPath précis.
+          </li>
+        </ul>
+        <h2>Cas d'Usage, Compromis et Limites</h2>
+        <ul>
+          <li>
+            <strong>Stockage et écritures</strong> : Un index XML primaire
+            occupe souvent 2 à 5 fois la taille du XML brut et ralentit
+            <code>INSERT</code>, <code>UPDATE</code> et <code>DELETE</code>.
+          </li>
+          <li>
+            <strong>Alternative relationnelle</strong> : Si seuls un ou deux
+            champs scalaires servent au filtrage, préférez des colonnes
+            relationnelles ou calculées persistées.
+          </li>
+          <li>
+            <strong>Clé primaire clustered</strong> : Indispensable sur la table
+            de base avant la création de l'index XML primaire.
+          </li>
+          <li>
+            <strong>Azure SQL</strong> : Compatible sur SQL Server 2022 et Azure
+            SQL Database.
+          </li>
+        </ul>
+        <h2>Exemple Court Exécutable</h2>
+        <h3>Créer un petit résultat</h3>
+        <pre><code class="language-sql">CREATE PRIMARY XML INDEX IX_XmlDocument_Primary
+ON dbo.XmlDocumentProbe(DocumentXml);
 </code></pre>
-<pre><code class="language-text">1 | 1001 | Paid | 49.90
-2 | 1002 | Pending | 89.90
-3 | 1003 | Paid | 125.00
+        <p>Résultat attendu:</p>
+        <pre><code class="language-text">Primary index: 1
+Secondary PROPERTY index: 1
+PASS: XML indexes verified.
 </code></pre>
-<h2>PRIMARY: Créer l'Index XML Principal</h2>
-<pre><code class="language-sql">CREATE PRIMARY XML INDEX IX_XmlDocumentProbe_Payload
-ON dbo.XmlDocumentProbe(Payload);
-</code></pre>
-<pre><code class="language-text">IX_XmlDocumentProbe_Payload | PRIMARY_XML
-</code></pre>
-<h2>PROPERTY: Créer un Index Secondaire par Propriété</h2>
-<pre><code class="language-sql">CREATE XML INDEX IX_XmlDocumentProbe_Payload_Property
-ON dbo.XmlDocumentProbe(Payload)
-USING XML INDEX IX_XmlDocumentProbe_Payload
+        <h3>Vérifier le résultat</h3>
+        <pre><code class="language-sql">CREATE XML INDEX IX_XmlDocument_Property
+ON dbo.XmlDocumentProbe(DocumentXml)
+USING XML INDEX IX_XmlDocument_Primary
 FOR PROPERTY;
 </code></pre>
-<h2>PATH: Filtrer avec exist()</h2>
-<pre><code class="language-sql">CREATE XML INDEX IX_XmlDocumentProbe_Payload_Path
-ON dbo.XmlDocumentProbe(Payload)
-USING XML INDEX IX_XmlDocumentProbe_Payload
-FOR PATH;
-
-SELECT DocumentId
-FROM dbo.XmlDocumentProbe
-WHERE Payload.exist('/Document/Status[.="Paid"]') = 1;
-</code></pre>
-<pre><code class="language-text">1
-3
-</code></pre>
-<h2>value(): Lire des Valeurs Typées</h2>
-<pre><code class="language-sql">SELECT DocumentId,
-       Payload.value('(Document/OrderId)[1]', 'int') AS OrderId,
-       Payload.value('(Document/Status)[1]', 'nvarchar(20)') AS StatusName
-FROM dbo.XmlDocumentProbe;
-</code></pre>
-<pre><code class="language-text">1 | 1001 | Paid
-2 | 1002 | Pending
-3 | 1003 | Paid
-</code></pre>
-<p>La configuration complète et toutes les preuves sont disponibles dans le <a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes">laboratoire des index XML</a>.</p>
-<h2>Articles Connexes</h2>
-<ul>
-<li><a href="/fr/articles/generating-xml-with-for-xml/">Générer du XML avec FOR XML</a></li>
-<li><a href="/fr/articles/querying-xml-with-xquery/">Interroger du XML avec XQuery</a></li>
-</ul>
-<h2>Conclusion et Références</h2>
-<p>Gardez les clés de recherche dans des colonnes relationnelles, réservez <code>xml</code> aux hiérarchies réelles et n'ajoutez des index XML qu'après avoir évalué le compromis entre accélération des lectures et coût d'écriture.</p>
-<ul>
-<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/xml-indexes-sql-server">Microsoft Learn: XML Indexes (SQL Server)</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-xml-index-transact-sql">Microsoft Learn: CREATE PRIMARY XML INDEX (Transact-SQL)</a></li>
-<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-xml-indexes-transact-sql">Microsoft Learn: sys.xml_indexes (Transact-SQL)</a></li>
-</ul>
-</article></main><footer class="site-footer"><p>SQL From Hell <span aria-hidden="true">/</span> Données, code, architecture et preuves reproductibles sous Docker.</p><div><a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a><a href="/blog/sitemap-index.xml">Plan du site</a><a href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs">GitHub Labs</a></div></footer></body></html>
+        <p>
+          The complete setup, assertion scripts, and full evidence are in the
+          <a
+            href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/xml-columns-and-primary-xml-indexes"
+            >runnable lab</a
+          >.
+        </p>
+        <h2>Conclusion et Références</h2>
+        <p>
+          Gardez les clés de recherche dans des colonnes relationnelles,
+          réservez <code>xml</code> aux hiérarchies réelles et n'ajoutez des
+          index XML qu'après avoir évalué le compromis entre accélération des
+          lectures et coût d'écriture.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/relational-databases/xml/xml-indexes-sql-server"
+              >Microsoft Learn: XML Indexes (SQL Server)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-xml-index-transact-sql"
+              >Microsoft Learn: CREATE PRIMARY XML INDEX (Transact-SQL)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-xml-indexes-transact-sql"
+              >Microsoft Learn: sys.xml_indexes (Transact-SQL)</a
+            >
+          </li>
+        </ul>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>
+        SQL From Hell <span aria-hidden="true">/</span> Données, code,
+        architecture et preuves reproductibles sous Docker.
+      </p>
+      <div>
+        <a href="/blog/fr/rss.xml">RSS</a><a href="/blog/llms.txt">Index IA</a
+        ><a href="/blog/sitemap-index.xml">Plan du site</a
+        ><a
+          href="https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs"
+          >GitHub Labs</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

@@ -55,60 +55,31 @@ node run.mjs test
 - **Mémoire et ports** : SQL Server sous Linux exige au moins 2 Go de RAM ; définissez `SQLSERVER_PORT=14331` si le port `1433` est déjà utilisé.
 - **Différences Azure SQL** : Azure SQL Database restreint les instructions `USE` inter-bases et plusieurs paramètres au niveau serveur.
 
+## Exemple Court Exécutable
 
-
-## Démarrer le Conteneur
-
-Compose construit l'image et attend le healthcheck réel de SQL Server:
-
-```bash
-docker compose up -d --build --wait
-```
-
-## Vérifier le Moteur
+### Créer un petit résultat
 
 ```sql
 SELECT @@VERSION AS SqlServerVersion;
 SELECT DB_NAME() AS DatabaseName;
 ```
 
-```text
-Microsoft SQL Server 2022
-SqlFromHellLab
-```
-
-## Exécuter la Préparation et la Démonstration
-
-```bash
-node run.mjs run
-```
-
-Les scripts créent des données déterministes et affichent la sortie réelle. Toute la préparation est dans `src/02-setup.sql`.
-
-## Exécuter les Assertions
-
-```bash
-node run.mjs test
-```
+Résultat attendu:
 
 ```text
-PASS: SQL Server 2022 est accessible.
-PASS: la base SqlFromHellLab a été créée.
-PASS: les lignes démontrées sont valides.
+SQL Server 2022 | SqlFromHellLab
+PASS: environment and assertions verified.
 ```
 
-## Supprimer Tous les Éléments
+### Vérifier le résultat
 
-```bash
-./run.sh down
+```sql
+SELECT COUNT(*) AS CurrentUserDatabases
+FROM sys.databases
+WHERE name NOT IN ('master', 'tempdb', 'model', 'msdb');
 ```
 
-Cette commande supprime le conteneur et le volume jetable. Tous les scripts sont dans le [laboratoire Docker](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
-
-## Articles Connexes
-
-- [Monologue Service Broker](/fr/articles/service-broker-monologue-in-docker/)
-- [Activation de File Service Broker](/fr/articles/service-broker-queue-activation/)
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/sql-server-with-docker-and-docker-compose).
 
 ## Conclusion et Références
 

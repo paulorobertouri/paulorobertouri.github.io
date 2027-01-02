@@ -23,25 +23,13 @@ El procedimiento de activación es ese lector. Comienza automáticamente cuando 
 La cola activa un procedimiento iniciando lectores al recibir mensajes. Cada lector procesa uno o varios mensajes en ciclos cortos, confirma solo el trabajo correcto y retorna cuando no quedan mensajes.
 
 ```mermaid
-sequenceDiagram
-  participant Sender as Transacción de origen
-  participant Queue as Cola de Service Broker
-  participant Reader as Lector de activación
-
-  Sender->>Queue: Envía mensaje XML
-  Queue->>Reader: Activa el lector
-  Reader->>Queue: WAITFOR RECEIVE
-
-  alt Mensaje de aplicación
-    Reader->>Reader: Inserta el resultado y confirma
-    Reader->>Queue: END CONVERSATION
-  else EndDialog o Error
-    Reader->>Queue: Cierra el handle de conversación
-  else Cola vacía
-    Reader->>Reader: Timeout y sale del ciclo
-  end
-
-  Note over Queue,Reader: Repite solo para mensajes restantes
+flowchart LR
+  Sender[Transacción de origen] --> Queue[Cola de Service Broker]
+  Queue --> Reader[Lector de activación]
+  Reader --> Receive[WAITFOR RECEIVE]
+  Receive --> Commit[Procesar y confirmar]
+  Receive --> EndDialog[EndDialog o Error]
+  Commit --> Queue
 ```
 
 ## Ejemplo Mínimo
@@ -85,65 +73,44 @@ La activación sirve para trabajo local en la base que se beneficia de entrega o
 
 Usa activación para trabajo limitado dentro de SQL, mantén llamadas externas fuera de la transacción SQL y guarda IDs de correlación para que reintentos y duplicados sean observables. Azure SQL Database no ofrece Service Broker; usa Azure Queue Storage o Azure Service Bus.
 
+## Ejemplo Corto Ejecutable
 
-
-## Crea la Cola
-
-```sql
-CREATE QUEUE dbo.SqlFromHellQueue;
-CREATE SERVICE SqlFromHellService
-ON QUEUE dbo.SqlFromHellQueue (SqlFromHellContract);
-```
-
-## Crea el Procedimiento de Recepción
+### Crear un resultado pequeño
 
 ```sql
-CREATE PROCEDURE dbo.ServiceBrokerActivationProc
-AS
-BEGIN
-  DECLARE @Message XML, @Handle UNIQUEIDENTIFIER, @Type SYSNAME;
-  WAITFOR (
-    RECEIVE TOP (1) @Message = CAST(message_body AS XML),
-      @Handle = conversation_handle, @Type = message_type_name
-    FROM dbo.SqlFromHellQueue
-  ), TIMEOUT 1000;
-END;
+DECLARE @Message XML, @MessageType SYSNAME;
+
+WAITFOR (
+  RECEIVE TOP (1)
+    @Message = CAST(message_body AS XML),
+    @MessageType = message_type_name
+  FROM dbo.SqlFromHellQueue
+), TIMEOUT 1000;
+
+SELECT @MessageType AS MessageType,
+       @Message.value('(Request/OrderId)[1]', 'INT') AS OrderId;
 ```
 
-## Habilita la Activación
+Resultado esperado:
+
+```text
+SqlFromHellRequest | 1001
+PASS: activation processed 1001.
+```
+
+### Verificar el resultado
 
 ```sql
 ALTER QUEUE dbo.SqlFromHellQueue WITH ACTIVATION
-(STATUS = ON, PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
- MAX_QUEUE_READERS = 1, EXECUTE AS OWNER);
+(
+  STATUS = ON,
+  PROCEDURE_NAME = dbo.ServiceBrokerActivationProc,
+  MAX_QUEUE_READERS = 1,
+  EXECUTE AS OWNER
+);
 ```
 
-## Envía un Mensaje
-
-```sql
-DECLARE @DialogHandle UNIQUEIDENTIFIER;
-BEGIN DIALOG CONVERSATION @DialogHandle
-FROM SERVICE SqlFromHellService TO SERVICE N'SqlFromHellService'
-ON CONTRACT SqlFromHellContract WITH ENCRYPTION = OFF;
-SEND ON CONVERSATION @DialogHandle
-MESSAGE TYPE SqlFromHellRequest
-(N'<Request><OrderId>1001</OrderId></Request>');
-```
-
-## Verifica el Resultado Asíncrono
-
-```text
-1001 | SqlFromHellRequest
-0
-PASS: activation processed 1001 and drained the queue.
-```
-
-La configuración completa está en el [laboratorio de activación](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
-
-## Artículos Relacionados
-
-- [Monólogo de Service Broker](/es/articles/service-broker-monologue-in-docker/)
-- [Diálogo Cross-Database de Service Broker](/es/articles/service-broker-cross-database-dialog/)
+The complete setup, assertion scripts, and full evidence are in the [runnable lab](https://github.com/paulorobertouri/paulorobertouri.github.io/tree/main/blog/labs/service-broker-queue-activation).
 
 ## Conclusión y Referencias
 

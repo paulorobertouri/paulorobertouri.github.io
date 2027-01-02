@@ -383,23 +383,65 @@
         class="pointer-events-none absolute right-[14%] top-[70%] h-64 w-64 rounded-full bg-pink-400/10 blur-3xl"
       ></div>
 
-      <header class="sticky top-0 z-40 mx-auto max-w-7xl px-3 py-3 sm:px-6 lg:px-8">
-        <div class="flex min-h-14 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 shadow-xl shadow-slate-950/25 backdrop-blur-xl">
-          <a href="/" class="shrink-0 font-display text-sm font-bold text-white">Paulo R. Pereira Jr.</a>
-          <details id="portfolio-project-nav" class="relative ml-auto md:mr-2 md:ml-auto" aria-label="Project navigation">
+      <header
+        class="sticky top-0 z-40 mx-auto max-w-7xl px-3 py-3 sm:px-6 lg:px-8"
+      >
+        <div
+          class="flex min-h-14 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 shadow-xl shadow-slate-950/25 backdrop-blur-xl"
+        >
+          <a href="/" class="shrink-0 font-display text-sm font-bold text-white"
+            >Paulo R. Pereira Jr.</a
+          >
+          <details
+            id="portfolio-project-nav"
+            class="relative ml-auto md:mr-2 md:ml-auto"
+            aria-label="Project navigation"
+          >
             <summary
               id="portfolio-project-toggle"
               class="inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 text-slate-100 lg:w-auto lg:px-3"
               aria-label="Open project navigation"
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.25"><rect x="1.5" y="1.5" width="5" height="5" rx="1" /><rect x="9.5" y="1.5" width="5" height="5" rx="1" /><rect x="1.5" y="9.5" width="5" height="5" rx="1" /><rect x="9.5" y="9.5" width="5" height="5" rx="1" /></svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+              >
+                <rect x="1.5" y="1.5" width="5" height="5" rx="1" />
+                <rect x="9.5" y="1.5" width="5" height="5" rx="1" />
+                <rect x="1.5" y="9.5" width="5" height="5" rx="1" />
+                <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+              </svg>
               <span class="hidden text-xs lg:inline">Projects</span>
             </summary>
-            <nav class="absolute right-3 mt-2 w-48 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-2xl shadow-slate-950/50">
-              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/" aria-current="page">Profile</a>
-              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/curriculum-tools/">CV Tools</a>
-              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/ai-image-detector/">Image AI</a>
-              <a class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10" href="/blog/en/">Blog</a>
+            <nav
+              class="absolute right-3 mt-2 w-48 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-2xl shadow-slate-950/50"
+            >
+              <a
+                class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+                href="/"
+                aria-current="page"
+                >Profile</a
+              >
+              <a
+                class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+                href="/curriculum-tools/"
+                >CV Tools</a
+              >
+              <a
+                class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+                href="/ai-image-detector/"
+                >Image AI</a
+              >
+              <a
+                class="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+                href="/blog/en/"
+                >Blog</a
+              >
             </nav>
           </details>
           <div class="ml-auto flex shrink-0 items-center gap-2 md:ml-2">
@@ -411,7 +453,11 @@
               title="Switch theme"
             >
               <i id="portfolio-theme-icon" class="fas fa-sun"></i>
-              <span id="portfolio-theme-label" class="hidden text-xs font-semibold lg:inline">Light</span>
+              <span
+                id="portfolio-theme-label"
+                class="hidden text-xs font-semibold lg:inline"
+                >Light</span
+              >
             </button>
             <details id="portfolio-language-menu" class="relative">
               <summary
@@ -420,13 +466,43 @@
                 aria-label="Language"
               >
                 <i class="fas fa-globe text-sm"></i>
-                <span id="portfolio-language-label" class="hidden max-w-[74px] truncate text-xs font-semibold lg:inline">English (US)</span>
+                <span
+                  id="portfolio-language-label"
+                  class="hidden max-w-[74px] truncate text-xs font-semibold lg:inline"
+                  >English (US)</span
+                >
               </summary>
-              <div class="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-xl">
-                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="pt-BR">Português (Brasil)</button>
-                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="en-US">English (US)</button>
-                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="es-MX">Español (México)</button>
-                <button type="button" class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10" data-locale="fr-CA">Français (Canada)</button>
+              <div
+                class="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-slate-300/40 bg-slate-950 p-2 text-white shadow-xl"
+              >
+                <button
+                  type="button"
+                  class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10"
+                  data-locale="pt-BR"
+                >
+                  Português (Brasil)
+                </button>
+                <button
+                  type="button"
+                  class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10"
+                  data-locale="en-US"
+                >
+                  English (US)
+                </button>
+                <button
+                  type="button"
+                  class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10"
+                  data-locale="es-MX"
+                >
+                  Español (México)
+                </button>
+                <button
+                  type="button"
+                  class="portfolio-language-option flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-white hover:bg-white/10"
+                  data-locale="fr-CA"
+                >
+                  Français (Canada)
+                </button>
               </div>
             </details>
           </div>
@@ -445,7 +521,9 @@
             <div
               class="flex flex-wrap items-center justify-between gap-3 text-xs uppercase tracking-[0.28em] text-slate-300"
             >
-              <span data-i18n="profile.seniorRole">Senior Full Stack Developer</span>
+              <span data-i18n="profile.seniorRole"
+                >Senior Full Stack Developer</span
+              >
             </div>
           </div>
 
@@ -464,23 +542,33 @@
                   <div class="flex flex-wrap gap-2 text-sm text-slate-200/90">
                     <span
                       class="rounded-full border border-blue-300/40 bg-blue-400/15 px-3 py-1 text-blue-100"
-                      ><span data-i18n="profile.role.ai">AI Software Engineer</span></span
+                      ><span data-i18n="profile.role.ai"
+                        >AI Software Engineer</span
+                      ></span
                     >
                     <span
                       class="rounded-full border border-fuchsia-300/40 bg-fuchsia-400/15 px-3 py-1 text-fuchsia-100"
-                      ><span data-i18n="profile.role.fullstack">Full Stack Developer</span></span
+                      ><span data-i18n="profile.role.fullstack"
+                        >Full Stack Developer</span
+                      ></span
                     >
                     <span
                       class="rounded-full border border-purple-300/40 bg-purple-400/15 px-3 py-1 text-purple-100"
-                      ><span data-i18n="profile.role.architect">Solutions Architect</span></span
+                      ><span data-i18n="profile.role.architect"
+                        >Solutions Architect</span
+                      ></span
                     >
                     <span
                       class="rounded-full border border-pink-300/40 bg-pink-400/15 px-3 py-1 text-pink-100"
-                      ><span data-i18n="profile.role.sql">SQL Server Specialist</span></span
+                      ><span data-i18n="profile.role.sql"
+                        >SQL Server Specialist</span
+                      ></span
                     >
                     <span
                       class="rounded-full border border-indigo-300/40 bg-indigo-400/15 px-3 py-1 text-indigo-100"
-                      ><span data-i18n="profile.role.psychologist">Psychologist &amp; Researcher</span></span
+                      ><span data-i18n="profile.role.psychologist"
+                        >Psychologist &amp; Researcher</span
+                      ></span
                     >
                   </div>
                 </div>
@@ -499,11 +587,22 @@
                   />
                 </span>
 
-                <span data-i18n="profile.summary">Senior Solutions Architect and AI Software Engineer with more than 25 years of experience since 1998. I architect distributed systems, modernize legacy platforms, integrate LLM and MCP workflows, and build data products across .NET, Python, Rust, React, SQL Server, Docker, and the cloud.</span>
+                <span data-i18n="profile.summary"
+                  >Senior Solutions Architect and AI Software Engineer with more
+                  than 25 years of experience since 1998. I architect
+                  distributed systems, modernize legacy platforms, integrate LLM
+                  and MCP workflows, and build data products across .NET,
+                  Python, Rust, React, SQL Server, Docker, and the cloud.</span
+                >
               </p>
 
               <p class="max-w-3xl text-base leading-8 text-slate-400">
-                <span data-i18n="profile.accessibility">As an LGBTQIA+ professional with mobility limitations, I advocate for digital accessibility and inclusive design, keeping technical solutions practical, respectful, and usable by more people.</span>
+                <span data-i18n="profile.accessibility"
+                  >As an LGBTQIA+ professional with mobility limitations, I
+                  advocate for digital accessibility and inclusive design,
+                  keeping technical solutions practical, respectful, and usable
+                  by more people.</span
+                >
               </p>
 
               <div class="flex flex-wrap gap-3">
@@ -566,19 +665,37 @@
                   intelligence environments.
                 </div>
               </div>
-
             </aside>
           </div>
 
-          <section id="latest-from-blog" class="border-t border-white/10 px-5 py-8 sm:px-8 lg:px-10" aria-labelledby="latest-blog-title">
+          <section
+            id="latest-from-blog"
+            class="border-t border-white/10 px-5 py-8 sm:px-8 lg:px-10"
+            aria-labelledby="latest-blog-title"
+          >
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p class="text-xs font-bold uppercase tracking-[0.24em] text-red-200">SQL From Hell</p>
-                <h2 id="latest-blog-title" class="mt-1 font-display text-2xl font-bold text-white">Latest from the blog</h2>
+                <p
+                  class="text-xs font-bold uppercase tracking-[0.24em] text-red-200"
+                >
+                  SQL From Hell
+                </p>
+                <h2
+                  id="latest-blog-title"
+                  class="mt-1 font-display text-2xl font-bold text-white"
+                >
+                  Latest from the blog
+                </h2>
               </div>
-              <a class="action-button" href="/blog/en/articles/">Browse articles</a>
+              <a class="action-button" href="/blog/en/articles/"
+                >Browse articles</a
+              >
             </div>
-            <div id="latest-blog-posts" class="mt-5 grid gap-3 md:grid-cols-3" aria-live="polite">
+            <div
+              id="latest-blog-posts"
+              class="mt-5 grid gap-3 md:grid-cols-3"
+              aria-live="polite"
+            >
               <p class="text-sm text-slate-400">Loading recent articles...</p>
             </div>
           </section>
@@ -613,9 +730,7 @@
               I maintain on GitHub.
             </p>
 
-            <div
-              class="repo-grid mt-8 grid grid-cols-1 gap-4 md:grid-cols-2"
-            >
+            <div class="repo-grid mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
               <article
                 data-featured="true"
                 data-launch-label="Open Curriculum Tools"
@@ -842,7 +957,8 @@
                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                   >
                     Optional BYOK AI Vision second opinion (Gemini, OpenAI,
-                    Claude, or local endpoints) with memory-only keys and EN/PT/ES/FR UI.
+                    Claude, or local endpoints) with memory-only keys and
+                    EN/PT/ES/FR UI.
                   </div>
                 </div>
                 <figure class="mt-4 flex flex-col gap-1">
@@ -962,9 +1078,7 @@
                     >Free to use</span
                   >
                 </div>
-                <h4 class="mt-5 text-xl font-semibold text-white">
-                  JusFind
-                </h4>
+                <h4 class="mt-5 text-xl font-semibold text-white">JusFind</h4>
                 <div
                   class="mt-3 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em]"
                 >
@@ -987,7 +1101,12 @@
                   one simple, unified search experience.
                 </p>
                 <figure class="mt-4 flex flex-col gap-1">
-                  <a href="https://www.jusfind.com/" title="Open JusFind" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://www.jusfind.com/"
+                    title="Open JusFind"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <img
                       src="assets/img/jusfind-home.png"
                       alt="JusFind Brazilian legal search landing page"
@@ -1023,9 +1142,7 @@
                     >Free to use</span
                   >
                 </div>
-                <h4 class="mt-5 text-xl font-semibold text-white">
-                  Psijuntos
-                </h4>
+                <h4 class="mt-5 text-xl font-semibold text-white">Psijuntos</h4>
                 <div
                   class="mt-3 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em]"
                 >
@@ -1048,7 +1165,12 @@
                   making independent professionals easier to discover.
                 </p>
                 <figure class="mt-4 flex flex-col gap-1">
-                  <a href="https://psijuntos.com/" title="Open Psijuntos" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://psijuntos.com/"
+                    title="Open Psijuntos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <img
                       src="assets/img/psijuntos-directory.png"
                       alt="Psijuntos psychologist directory landing page"

@@ -25,9 +25,10 @@
     const link = document.createElement("a");
     link.href = href;
     link.textContent = label;
-    const active = key === "profile"
-      ? path === "/" || path === "/index.html"
-      : path.startsWith(href === "/blog/en/" ? "/blog/" : href);
+    const active =
+      key === "profile"
+        ? path === "/" || path === "/index.html"
+        : path.startsWith(href === "/blog/en/" ? "/blog/" : href);
     if (active) {
       link.className = "current";
       link.setAttribute("aria-current", "page");
